@@ -542,12 +542,22 @@ export function Row({
   );
 }
 
+/**
+ * The next departure, in type sized for a number. A word that big shouts, so "Due" is smaller. It
+ * stands on the same line, and the number's size still sets the height.
+ */
+export function Next({ value }: { value: number | string }) {
+  const due = typeof value === "number" ? value < 1 : value === "Due";
+  if (!due) return value;
+  return <span className="text-[max(.6em,16px)] tracking-[-.01em]">Due</span>;
+}
+
 /** "3 min", with the clock time under it. */
 export function Minutes({ value, at }: { value: number; at?: string }) {
   return (
     <span className="flex-none text-right leading-tight">
       <b className="font-semibold text-[23px] tabular-nums tracking-[-.04em]">
-        {value < 1 ? "Due" : value}
+        <Next value={value} />
       </b>
       {value >= 1 && <span className="text-mute text-sm"> min</span>}
       {at && <span className="block text-[13px] text-mute">{at}</span>}
