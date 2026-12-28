@@ -5,7 +5,9 @@ import { commonest, count, middle, readDates, readTimes, type Trip } from "./tri
 import { slug, stationOf } from "./words.ts";
 
 const LINES = ["1", "2", "4", "5", "6"];
+/** Metres from a platform. */
 const AT_STATION = 120;
+const NAMED_FOR_STATION = 600;
 
 export interface LineFile {
   id: string;
@@ -123,7 +125,7 @@ export async function readSubway(zip: Zip, stops: StopFile[]) {
   return { lines, trips, stations: drafts.map(finish) };
 }
 
-const newStation = (name: string): Draft => ({
+export const newStation = (name: string): Draft => ({
   id: slug(name),
   name,
   lat: 0,
@@ -140,19 +142,19 @@ const finish = ({ points, ...station }: Draft): StationFile => ({
   lon: mean(points.map(([lon]) => lon)),
 });
 
-/** A stop is at a station when it's named for it, or is right outside. */
-function placeStops(stops: StopFile[], stations: Draft[]) {
+/** A stop is at a station when it's named for it and close, or is right outside. */
+export function placeStops(stops: StopFile[], stations: Draft[]) {
   for (const stop of stops) {
-    const named = / Station\b/.test(stop.name) ? slug(stationOf(stop.name)) : "";
-    const [nearest] = stations
+    const name = slug(stop.name.replace(/\bMt\b/, "Mount"));
+    const near = stations
       .map((station) => ({
         station,
+        named: name.includes(`${station.id}-station`),
         away: Math.min(...station.points.map((point) => metres(point, [stop.lon, stop.lat]))),
       }))
-      .sort((a, b) => a.away - b.away);
-    const station =
-      stations.find(({ id }) => id === named) ??
-      (nearest && nearest.away <= AT_STATION ? nearest.station : null);
+      .filter(({ named, away }) => away <= (named ? NAMED_FOR_STATION : AT_STATION))
+      .sort((a, b) => Number(b.named) - Number(a.named) || a.away - b.away);
+    const station = near[0]?.station;
     if (!station) continue;
     stop.stationId = station.id;
     station.stopIds.push(stop.id);
