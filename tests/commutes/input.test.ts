@@ -75,6 +75,7 @@ describe("the field that needs fixing", () => {
   it.each([
     ["name", { name: "  " }, "Give this commute a name."],
     ["name", { name: "x".repeat(61) }, "Use a shorter name, up to 60 characters."],
+    ["name", { name: "Wo\0rk" }, "Type the name again. It has a hidden character."],
     ["days", { days: [] }, "Choose at least one day."],
     ["days", { days: [0, 8] }, "Choose at least one day."],
     ["start", { start: "24:00" }, "Choose when you leave."],
@@ -89,6 +90,16 @@ describe("the field that needs fixing", () => {
       "steps.1",
       { steps: [streetcar(), walk(2, "x".repeat(41))] },
       "Use a shorter place name, up to 40 characters.",
+    ],
+    [
+      "steps.1",
+      { steps: [streetcar(), walk(2, "Off\0ice")] },
+      "Type the place again. It has a hidden character.",
+    ],
+    [
+      "steps.1",
+      { steps: [streetcar(), walk(2, "Office \ud83d")] },
+      "Type the place again. It has a hidden character.",
     ],
     [
       "steps.2",

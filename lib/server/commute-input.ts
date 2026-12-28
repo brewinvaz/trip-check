@@ -1,6 +1,7 @@
 import type { CommuteInput, Ride, Step, Walk } from "@/lib/types";
 import { Problem } from "./http";
 import { planRide } from "./plans";
+import { canStore } from "./text";
 
 const MAX_RIDES = 4;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -13,6 +14,7 @@ export async function readCommute(sent: Record<string, unknown>): Promise<Commut
   const name = readText(sent.name);
   if (!name) throw wrong("name", "Give this commute a name.");
   if (name.length > 60) throw wrong("name", "Use a shorter name, up to 60 characters.");
+  if (!canStore(name)) throw wrong("name", "Type the name again. It has a hidden character.");
   const days = readDays(sent.days);
   const start = readTime(sent.start);
   const end = readTime(sent.end);
@@ -65,6 +67,7 @@ function readWalk({ minutes, place }: Record<string, unknown>, field: string): W
   }
   const name = readText(place);
   if (name.length > 40) throw wrong(field, "Use a shorter place name, up to 40 characters.");
+  if (!canStore(name)) throw wrong(field, "Type the place again. It has a hidden character.");
   return { kind: "walk", minutes, place: name || null };
 }
 
