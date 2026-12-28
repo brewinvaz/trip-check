@@ -63,12 +63,12 @@ export function AlertsScreen({
       {!data && !error && [0, 1, 2, 3, 4, 5].map((n) => <Loading key={n} />)}
       {data && !live && <FeedNote feed={data.feed} what="alerts" />}
       {data && live && <Alerts answer={data} filter={filter} names={names} now={time} />}
-      <Card>
+      <Card className="opens">
         <Row
           title="Elevators and step-free stations"
           detail="Which stations work without stairs today"
           end={
-            <TextLink href="/access" className="min-w-11 justify-end">
+            <TextLink href="/access" className="opener min-w-11 justify-end">
               Open
             </TextLink>
           }
