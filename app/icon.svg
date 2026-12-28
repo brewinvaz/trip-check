@@ -1,19 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <title>Trip Check</title>
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#5fe3d6"/><stop offset=".5" stop-color="#15a09f"/><stop offset="1" stop-color="#075a66"/></linearGradient>
-    <radialGradient id="glow" cx=".5" cy="1.02" r=".6"><stop stop-color="#c8fff2" stop-opacity=".55"/><stop offset="1" stop-color="#c8fff2" stop-opacity="0"/></radialGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#sky)"/>
-  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
-  <circle cx="256" cy="256" r="192" fill="url(#glass)" stroke="url(#edge)" stroke-width="6"/>
-  <g transform="translate(256 256) scale(1.32 .97) translate(-256 -248)"><g fill="#063b44">
-    <path d="M253.5 70h5l2.5 92h-10z"/>
-    <path d="M247 156h18l3 22h-24z"/>
-    <path d="M244 176h24l2 38h-28z"/>
-    <path d="M214 214h84c8 0 13 5 13 12 0 13-20 26-55 26s-55-13-55-26c0-7 5-12 13-12z"/>
-    <path d="M242 250h28c2 70 9 126 30 176h-31l-13-60-13 60h-31c21-50 28-106 30-176z"/>
-  </g></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Trip Check</title><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12a79c"/><stop offset="1" stop-color="#055a5c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><rect x="196" y="82" width="120" height="34" rx="17" fill="#ffffff"/>
+<rect x="128" y="104" width="256" height="282" rx="58" fill="#ffffff"/>
+<rect x="158" y="136" width="196" height="150" rx="30" fill="#07484b"/>
+<path d="M204 212l36 36 70-74" fill="none" stroke="#5ff0df" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="182" cy="336" r="19" fill="#07484b"/><circle cx="330" cy="336" r="19" fill="#07484b"/>
+<rect x="226" y="326" width="60" height="20" rx="10" fill="#07484b"/>
+<path d="M168 402l-26 40M344 402l26 40" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/></svg>
