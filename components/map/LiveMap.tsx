@@ -43,6 +43,8 @@ export default function LiveMap() {
 
   const pick = useEffectEvent((found: Pick | null) => {
     const address = found ? `/map?${found.kind}=${encodeURIComponent(found.id)}` : "/map";
+    // The same address again would leave Back with nothing to do.
+    if (address === window.location.pathname + window.location.search) return;
     // On the map only the address changes, so the sheet opens without waiting for the server.
     if (path === "/map") window.history.pushState(null, "", address);
     else if (found) router.push(address);
