@@ -52,3 +52,6 @@ export function endsIn(text: string): [string, string] | null {
   const one = /\bat ([\w.' -]+?) stations?\b/i.exec(text)?.[1];
   return one ? [one, one] : null;
 }
+
+/** The feeds also say when something is over, and that isn't an alert. */
+export const isOver = (text: string): boolean => /\bregular service has resumed\b/i.test(text);

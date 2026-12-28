@@ -1,11 +1,11 @@
 import type { Alert } from "@/lib/types";
 import { stationsBetween } from "./alert-places";
 import { type AlertData, isDisruption, modeOf, unique, wordsKey } from "./alert-rules";
-import { aboutRoute, endsIn, kindInWords, plain, wayIn } from "./alert-text";
+import { aboutRoute, endsIn, isOver, kindInWords, plain, wayIn } from "./alert-text";
 import type { Entity } from "./gtfs";
 
-/** Reminders for people on board, and news that something is over. */
-const NOT_NEWS = /proof of payment|look both ways|regular service has resumed/i;
+/** Reminders for people on board. */
+const REMINDER = /proof of payment|look both ways/i;
 
 const moment = (seconds: number | undefined) =>
   seconds ? new Date(seconds * 1000).toISOString() : null;
@@ -14,7 +14,7 @@ const moment = (seconds: number | undefined) =>
 export function readBusAlert({ alert }: Entity, data: AlertData): Alert | null {
   const words = [alert?.descriptionText, alert?.headerText];
   const text = words.map((part) => part?.translation?.[0]?.text).find(Boolean);
-  if (!alert || !text || NOT_NEWS.test(text)) return null;
+  if (!alert || !text || REMINDER.test(text) || isOver(text)) return null;
   const about = aboutRoute(text);
   const listed = unique((alert.informedEntity ?? []).map(({ routeId }) => routeId ?? ""));
   // An alert about a line is sent to the buses that meet it, and it isn't about those.
