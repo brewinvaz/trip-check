@@ -69,5 +69,5 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 
 ## Left out, and why
 
-- **Offline mode:** old times could mislead people, and live times are the point.
+- **Offline mode:** old times could mislead people, and live times are the point. Without a connection, one plain screen says so, shows no times, and opens the page again when the connection is back.
 - **A 3D ride along the route:** downtown buildings hide the vehicle, and it doesn't answer the question.

@@ -1,7 +1,20 @@
-// Shows notifications. It keeps no pages: an old answer could mislead someone.
+// Shows notifications, and says so when there's no connection. That is the only page it keeps: an old
+// answer could mislead someone.
 
-self.addEventListener("install", () => self.skipWaiting());
+const OFFLINE = "/offline.html";
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(caches.open("offline").then((cache) => cache.add(OFFLINE)));
+});
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return;
+  event.respondWith(
+    fetch(event.request).catch(async () => (await caches.match(OFFLINE)) ?? Response.error()),
+  );
+});
 
 self.addEventListener("push", (event) => {
   const { title, body, path, tag } = event.data?.json() ?? {};

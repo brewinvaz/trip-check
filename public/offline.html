@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>You're offline · Trip Check</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ground: #e9eef5;
+        --card: #ffffffc7;
+        --edge: #fff;
+        --ink: #0b1524;
+        --mute: #3f4d62;
+        --teal: #05696b;
+        --on-teal: #fff;
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --ground: #060a11;
+        --card: #131d30;
+        --edge: #ffffff24;
+        --ink: #f1f5fb;
+        --mute: #b9c5d8;
+        --teal: #47d7cc;
+        --on-teal: #06201f;
+      }
+      body {
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+        place-items: center;
+        background: var(--ground);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      main {
+        max-width: 340px;
+        padding: 26px;
+        border: 1px solid var(--edge);
+        border-radius: 26px;
+        background: var(--card);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 20px;
+        color: var(--mute);
+      }
+      button {
+        width: 100%;
+        border: 0;
+        font: inherit;
+        min-height: 48px;
+        border-radius: 16px;
+        background: var(--teal);
+        color: var(--on-teal);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--teal);
+        outline-offset: 3px;
+      }
+    </style>
+    <script>
+      const saved = localStorage.getItem("trip-theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>You're offline</h1>
+      <p>
+        Live times need a connection, and old ones could mislead you, so there's nothing to show. This
+        page opens again by itself when you're back.
+      </p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>
