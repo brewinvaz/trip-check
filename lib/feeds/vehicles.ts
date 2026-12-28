@@ -1,6 +1,5 @@
-import type { Crowding, Route, Vehicle } from "@/lib/types";
+import type { Crowding, Direction, Route, Vehicle } from "@/lib/types";
 import type { Entity } from "./gtfs";
-import type { FeedLookup } from "./predictions";
 
 /** The feed can be fresh while one vehicle in it has been quiet for a long time. */
 const QUIET = 5 * 60_000;
@@ -14,7 +13,7 @@ export function crowdingOf(status: number | undefined): Crowding | null {
 
 export interface VehicleData {
   routes: ReadonlyMap<string, Pick<Route, "mode">>;
-  trip: FeedLookup["trip"];
+  trip: (tripId: string) => { directionId: Direction | null } | null | undefined;
   /** Seconds behind the timetable, by trip. */
   lateness: ReadonlyMap<string, number>;
 }

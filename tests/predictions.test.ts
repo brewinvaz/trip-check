@@ -20,6 +20,7 @@ const lookup = {
           lastStopId: "103",
         }
       : null,
+  guess: () => null,
 };
 const call = (stopId: string, minutes: number, more: StopTime = {}): StopTime => ({
   stopId,
@@ -74,6 +75,17 @@ describe("reading predictions", () => {
   test("a trip that isn't in the timetable still counts, by the name of its route", () => {
     const [trip] = readPredictions([update("extra", [call("f1", 1)])], routes, lookup);
     expect(trip).toMatchObject({ towards: "King", directionId: null });
+  });
+
+  test("places a trip with a new id by the stops it still has to make", () => {
+    const guess = (routeId: string, stopIds: string[], first?: number) =>
+      stopIds.join() === "102,103" && first === 2
+        ? { routeId, directionId: 1 as const, towards: "Dundas West Station", lastStopId: "103" }
+        : null;
+    const stops = [call("f2", 1, { stopSequence: 2 }), call("f3", 3, { stopSequence: 3 })];
+    const [trip] = readPredictions([update("new", stops)], routes, { ...lookup, guess });
+    expect(trip).toMatchObject({ towards: "Dundas West Station", directionId: 1 });
+    expect(trip?.stops).toEqual([{ stopId: "102", at: now + 60_000 }]);
   });
 });
 
