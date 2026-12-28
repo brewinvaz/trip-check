@@ -1,18 +1,29 @@
-import type { Route, Vehicle } from "@/lib/types";
+import type { Crowding, Route, Vehicle } from "@/lib/types";
 import type { Entity } from "./gtfs";
+import type { FeedLookup } from "./predictions";
 
 /** The feed can be fresh while one vehicle in it has been quiet for a long time. */
 const QUIET = 5 * 60_000;
 
+/** The feed counts from empty (0) through few seats (2) and standing room (3) to turning people away (6). */
+export function crowdingOf(status: number | undefined): Crowding | null {
+  if (status === undefined || status > 6) return null;
+  if (status <= 1) return "seats";
+  return status <= 3 ? "few" : "full";
+}
+
+export interface VehicleData {
+  routes: ReadonlyMap<string, Pick<Route, "mode">>;
+  trip: FeedLookup["trip"];
+  /** Seconds behind the timetable, by trip. */
+  lateness: ReadonlyMap<string, number>;
+}
+
 /** Vehicles on a trip of a route in the timetable. The others are going to or from the garage. */
-export function readVehicles(
-  entities: Entity[],
-  routes: ReadonlyMap<string, Pick<Route, "mode">>,
-  now: number,
-): Vehicle[] {
+export function readVehicles(entities: Entity[], data: VehicleData, now: number): Vehicle[] {
   return entities.flatMap(({ id, vehicle }): Vehicle[] => {
     const { tripId, routeId = "" } = vehicle?.trip ?? {};
-    const mode = routes.get(routeId)?.mode;
+    const mode = data.routes.get(routeId)?.mode;
     if (!vehicle?.position || !tripId || !mode || mode === "subway") return [];
     const { latitude, longitude, bearing } = vehicle.position;
     const at = (vehicle.timestamp ?? 0) * 1000;
@@ -27,9 +38,9 @@ export function readVehicles(
         lon: Number(longitude.toFixed(5)),
         bearing: bearing ?? null,
         tripId,
-        directionId: null,
-        crowding: null,
-        lateness: null,
+        directionId: data.trip(tripId)?.directionId ?? null,
+        crowding: crowdingOf(vehicle.occupancyStatus),
+        lateness: data.lateness.get(tripId) ?? null,
         reportedAt: new Date(at).toISOString(),
       },
     ];
