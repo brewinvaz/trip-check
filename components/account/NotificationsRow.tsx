@@ -2,14 +2,15 @@
 
 import { Card, TextLink } from "@/components/ui";
 import { usePush } from "@/lib/client/usePush";
+import { LEAD_MINUTES } from "@/lib/commutes/window";
 import { atToronto, clock, minutesOf, shortClock, toronto } from "@/lib/time";
 
 /** "7:00 to 9:00 am", from an hour before the start. */
 function watchedHours(start: string, end: string): string {
   const { date } = toronto();
-  const from = clock(atToronto(date, minutesOf(start) - 60));
+  const from = atToronto(date, minutesOf(start) - LEAD_MINUTES);
   const to = clock(atToronto(date, minutesOf(end)));
-  return `${from.slice(-2) === to.slice(-2) ? shortClock(atToronto(date, minutesOf(start) - 60)) : from} to ${to}`;
+  return `${clock(from).slice(-2) === to.slice(-2) ? shortClock(from) : clock(from)} to ${to}`;
 }
 
 /** "Notifications are on" or "off", with a way to change it. Pass the commute's times to show its hours. */
@@ -24,7 +25,7 @@ export function NotificationsRow({ start, end }: { start?: string; end?: string 
         </h2>
         <p className="text-mute text-sm">
           {start && end
-            ? `${on ? "This commute is watched" : "We can watch this commute"} from ${watchedHours(start, end)}`
+            ? `Disruptions from ${watchedHours(start, end)}, on its days`
             : "Each disruption on this commute, once"}
         </p>
       </div>
