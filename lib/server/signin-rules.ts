@@ -26,12 +26,12 @@ export function readCode(value: unknown): string | null {
 }
 
 /**
- * The network a request came from. People can send any X-Forwarded-For they like, but the host's proxy
- * adds the real one at the end.
+ * The network a request came from. Railway sets X-Real-IP to the visitor's address. Without it, use the
+ * end of X-Forwarded-For, which the closest proxy adds. People can send anything before that.
  */
 export function networkOf(headers: Headers): string {
-  const last = headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "";
-  const ip = last.replace(/^::ffff:(?=\d+\.)/i, "");
+  const visitor = headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",").at(-1);
+  const ip = (visitor?.trim() ?? "").replace(/^::ffff:(?=\d+\.)/i, "");
   if (isIPv4(ip)) return ip;
   if (!isIPv6(ip)) return "unknown";
   // One home gets a whole /64 of IPv6 addresses, so the first half names it.
