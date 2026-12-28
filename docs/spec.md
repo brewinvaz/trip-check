@@ -50,7 +50,7 @@ When more than one rule fits, the reasons come in this order. Slow zones, elevat
 
 ## Notifications
 
-Once a minute, for each commute from an hour before it starts until it ends, on its days, everyone is told about a disruption that hits a ride. Each person is told once, and it is recorded before it is sent. One "all clear" follows when the alert has been missing from three good checks in a row while the commute is on. A device belongs to whoever turned notifications on last, and signing out turns them off there.
+Once a minute, for each commute from an hour before it starts until it ends, on its days, everyone is told about a disruption that hits a ride. Each person is told once, and it is recorded before it is sent. One "all clear" follows when the alert has been missing from three good checks in a row while the commute is on. A disruption that comes back after that, or on a later day, is new, so people are told again. One that is still on, is missing for a check or two, or changes its name is not. A device belongs to whoever turned notifications on last, and signing out turns them off there.
 
 **Time to go** is off until someone turns it on, for each commute: "Work: leave by 7:42. Your trip looks okay." It goes out 10 minutes before the latest time to leave, or before "I leave at" when the trip can't be timed, once for each day's trip. It is recorded before it is sent. It is never sent while the trip is disrupted, isn't running or can't be checked, nor within 5 minutes of a disruption notification. If a delay takes away the last minutes at once, it says "leave now".
 
