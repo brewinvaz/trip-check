@@ -10,7 +10,7 @@ import { Mark, Source } from "../ui";
 import { useAwake } from "./useAwake";
 
 const corner =
-  "inline-flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-inner px-4 font-medium text-ink no-underline";
+  "inline-flex min-h-12 items-center gap-2 rounded-2xl bg-quiet text-teal border border-teal/55 hover:border-teal px-4 font-semibold no-underline";
 
 /** "504: Detour via Queen St" */
 function alertText({ routeIds, mode, title }: Alert): string {
