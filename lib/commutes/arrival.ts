@@ -20,6 +20,8 @@ export interface TimedRide {
 }
 
 export interface RideTimes {
+  /** Minutes from now until you'd be there. */
+  there: number;
   /** Minutes from when you'd be there until the next live departures. */
   next: number[];
   /** The usual minutes between trips, when live times don't reach that far. */
@@ -62,7 +64,7 @@ export async function followTrip(
     // Without a live time, half the usual gap is the wait to expect.
     const boards: number | null = next[0] ?? (every === null ? null : there + every / 2);
     const minutes: number | null = await step.onBoard(moment(boards ?? there));
-    rides.push({ next: next.map((one) => Math.floor(one - there)), every, minutes });
+    rides.push({ there, next: next.map((one) => Math.floor(one - there)), every, minutes });
     at = step.open && boards !== null && minutes !== null ? boards + minutes : null;
   }
   return { rides, arriveAt: at === null ? null : toMinute(moment(at)) };

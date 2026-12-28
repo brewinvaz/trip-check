@@ -10,11 +10,17 @@ export async function liveRide(ride: Ride, now: Date): Promise<RideState | null>
   const plan = await planRide(ride);
   if (!plan) return null;
   const live = await (plan.ride.mode === "subway" ? trains(plan.ride) : vehicles(plan.ride, now));
-  const { feed, coming, towards = plan.towards } = live;
-  return { plan: { ...plan, towards }, feed, coming: feed.state === "live" ? coming : [] };
+  const { towards = plan.towards, feed, coming, cancelled } = live;
+  const isLive = feed.state === "live";
+  return {
+    plan: { ...plan, towards },
+    feed,
+    coming: isLive ? coming : [],
+    cancelled: isLive ? cancelled : [],
+  };
 }
 
-interface Live extends Pick<RideState, "feed" | "coming"> {
+interface Live extends Pick<RideState, "feed" | "coming" | "cancelled"> {
   /** Where the next one goes, which on a route with branches is more than the route can say. */
   towards?: string;
 }
@@ -31,18 +37,23 @@ async function trains({ routeId, directionId, fromId }: Ride): Promise<Live> {
 }
 
 async function vehicles(ride: Ride, now: Date): Promise<Live> {
-  const { feed, arrivals } = await getArrivals(ride.fromId);
+  const { feed, arrivals, cancelled } = await getArrivals(ride.fromId);
+  const [going, off] = await Promise.all([goingThere(arrivals, ride), goingThere(cancelled, ride)]);
+  return {
+    feed,
+    cancelled: off.map(({ at }) => at),
+    coming: going.map(({ at }) => minutesUntil(at, now.getTime())),
+    towards: going[0]?.towards,
+  };
+}
+
+async function goingThere(arrivals: Arrival[], ride: Ride): Promise<Arrival[]> {
   const ours = arrivals
     .filter((one) => one.routeId === ride.routeId)
     // Some don't say which way they go. Leaving them out could hide the only one that is coming.
     .filter((one) => one.directionId === null || one.directionId === ride.directionId);
   const goesThere = await Promise.all(ours.map((one) => reaches(one, ride)));
-  const going = ours.filter((_, i) => goesThere[i]);
-  return {
-    feed,
-    coming: going.map(({ at }) => minutesUntil(at, now.getTime())),
-    towards: going[0]?.towards,
-  };
+  return ours.filter((_, i) => goesThere[i]);
 }
 
 /** Where a route has branches, some vehicles turn off before the stop where this ride ends. */

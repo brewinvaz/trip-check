@@ -19,6 +19,8 @@ export interface RideState {
   feed: FeedStatus;
   /** Minutes from now until the next departures, soonest first. */
   coming: number[];
+  /** When the ones that were cancelled were due, soonest first. */
+  cancelled?: string[];
 }
 
 export interface Decision extends Pick<Verdict, "level" | "headline" | "reasons" | "notes"> {
