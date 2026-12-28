@@ -1,17 +1,24 @@
-import { Card, Status } from "@/components/ui";
+import { Home } from "@/components/home/Home";
+import { commuteAnswers } from "@/lib/server/commutes";
+import { getCounts } from "@/lib/server/counts";
+import { getLineStatuses } from "@/lib/server/feeds";
+import { first } from "@/lib/server/first";
+import { pageUser } from "@/lib/server/session";
 
-export default function Home() {
+export default async function Page() {
+  const user = await pageUser();
+  const [answers, lines, counts] = await Promise.all([
+    user ? first(commuteAnswers(user)) : undefined,
+    first(getLineStatuses()),
+    first(getCounts()),
+  ]);
   return (
-    <>
-      <header className="h-[150px] px-2">
-        <h1 className="font-semibold text-[26px] tracking-[-.025em]">Trip Check</h1>
-      </header>
-      <Card tone="ok" className="p-[22px]">
-        <Status tone="ok">Live soon</Status>
-        <p className="mt-4 font-semibold text-[32px] leading-[1.06] tracking-[-.035em]">
-          Is my trip okay right now?
-        </p>
-      </Card>
-    </>
+    <Home
+      signedIn={user !== null}
+      answers={answers}
+      lines={lines}
+      counts={counts}
+      now={Date.now()}
+    />
   );
 }
