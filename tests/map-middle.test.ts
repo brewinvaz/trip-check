@@ -2,9 +2,9 @@ import { describe, expect, it, test } from "vitest";
 import { hasMoved, middleAddress, middleIn } from "@/lib/map/middle";
 
 describe("the middle of the map in an address", () => {
-  it("is rounded, and reads back the same", () => {
-    expect(middleAddress([-79.391_987_6, 43.660_512_3])).toBe("/nearby?lat=43.6605&lon=-79.392");
-    expect(middleIn({ lat: "43.6605", lon: "-79.392" })).toEqual([-79.392, 43.6605]);
+  it("is rounded to about 100 metres, and reads back the same", () => {
+    expect(middleAddress([-79.391_987_6, 43.660_512_3])).toBe("/nearby?lat=43.661&lon=-79.392");
+    expect(middleIn({ lat: "43.661", lon: "-79.392" })).toEqual([-79.392, 43.661]);
   });
 
   test.each([
