@@ -475,7 +475,12 @@ export function PageHeader({
           <Icon name="back" />
         </Link>
       )}
-      <h1 className="min-w-0 flex-1 text-balance font-semibold text-[27px] leading-[1.1] tracking-[-.03em]">
+      <h1
+        className={join(
+          "min-w-0 flex-1 text-balance font-semibold leading-[1.1] tracking-[-.03em]",
+          title.length > 24 ? "text-[21px]" : "text-[27px]",
+        )}
+      >
         {title}
       </h1>
       {children}
