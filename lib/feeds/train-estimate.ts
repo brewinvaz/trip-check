@@ -24,8 +24,8 @@ export interface Named extends Placed {
 }
 
 const MINUTE = 60_000;
-/** Two estimates this close, in minutes, are the same train. */
-const SAME = 1.5;
+/** Two estimates farther apart than this, in minutes, are two trains. */
+const SAME = 3;
 
 /** Which stations to ask, evenly along the line and always the last one. */
 export function postsAlong(minutes: number[], count: number): number[] {
@@ -53,15 +53,52 @@ export function placesOf(answers: PostAnswer[], now: number): number[] {
   });
 }
 
-/** Keeps the name of a train that was close to the same place a moment ago, so the map can move it. */
+/**
+ * Keeps the names of the trains that were on one line, one way, a moment ago. Trains can't pass each
+ * other, so of all the ways to pair them in order, this takes the one that moves them the least.
+ */
+function pairUp(before: Named[], now: Placed[]): Map<Placed, Named> {
+  const old = [...before].sort((a, b) => a.place - b.place);
+  const found = [...now].sort((a, b) => a.place - b.place);
+  type Way = { cost: number; pairs: [Placed, Named][] };
+  // For each number of earlier trains used so far, the best way to name the trains up to this one.
+  let ways: Way[] = [{ cost: 0, pairs: [] }, ...old.map(() => ({ cost: 0, pairs: [] }))];
+  for (const train of found) {
+    const next: Way[] = [];
+    ways.forEach((way, used) => {
+      const options: Way[] = [{ cost: way.cost + SAME, pairs: way.pairs }];
+      const skipped = next[used - 1];
+      if (skipped) options.push(skipped);
+      const [last, name] = [ways[used - 1], old[used - 1]];
+      if (last && name) {
+        const cost = last.cost + Math.abs(name.place - train.place);
+        options.push({ cost, pairs: [...last.pairs, [train, name]] });
+      }
+      next.push(options.reduce((best, one) => (one.cost < best.cost ? one : best)));
+    });
+    ways = next;
+  }
+  return new Map(ways.at(-1)?.pairs);
+}
+
+/** Keeps the name of a train that was near the same place a moment ago, so the map can move it. */
 export function nameTrains(before: Named[], now: Placed[], newId: () => string): Named[] {
-  const free = new Set(before);
-  return now.map((train) => {
-    const [match] = [...free]
-      .filter((old) => old.lineId === train.lineId && old.directionId === train.directionId)
-      .filter((old) => Math.abs(old.place - train.place) <= SAME)
-      .sort((a, b) => Math.abs(a.place - train.place) - Math.abs(b.place - train.place));
-    if (match) free.delete(match);
-    return { ...train, id: match?.id ?? newId() };
+  const way = ({ lineId, directionId }: Placed) => `${lineId} ${directionId}`;
+  const names = new Map(
+    [...new Set(now.map(way))].flatMap((one) => [
+      ...pairUp(
+        before.filter((train) => way(train) === one),
+        now.filter((train) => way(train) === one),
+      ),
+    ]),
+  );
+  return now.map((train) => ({ ...train, id: names.get(train)?.id ?? newId() }));
+}
+
+/** The stations that a train still has to reach, and in how many minutes. */
+export function stationsAhead(place: number, stationIds: string[], minutes: number[]) {
+  return stationIds.flatMap((id, n) => {
+    const wait = (minutes[n] ?? 0) - place;
+    return wait >= 0 ? [{ id, wait }] : [];
   });
 }
