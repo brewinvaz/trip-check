@@ -5,6 +5,7 @@ import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import { clock, minutesUntil } from "@/lib/time";
 import type { TrainDetail } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { ButtonLink, Failed, FeedNote, LineDot, Minutes, Note } from "../ui";
 import { Soon } from "../vehicle/VehicleCard";
 
@@ -63,10 +64,11 @@ export function TrainCard({
             <li key={station.stationId}>
               <Link
                 href={`/stations/${encodeURIComponent(station.stationId)}`}
-                className="flex min-h-13 items-center gap-3 text-ink no-underline"
+                className="opens -mx-2 flex min-h-13 items-center gap-3 rounded-xl px-2 text-ink no-underline"
               >
                 <span className="min-w-0 flex-1">{station.name}</span>
                 <Minutes value={minutesUntil(station.at, clockNow)} at={clock(station.at)} />
+                <Arrow />
               </Link>
             </li>
           ))}
