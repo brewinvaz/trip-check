@@ -1,3 +1,4 @@
+import { usualOf } from "@/lib/feeds/spacing";
 import { MINUTE } from "@/lib/time";
 import type { Direction, Ride, RouteHours, Scheduled } from "@/lib/types";
 import { serviceDay } from "./days";
@@ -72,13 +73,13 @@ function usualRide({ routeId, directionId, fromId, toId }: Ride): number | null 
 
 const gapsOf = (times: number[]) => times.slice(1).map((at, i) => (at - (times[i] ?? at)) / MINUTE);
 
-/** The usual minutes between trips at a stop or station at that time. */
-export async function usualGap(
+/** The minutes between one trip and the next at a stop or station, around that time. */
+export async function gapsAround(
   routeId: string,
   directionId: Direction,
   placeId: string,
   at: Date,
-): Promise<number | null> {
+): Promise<number[]> {
   const { stations, lines } = timetable();
   const table = await trips();
   const stopIds = lines.has(routeId)
@@ -87,10 +88,14 @@ export async function usualGap(
   for (const stopId of stopIds) {
     const from = { routeId, directionId, stopId };
     const near = table.departures(from, at.getTime() - HOUR, at.getTime() + HOUR);
-    const gap = median(gapsOf(near.map((trip) => trip.at)));
-    if (gap !== null) return Math.max(1, Math.round(gap));
+    if (near.length > 1) return gapsOf(near.map((trip) => trip.at));
   }
-  return null;
+  return [];
+}
+
+/** The usual minutes between trips at a stop or station at that time. */
+export async function usualGap(...where: Parameters<typeof gapsAround>): Promise<number | null> {
+  return usualOf(await gapsAround(...where));
 }
 
 /** The next departures from the timetable, soonest first. */

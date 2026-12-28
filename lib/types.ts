@@ -207,6 +207,8 @@ export interface Gap {
   afterVehicleId: string;
   stopId: string;
   minutes: number;
+  /** The usual minutes between trips there at this time. Null when they come too unevenly to say. */
+  usual: number | null;
 }
 
 export interface Spacing {
