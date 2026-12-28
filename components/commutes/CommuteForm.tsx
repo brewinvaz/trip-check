@@ -25,6 +25,7 @@ import { isOvernight } from "@/lib/client/words";
 import type { Commute, RideOption } from "@/lib/types";
 import { DaysField } from "./DaysField";
 import { forgetDraft, keepDraft, keptDraft } from "./kept";
+import { RemindSwitch } from "./RemindSwitch";
 import { progressOf, TripEditor } from "./TripEditor";
 import { SavedRides } from "./useRides";
 
@@ -200,6 +201,7 @@ export function CommuteForm({
               <p className="text-mute text-sm">This trip ends the next day.</p>
             )}
           </div>
+          <RemindSwitch on={draft.remind === true} onChange={(remind) => change({ remind })} />
         </Card>
         <TripEditor
           steps={draft.steps}
