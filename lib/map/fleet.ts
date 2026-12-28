@@ -44,10 +44,16 @@ export class Fleet<T extends Moving> {
     this.trackOf = trackOf;
   }
 
-  /** `places` says where to draw the ones that are nudged away from where they are. */
-  update(items: T[], now: number, duration: number, places?: Map<string, LonLat>): void {
+  /** `glide` is how long the move takes. `places` says where to draw the ones that are nudged away from where they are. */
+  update(
+    items: T[],
+    now: number,
+    glide: number | ((item: T) => number),
+    places?: Map<string, LonLat>,
+  ): void {
     const next = new Map<string, Glide<T>>();
     for (const item of items) {
+      const duration = typeof glide === "number" ? glide : glide(item);
       const to = places?.get(item.id) ?? [item.lon, item.lat];
       const was = this.find(item.id, now);
       const jumps = !was || duration <= 0 || metresBetween(was.at, to) > JUMP;

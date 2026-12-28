@@ -29,6 +29,7 @@ import { type Box, LIMITS, type Padding, type View } from "./view";
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
 type SourceName = (typeof SOURCES)[number];
+type Group = "vehicles" | "trains";
 
 export interface Pick {
   kind: "vehicle" | "station" | "stop" | "route" | "dock" | "road";
@@ -103,14 +104,17 @@ export class Scene {
   private readonly fleet = new Fleet<Runner>((item) =>
     isTrain(item) ? this.tracks.get(item.lineId) : undefined,
   );
-  private runners: Runner[] = [];
+  /** Vehicles and trains arrive at different times, so each group lands on its own. */
+  private groups: Record<Group, { runners: Runner[]; landsAt: number }> = {
+    vehicles: { runners: [], landsAt: 0 },
+    trains: { runners: [], landsAt: 0 },
+  };
   private tracks = new Map<string, Track>();
   private look: Look = { colourBy: "type", lit: null, chosenId: null };
   private shown: Record<Kind, boolean> = { bus: true, car: true, line: true };
   private place: LonLat | null = null;
   private frame = 0;
   private drawnAt = 0;
-  private landsAt = 0;
   private following = false;
   private removed = false;
   private readonly still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -147,7 +151,7 @@ export class Scene {
       } else console.warn("map", error);
     });
     this.map.on("click", (event) => onPick(this.pickAt(event)));
-    this.map.on("zoomend", () => this.rearrange());
+    this.map.on("zoomend", () => this.arrange());
     this.map.on("dragstart", () => {
       this.following = false;
     });
@@ -194,9 +198,14 @@ export class Scene {
     this.tracks = tracks;
   }
 
-  setRunners(runners: Runner[], glide: number): void {
-    this.runners = runners;
-    this.arrange(this.still.matches ? 0 : glide);
+  setRunners(group: Group, runners: Runner[], glide: number): void {
+    this.groups[group] = { runners, landsAt: performance.now() + glide };
+    this.arrange();
+    if (this.following && group === "vehicles") this.follow(glide);
+  }
+
+  private get runners(): Runner[] {
+    return [...this.groups.vehicles.runners, ...this.groups.trains.runners];
   }
 
   setLook(look: Look, place: LonLat | null): void {
@@ -204,7 +213,7 @@ export class Scene {
     this.look = look;
     this.place = place;
     this.light();
-    if (chose) this.rearrange();
+    if (chose) this.arrange();
     else this.draw();
   }
 
@@ -228,27 +237,26 @@ export class Scene {
     }
   }
 
-  /** Spreads them again for a new zoom, and lets them land when they were going to. */
-  private rearrange(): void {
-    const left = Math.max(400, this.landsAt - performance.now());
-    this.arrange(this.still.matches ? 0 : left);
-  }
-
   /** Works out where each marker goes at this zoom, and starts them moving there. */
-  private arrange(glide: number): void {
+  private arrange(): void {
     const now = performance.now();
-    this.landsAt = now + glide;
-    this.fleet.update(this.runners, now, glide, this.spreadOut());
-    if (this.following) this.follow(glide);
+    const { vehicles, trains } = this.groups;
+    const glide = (runner: Runner) => {
+      if (this.still.matches) return 0;
+      // A new zoom spreads them again, and they still land when they were going to.
+      return Math.max(400, (isTrain(runner) ? trains : vehicles).landsAt - now);
+    };
+    const runners = this.runners;
+    this.fleet.update(runners, now, glide, this.spreadOut(runners));
     this.draw();
     this.run();
   }
 
-  private spreadOut(): Map<string, LonLat> | undefined {
+  private spreadOut(runners: Runner[]): Map<string, LonLat> | undefined {
     const zoom = this.map.getZoom();
     if (zoom < 12) return undefined;
     const size = Math.min(1.1, 0.68 + (zoom - 12) * 0.16);
-    const dots = this.runners.map((runner) => {
+    const dots = runners.map((runner) => {
       const { x, y } = this.map.project([runner.lon, runner.lat]);
       // Trains stay on their line, and the chosen vehicle is where it says it is.
       return { x, y, id: runner.id, fixed: isTrain(runner) || runner.id === this.look.chosenId };
@@ -347,11 +355,11 @@ export class Scene {
   }
 
   private follow(glide: number): void {
-    const runner = this.runners.find(({ id }) => id === this.look.chosenId);
+    const runner = this.groups.vehicles.runners.find(({ id }) => id === this.look.chosenId);
     if (!runner) return;
     this.map.easeTo({
       center: [runner.lon, runner.lat],
-      duration: glide,
+      duration: this.still.matches ? 0 : glide,
       easing: (share) => share,
     });
   }
