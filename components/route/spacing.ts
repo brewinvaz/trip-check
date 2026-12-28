@@ -33,10 +33,10 @@ export function sentencesOf(
   return [
     ...[...(gaps ?? [])]
       .sort((a, b) => b.minutes - a.minutes)
-      .map(({ afterVehicleId, stopId, minutes }) => ({
+      .map(({ afterVehicleId, stopId, minutes, usual }) => ({
         id: `gap-${afterVehicleId}`,
         icon: "gap" as const,
-        text: `There is a ${minutes} minute wait behind the ${vehicleWord(mode, false)}${near(stopId)}.`,
+        text: `There is a ${minutes} minute wait behind the ${vehicleWord(mode, false)}${near(stopId)}.${usual ? ` Usually every ${usual}.` : ""}`,
       })),
     ...(bunches ?? []).map(({ vehicleIds, stopId }) => ({
       id: `bunch-${vehicleIds.join("-")}`,

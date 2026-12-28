@@ -27,13 +27,17 @@ it("splits a stop's name into its two streets", () => {
 
 describe("the spacing strip", () => {
   it("runs a gap from the vehicle behind up to the one that left it", () => {
-    const strip = stripOf(spacing({ gaps: [{ afterVehicleId: "b", stopId: "2", minutes: 19 }] }));
+    const strip = stripOf(
+      spacing({ gaps: [{ afterVehicleId: "b", stopId: "2", minutes: 19, usual: null }] }),
+    );
     expect(strip.gaps).toEqual([{ id: "gap-b", from: 0.1, to: 0.6 }]);
     expect(strip.labels).toEqual([{ id: "gap-b", at: 0.35, text: "19 min gap" }]);
   });
 
   it("runs a gap from the first stop when nothing follows", () => {
-    const strip = stripOf(spacing({ gaps: [{ afterVehicleId: "a", stopId: "1", minutes: 20 }] }));
+    const strip = stripOf(
+      spacing({ gaps: [{ afterVehicleId: "a", stopId: "1", minutes: 20, usual: null }] }),
+    );
     expect(strip.gaps[0]?.from).toBe(0);
   });
 
@@ -48,7 +52,7 @@ describe("the spacing strip", () => {
   it("leaves out a label that would cover another, and keeps the longest gap", () => {
     const strip = stripOf(
       spacing({
-        gaps: [{ afterVehicleId: "b", stopId: "2", minutes: 19 }],
+        gaps: [{ afterVehicleId: "b", stopId: "2", minutes: 19, usual: null }],
         bunches: [{ vehicleIds: ["b", "c"], stopId: "2" }],
         vehicles: [
           { id: "a", at: 0.4, stopId: "1" },
@@ -66,13 +70,13 @@ describe("the words under the strip", () => {
   it("says where the waits and the bunches are, longest wait first", () => {
     const answer = spacing({
       gaps: [
-        { afterVehicleId: "a", stopId: "1", minutes: 16 },
-        { afterVehicleId: "b", stopId: "2", minutes: 19 },
+        { afterVehicleId: "a", stopId: "1", minutes: 16, usual: null },
+        { afterVehicleId: "b", stopId: "2", minutes: 19, usual: 5 },
       ],
       bunches: [{ vehicleIds: ["b", "c"], stopId: "2" }],
     });
     expect(sentencesOf(answer, "streetcar", stops).map(({ text }) => text)).toEqual([
-      "There is a 19 minute wait behind the streetcar near Bathurst St.",
+      "There is a 19 minute wait behind the streetcar near Bathurst St. Usually every 5.",
       "There is a 16 minute wait behind the streetcar near Dundas West Station.",
       "Two streetcars are close together near Bathurst St.",
     ]);
