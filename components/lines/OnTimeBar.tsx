@@ -5,26 +5,29 @@ import { MINUTE } from "@/lib/time";
 import type { OnTime } from "@/lib/types";
 import { onTimeText } from "./on-time";
 
-/** One on-time figure for the whole network, with a bar. It goes inside a card. */
+/**
+ * How many vehicles are on time at their next stop, with a bar. It is our own count, so the label always
+ * says what is counted. It goes inside a card.
+ */
 export function OnTimeBar({ initial }: { initial?: OnTime }) {
   const { data, loading } = useLive<OnTime>("/api/on-time", MINUTE, initial);
   const text = onTimeText(data);
   return (
     <section
-      aria-label="How many buses and streetcars are on time"
+      aria-label="How many vehicles are on time at their next stop"
       aria-busy={loading}
-      className="grid min-h-[104px] content-center gap-3"
+      className="grid min-h-[158px] content-center gap-3"
     >
       {text ? (
         <>
-          <p className="flex items-baseline justify-between gap-3">
-            <span>
-              <b className="font-semibold text-[30px] tabular-nums leading-none tracking-[-.04em]">
-                {text.percent}
-              </b>{" "}
-              <span className="text-mute">on time</span>
+          <p className="flex items-center gap-3">
+            <b className="font-semibold text-[34px] tabular-nums leading-none tracking-[-.04em]">
+              {text.percent}
+            </b>
+            <span className="min-w-0 text-sm leading-tight">
+              on time at their next stop
+              <span className="block text-mute tabular-nums">{text.of}</span>
             </span>
-            <span className="text-mute text-sm tabular-nums">{text.of}</span>
           </p>
           <div aria-hidden="true" className="flex h-2 gap-1">
             {text.parts
@@ -46,6 +49,9 @@ export function OnTimeBar({ initial }: { initial?: OnTime }) {
               </li>
             ))}
           </ul>
+          <p className="text-[13px] text-mute">
+            From 1 minute early to 5 minutes late, against the timetable.
+          </p>
         </>
       ) : loading ? (
         <>
@@ -58,7 +64,8 @@ export function OnTimeBar({ initial }: { initial?: OnTime }) {
         </>
       ) : (
         <p className="text-mute text-sm">
-          We can't tell how many are on time right now. We'll keep checking.
+          We can't tell how many vehicles are on time at their next stop right now. We'll keep
+          checking.
         </p>
       )}
     </section>

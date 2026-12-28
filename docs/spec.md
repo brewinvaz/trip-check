@@ -50,7 +50,7 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 ## Transit
 
 - **Bunches and gaps:** two vehicles of a route within 2 minutes of each other are a bunch. A wait over twice the usual one, and at least 15 minutes, is a gap. A strip shows the vehicles as dots along the route.
-- **Early or late:** the predicted time at the next stop against the timetable, for the same trip and stop. On time is 1 minute early to 5 late. The TTC uses those limits only where a route starts, so its own figure is a different one.
+- **Early or late:** the predicted time at the next stop against the timetable, for the same trip and stop. On time is 1 minute early to 5 late. The TTC uses those limits only where a route starts, so its own figure is a different one. Our figure always says "on time at their next stop".
 - **How full:** seats, few seats or full, only when the feed says so.
 - **Step-free:** a station counts only when every platform has a step-free way in, the alerts are live and none of its elevators is out. When that can't be checked, it says "We don't know".
 - **Alerts:** the subway and the worst come first. Slow zones fold into one card, elevators have a screen of their own, and an alert that hasn't started is under "Coming up".

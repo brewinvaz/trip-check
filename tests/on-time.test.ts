@@ -15,7 +15,7 @@ describe("the on-time figure", () => {
   it("is the share on time, with the count behind it", () => {
     const text = onTimeText(answer);
     expect(text?.percent).toBe("78%");
-    expect(text?.of).toBe("1,191 of 1,527");
+    expect(text?.of).toBe("1,191 of 1,527 vehicles");
     expect(text?.parts.map(({ word, count }) => `${word} ${count}`)).toEqual([
       "Early 117",
       "On time 1191",
