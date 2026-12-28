@@ -20,14 +20,14 @@ export function Question({ text, children }: { text: string; children: ReactNode
   useEffect(() => {
     if (!answering?.current) return;
     heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ block: "nearest" });
+    heading.current?.scrollIntoView({ block: "start" });
   }, [answering]);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
       <h3
         ref={heading}
         tabIndex={-1}
-        className="scroll-my-28 font-semibold text-[17px] outline-none"
+        className="scroll-mt-44 font-semibold text-[17px] outline-none"
       >
         {text}
       </h3>
@@ -42,7 +42,7 @@ export function Choice({ className = "", ...rest }: ButtonHTMLAttributes<HTMLBut
     <button
       type="button"
       {...rest}
-      className={`inner flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left font-medium ${className}`}
+      className={`inner flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left font-medium focus-visible:-outline-offset-2 ${className}`}
     />
   );
 }
