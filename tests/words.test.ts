@@ -8,6 +8,7 @@ import {
   greeting,
   isOvernight,
   leaveLines,
+  otherWayText,
   scheduledText,
   tripText,
   walkText,
@@ -53,6 +54,24 @@ describe("the words around a commute", () => {
 
   it("rounds when you'd arrive to the closest minute", () => {
     expect(aboutClock("2026-12-28T13:46:40Z")).toBe("about 8:47");
+  });
+
+  it("says how to go another way", () => {
+    const way = {
+      routeId: "501",
+      mode: "streetcar" as const,
+      from: { id: "1", name: "Richmond St West at York St" },
+      to: { id: "2", name: "Queen St West at Triller Ave" },
+      walkBefore: 8,
+      walkAfter: 0,
+      departs: "2026-12-28T13:01:40Z",
+      arrives: "2026-12-28T13:28:10Z",
+    };
+    expect(otherWayText(way)).toEqual({
+      take: "Take the 501 from Richmond St West at York St, 8 min walk.",
+      off: "Get off at Queen St West at Triller Ave.",
+      times: "Leaves 8:01, there about 8:28",
+    });
   });
 
   it("labels a scheduled time with its day", () => {

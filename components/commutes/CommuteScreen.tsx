@@ -11,6 +11,7 @@ import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import type { Commute, CommuteAlerts, CommuteAnswer } from "@/lib/types";
 import { EditOrDelete } from "./DeleteCommute";
+import { OtherWayCard } from "./OtherWayCard";
 import { RemindCard } from "./RemindCard";
 import { TripSteps } from "./TripSteps";
 import { VerdictCard } from "./VerdictCard";
@@ -60,6 +61,7 @@ export function CommuteScreen({
       {data && (
         <>
           <VerdictCard answer={data} now={now} />
+          <OtherWayCard verdict={data.verdict} />
           <TripSteps answer={data} />
         </>
       )}

@@ -34,6 +34,8 @@ When more than one rule fits, the reasons come in this order. Slow zones, elevat
 
 **The latest you can leave** is just in time for the last departure that still arrives by "I arrive by", less the walk before it. It adds nothing to be safe. With a 4 minute walk, streetcars live at 8:15 and 8:25, and 20 minutes on board, someone who has to arrive by 8:40 reads "Leave by 8:11 to arrive by 8:40". After the last live departure it goes on with the timetable, without cancelled trips and without one due within half the usual gap of the last live one, which is probably the same one. Then it says "about", and also when a later ride has no live times that far ahead. When it is too late, it says "Leave now: you'd arrive about 8:45, 5 min late". It isn't there on other days, or when there is no arrival time. On Home and on the commute's screen it comes first, and when you'd arrive if you left now is the line under it. A time that has gone by isn't shown.
 
+**Another way** shows when a trip is disrupted or not running because of one ride: one bus or streetcar, without a change, from within 500 m of where that ride starts to within 500 m of where it ends. It has to have a live departure that you can walk to within 30 minutes, no disruption on that stretch, live alerts, and a time that beats walking. The one that arrives first is shown, and when there is none the app says so. A walk is the straight line and a quarter more, at 80 m a minute.
+
 | Example                                               | Verdict           |
 | ----------------------------------------------------- | ----------------- |
 | Eglinton to Union, no service St Clair to Bloor-Yonge | Disrupted         |
