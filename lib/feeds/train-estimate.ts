@@ -45,11 +45,11 @@ export function postsAlong(minutes: number[], count: number): number[] {
 export function placesOf(answers: PostAnswer[], now: number): number[] {
   const posts = [...answers].sort((a, b) => a.place - b.place);
   return posts.flatMap(({ place, minutes, at }, i) => {
-    const before = posts[i - 1]?.place ?? 0;
+    // Further back than the first station, a train hasn't left yet.
+    const before = posts[i - 1]?.place ?? -Number.EPSILON;
     return minutes
       .map((wait) => place - wait + (now - at) / MINUTE)
-      .filter((train) => train > before && train <= place)
-      .concat(i === 0 && minutes.some((wait) => wait === place) ? [0] : []);
+      .filter((train) => train > before && train <= place);
   });
 }
 
