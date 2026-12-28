@@ -120,7 +120,7 @@ export function NextUp({ verdict }: { verdict: Verdict }) {
           {verdict.level === "not_running" ? "Nothing coming" : "No live times"}
         </span>
       )}
-      <span className="line-clamp-2 min-w-0 flex-1 basis-[100px] text-right text-[13.5px] text-mute leading-snug">
+      <span className="line-clamp-2 min-w-0 flex-1 basis-[100px] min-[400px]:text-right text-[13.5px] text-mute leading-snug">
         {fromName}
       </span>
     </div>
