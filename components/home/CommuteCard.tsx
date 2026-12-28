@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { Card, Status, VERDICTS } from "@/components/ui";
+import { whenText } from "@/lib/client/words";
+import type { CommuteAnswer } from "@/lib/types";
+
+/** A commute that isn't on soonest: its name, one line of why, and its answer. */
+export function CommuteCard({
+  answer: { commute, verdict },
+  now,
+}: {
+  answer: CommuteAnswer;
+  now: number;
+}) {
+  const { tone, word } = VERDICTS[verdict.level];
+  return (
+    <Card className="flex items-center justify-between gap-4 px-[18px] py-4">
+      <div className="min-w-0">
+        <Link
+          href={`/commutes/${commute.id}`}
+          className="block truncate font-semibold text-ink no-underline after:absolute after:inset-0 after:rounded-[inherit]"
+        >
+          {commute.name}
+        </Link>
+        <p className="line-clamp-2 text-[13.5px] text-mute">
+          {verdict.reasons[0] ?? whenText(verdict, now)}
+        </p>
+      </div>
+      <Status tone={tone}>{word}</Status>
+    </Card>
+  );
+}
