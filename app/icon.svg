@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Trip Check</title>
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#5fe3d6"/><stop offset=".5" stop-color="#15a09f"/><stop offset="1" stop-color="#075a66"/></linearGradient>
     <radialGradient id="glow" cx=".5" cy="1.02" r=".6"><stop stop-color="#c8fff2" stop-opacity=".55"/><stop offset="1" stop-color="#c8fff2" stop-opacity="0"/></radialGradient>
