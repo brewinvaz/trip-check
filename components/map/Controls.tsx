@@ -39,12 +39,7 @@ export function Controls() {
   return (
     <div className="relative grid justify-items-end">
       <div className="glass-map grid w-fit divide-y divide-line overflow-hidden rounded-[18px]!">
-        <Control
-          icon="layers"
-          label="Map options"
-          className="wide:hidden"
-          onClick={() => setOpen(true)}
-        />
+        <Control icon="layers" label="Map options" onClick={() => setOpen(true)} />
         <Control
           icon="locate"
           label="Show where I am"
