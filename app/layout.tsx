@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { default: "Trip Check", template: "%s · Trip Check" },
   description: "Is my trip okay right now? Live answers for your TTC commute.",
   applicationName: "Trip Check",
+  // A shared link shows the name and description of its own screen.
+  openGraph: { siteName: "Trip Check", type: "website", locale: "en_CA" },
 };
 
 export const viewport: Viewport = {
