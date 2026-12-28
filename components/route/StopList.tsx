@@ -35,6 +35,7 @@ export function StopList({
           const parts = streetsOf(stop.name);
           const turned = parts.street !== null && parts.street !== street;
           street = parts.street;
+          const branch = (path.minutes[n] ?? 0) + 1 < (path.minutes[n - 1] ?? 0);
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: a loop passes the same stop twice
             <li key={`${id}-${n}`} className="relative flex min-h-11 gap-3">
@@ -50,6 +51,11 @@ export function StopList({
                 >
                   {parts.cross}
                   {turned && <span className="text-[13px] text-mute">on {parts.street}</span>}
+                  {branch && (
+                    <span className="text-[13px] text-mute">
+                      Some trips go a different way here
+                    </span>
+                  )}
                 </Link>
                 <span className="ml-auto grid justify-items-end">
                   {vehiclesAt.get(id)?.map((vehicle) => (
@@ -102,7 +108,7 @@ export function Rail({
   return (
     <span aria-hidden="true" className="relative w-4 flex-none">
       <i
-        className="absolute left-1.5 w-1 rounded-full"
+        className="absolute left-1.5 w-1"
         style={{
           background: rail,
           top: first ? 22 : 0,

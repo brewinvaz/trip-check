@@ -6,7 +6,7 @@ import { useNow } from "@/lib/client/useNow";
 import type { AlertsAnswer, Direction, RouteAnswer, RouteLive, Vehicle } from "@/lib/types";
 import { useMapFocus } from "../map/focus";
 import { SaveButton } from "../saved/SaveButton";
-import { ButtonLink, Card, Failed, Loading, PageHeader, Source } from "../ui";
+import { ButtonLink, Card, Failed, Loading, PageHeader } from "../ui";
 import { DirectionSwitch } from "./DirectionSwitch";
 import { Disruptions, OtherAlerts, useRouteAlerts } from "./RouteAlerts";
 import { SpacingCard } from "./SpacingCard";
@@ -63,8 +63,12 @@ export function RouteScreen({
           mode={route.mode}
           ends={[stops[path.stopIds[0] ?? ""]?.name ?? "", path.towards]}
           stops={stops}
+          now={time}
         />
       )}
+      <ButtonLink kind="quiet" href={`/map?route=${route.id}`} className="wide:hidden">
+        See it on the map
+      </ButtonLink>
       {path && (
         <StopList
           key={path.directionId}
@@ -74,14 +78,6 @@ export function RouteScreen({
           vehiclesAt={vehiclesByStop(data, path.directionId)}
         />
       )}
-      {data?.feed.state === "live" && (
-        <Card className="py-2.5!">
-          <Source feed={data.feed} now={time} />
-        </Card>
-      )}
-      <ButtonLink kind="quiet" href={`/map?route=${route.id}`} className="wide:hidden">
-        See it on the map
-      </ButtonLink>
       <OtherAlerts alerts={alerts} now={time} />
     </>
   );

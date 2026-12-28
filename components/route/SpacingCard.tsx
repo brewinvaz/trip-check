@@ -1,6 +1,6 @@
 import type { FeedStatus, Mode, Spacing, Stop } from "@/lib/types";
 import { Icon } from "../Icon";
-import { Card, FeedNote } from "../ui";
+import { Card, FeedNote, Source } from "../ui";
 import { type Sentence, type Strip, sentencesOf, streetsOf, stripOf, vehicleWord } from "./spacing";
 
 const SHOWN = 3;
@@ -13,6 +13,7 @@ export function SpacingCard({
   mode,
   ends,
   stops,
+  now,
 }: {
   feed: FeedStatus;
   spacing: Spacing | undefined;
@@ -20,6 +21,7 @@ export function SpacingCard({
   /** The names of the first and last stops. */
   ends: [string, string];
   stops: Record<string, Stop>;
+  now: number;
 }) {
   const many = vehicleWord(mode);
   if (feed.state !== "live") return <FeedNote feed={feed} what={many} />;
@@ -51,6 +53,7 @@ export function SpacingCard({
         </p>
       )}
       {sentences.length > 0 && <Sentences sentences={sentences} />}
+      <Source feed={feed} now={now} />
     </Card>
   );
 }
