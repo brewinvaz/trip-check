@@ -13,11 +13,11 @@ export function CommuteCard({
 }) {
   const { tone, word } = VERDICTS[verdict.level];
   return (
-    <Card className="flex items-center justify-between gap-4 px-[18px] py-4">
+    <Card className="opens flex items-center justify-between gap-4 px-[18px] py-4">
       <div className="min-w-0">
         <Link
           href={`/commutes/${commute.id}`}
-          className="block truncate font-semibold text-ink no-underline after:absolute after:inset-0 after:rounded-[inherit]"
+          className="opener block truncate font-semibold text-ink no-underline"
         >
           {commute.name}
         </Link>
