@@ -63,6 +63,11 @@ export function RouteCard({ id, initial, every }: Props<RouteAnswer>) {
           </li>
         ))}
       </ul>
+      {line && (
+        <p className="text-[13.5px] text-mute">
+          Trains with a ring are where we think they are, from the times at each station.
+        </p>
+      )}
       <ButtonLink href={`/routes/${encodeURIComponent(id)}`}>
         {line ? "See this line" : "See this route"}
       </ButtonLink>
