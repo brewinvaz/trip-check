@@ -2,6 +2,7 @@ import type { FeedStatus } from "@/lib/types";
 import { getAlertFeeds } from "./alerts";
 import { getDocks } from "./docks";
 import { getNextTrainStatus } from "./next-trains";
+import { getRoads } from "./roads";
 import { getTripFeed } from "./trip-feed";
 import { getVehicles } from "./vehicles";
 
@@ -14,11 +15,12 @@ export interface Source {
 
 /** Every live source, and when it last updated. */
 export async function getSources(): Promise<Source[]> {
-  const [vehicles, trips, alerts, docks] = await Promise.all([
+  const [vehicles, trips, alerts, docks, roads] = await Promise.all([
     getVehicles(),
     getTripFeed(),
     getAlertFeeds(),
     getDocks(),
+    getRoads(),
   ]);
   return [
     {
@@ -56,6 +58,12 @@ export async function getSources(): Promise<Source[]> {
       name: "Bike Share Toronto",
       what: "Bikes and free docks",
       feed: docks.feed,
+    },
+    {
+      id: "roads",
+      name: "City of Toronto roads",
+      what: "Roads that are closed or blocked now",
+      feed: roads.feed,
     },
   ];
 }
