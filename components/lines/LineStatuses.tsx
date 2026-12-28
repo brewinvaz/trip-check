@@ -55,7 +55,7 @@ export function LineStatuses({
           const { word, tone, icon } = LINE_STATES[status.state];
           return (
             <li key={id}>
-              <Link href={`/routes/${id}`} className="block px-3.5 text-ink no-underline">
+              <Link href={`/routes/${id}`} className="block px-3.5 py-1 text-ink no-underline">
                 <Row
                   start={<LineDot id={id} size={28} />}
                   title={name}
