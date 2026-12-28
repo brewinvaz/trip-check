@@ -29,7 +29,7 @@ export function whenOf(alert: Pick<Alert, "startsAt" | "endsAt">, now: number): 
     parts.push(`${Date.parse(startsAt) > now ? "Starts" : "Since"} ${moment(startsAt, now)}`);
   if (endsAt) parts.push(`until ${moment(endsAt, now)}`);
   const text = parts.join(", ");
-  return text ? text[0].toUpperCase() + text.slice(1) : null;
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
 }
 
 /**
