@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DeviceCard } from "@/components/account/DeviceCard";
 import { Look } from "@/components/account/Look";
 import { SignedIn } from "@/components/account/SignedIn";
 import { YourData } from "@/components/account/YourData";
@@ -26,6 +27,7 @@ export default async function Page() {
           <ButtonLink href="/signin?next=/you">Sign in</ButtonLink>
         </Card>
       )}
+      {user && <DeviceCard />}
       <Look />
       <Card className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
