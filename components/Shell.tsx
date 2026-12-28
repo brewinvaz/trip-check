@@ -117,7 +117,7 @@ export function Shell({ children }: { children: ReactNode }) {
           className={
             onMap
               ? "panel-body wide:relative wide:h-full wide:overflow-y-auto wide:px-[18px] wide:py-6"
-              : "panel-body relative mx-auto grid max-w-[560px] content-start gap-3 px-4 pt-[max(20px,env(safe-area-inset-top))] pb-32 wide:h-full wide:max-w-none wide:overflow-y-auto wide:px-[18px] wide:py-6"
+              : "panel-body relative mx-auto grid max-w-[560px] grid-cols-[minmax(0,1fr)] content-start gap-3 px-4 pt-[max(20px,env(safe-area-inset-top))] pb-32 wide:h-full wide:max-w-none wide:overflow-y-auto wide:px-[18px] wide:py-6"
           }
         >
           {children}
