@@ -11,6 +11,14 @@ export function crowdingOf(status: number | undefined): Crowding | null {
   return status <= 3 ? "few" : "full";
 }
 
+/** In km/h. No bus goes faster, not even on a highway: the GPS jumped. */
+const FASTEST = 110;
+
+function speedOf(metresASecond: number | undefined): number | null {
+  const speed = Math.round((metresASecond ?? Number.NaN) * 3.6);
+  return speed <= FASTEST ? speed : null;
+}
+
 export interface VehicleData {
   routes: ReadonlyMap<string, Pick<Route, "mode">>;
   trip: (tripId: string) => { directionId: Direction | null } | null | undefined;
@@ -40,7 +48,7 @@ export function readVehicles(entities: Entity[], data: VehicleData, now: number)
         directionId: data.trip(tripId)?.directionId ?? null,
         crowding: crowdingOf(vehicle.occupancyStatus),
         lateness: data.lateness.get(tripId) ?? null,
-        speed: speed === undefined ? null : Math.round(speed * 3.6),
+        speed: speedOf(speed),
         reportedAt: new Date(at).toISOString(),
       },
     ];
