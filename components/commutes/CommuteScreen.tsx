@@ -11,6 +11,7 @@ import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import type { Commute, CommuteAlerts, CommuteAnswer } from "@/lib/types";
 import { EditOrDelete } from "./DeleteCommute";
+import { RemindCard } from "./RemindCard";
 import { TripSteps } from "./TripSteps";
 import { VerdictCard } from "./VerdictCard";
 
@@ -66,6 +67,7 @@ export function CommuteScreen({
       {behind.data?.alerts.map((alert) => (
         <AlertCard key={alert.id} alert={alert} now={now} />
       ))}
+      <RemindCard commute={commute} />
       <NotificationsRow start={commute.start} end={commute.end} />
       <ButtonLink href={`/commutes/new?back=${commute.id}`} kind="quiet">
         Plan the way back
