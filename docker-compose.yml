@@ -1,0 +1,30 @@
+name: trip-check
+
+services:
+  app:
+    build: { context: ., target: dev }
+    ports: ["127.0.0.1:3500:3000"]
+    environment:
+      DATABASE_URL: postgres://trip:trip@db:5432/trip
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    volumes: [".:/app", "/app/node_modules", "/app/.next"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+  db:
+    image: postgres:18-alpine
+    environment: { POSTGRES_USER: trip, POSTGRES_PASSWORD: trip, POSTGRES_DB: trip }
+    ports: ["127.0.0.1:5441:5432"]
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trip"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  db:
