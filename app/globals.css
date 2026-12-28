@@ -72,7 +72,8 @@
   --sky-4: #ffe9d2;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.always-dark {
   color-scheme: dark;
   --ground: #060a11;
   --ink: #f1f5fb;
