@@ -18,6 +18,7 @@ import {
   TextLink,
 } from "../ui";
 import { AlertCard } from "./AlertCard";
+import { SlowZones } from "./SlowZones";
 import { sortAlerts } from "./sort";
 
 type Filter = Mode | "all";
@@ -91,23 +92,7 @@ function Alerts({
           We check the TTC's alerts every minute.
         </Empty>
       )}
-      {slowZones.length > 0 && (
-        <details className="group grid gap-3">
-          <summary className="glass flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
-            <span>
-              <b className="block font-semibold">
-                {slowZones.length === 1 ? "1 slow zone" : `${slowZones.length} slow zones`}
-              </b>
-              <span className="text-mute text-sm">Trains go slower here, but they run</span>
-            </span>
-            <span className="font-semibold text-sm text-teal">
-              <span className="group-open:hidden">Show</span>
-              <span className="hidden group-open:inline">Hide</span>
-            </span>
-          </summary>
-          <div className="mt-3 grid gap-3">{slowZones.map(card)}</div>
-        </details>
-      )}
+      <SlowZones alerts={slowZones} names={names} now={now} />
       {notices.length > 0 && <Heading>Also good to know</Heading>}
       {notices.map(card)}
       {upcoming.length > 0 && <Heading>Coming up</Heading>}

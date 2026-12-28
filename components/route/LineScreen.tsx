@@ -54,20 +54,23 @@ export function LineScreen({
       <PageHeader title={`Line ${line.id} ${name}`} back="/routes">
         <SaveButton kind="route" id={line.id} name={`Line ${line.id} ${name}`} />
       </PageHeader>
-      <Card tone={status.state === "disrupted" ? "bad" : undefined}>
-        <div className="flex items-center gap-3">
-          <LineDot id={line.id} />
-          <div className="min-w-0 flex-1">
-            <Status tone={tone}>{word}</Status>
-            <p className="text-sm">
-              {status.reason ??
-                (status.state === "unknown"
-                  ? "The TTC's alerts aren't up to date, so we don't know. We'll keep trying."
-                  : "No disruptions on this line right now.")}
-            </p>
+      {/* The cards below say what is wrong, so this one would only repeat them. */}
+      {!alerts?.disruptions.length && (
+        <Card tone={status.state === "disrupted" ? "bad" : undefined}>
+          <div className="flex items-center gap-3">
+            <LineDot id={line.id} />
+            <div className="grid min-w-0 flex-1 gap-1 pl-1">
+              <Status tone={tone}>{word}</Status>
+              <p className="text-sm">
+                {status.reason ??
+                  (status.state === "unknown"
+                    ? "The TTC's alerts aren't up to date, so we don't know. We'll keep trying."
+                    : "No disruptions on this line right now.")}
+              </p>
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      )}
       <Disruptions {...shared} />
       <DirectionSwitch
         options={([0, 1] as const).map((id) => ({ id, label: `To ${line.towards[id]}` }))}
