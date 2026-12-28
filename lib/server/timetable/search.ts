@@ -80,22 +80,32 @@ function wordsOfStop(stop: Stop): string[] {
   return words;
 }
 
+/** Buses on a branch show a letter, as in "52G", and the timetable only knows the 52. */
+function withoutLetter(word: string): string {
+  const number = /^(\d+)[a-z]$/.exec(word)?.[1] ?? "";
+  const mode = timetable().routes.get(number)?.mode;
+  return mode && mode !== "subway" ? number : word;
+}
+
 /** Best match first. An empty box finds nothing. */
 export async function search(text: string): Promise<SearchAnswer> {
   const { routes, stations, stops } = timetable();
   const typed = wordsOf(text.slice(0, 80));
   const [first = ""] = typed;
   if (!first) return { routes: [], stations: [], stops: [] };
+  const asRoute = typed.map(withoutLetter);
+  const lettered = asRoute.find((word, i) => word !== typed[i]);
   const number = typed.length === 1 && /^\d+$/.test(first) ? first : null;
 
   return {
     routes: best(
       [...routes.values()],
       (route) => {
-        if (route.id === first && typed.length === 1) return -1;
+        if (lettered && route.id !== lettered) return null;
+        if (route.id === asRoute[0] && typed.length === 1) return -1;
         if (number) return route.id.startsWith(number) ? 0 : null;
         const line = route.mode === "subway" ? ["line"] : [];
-        return rank(typed, [route.id, ...line, ...wordsOf(route.name), route.mode]);
+        return rank(asRoute, [route.id, ...line, ...wordsOf(route.name), route.mode]);
       },
       6,
     ),
