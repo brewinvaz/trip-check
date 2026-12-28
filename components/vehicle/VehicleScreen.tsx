@@ -37,7 +37,7 @@ export function VehicleScreen({
         <Credits className={`${CREDITS_PILL} wide:hidden`} />
         <section
           aria-label="Vehicle"
-          className="glass glass-map max-h-[46dvh] overflow-y-auto overscroll-contain p-[18px] wide:max-h-none wide:[backdrop-filter:none]"
+          className="glass glass-map max-h-[38dvh] overflow-y-auto overscroll-contain p-[18px] wide:max-h-none wide:[backdrop-filter:none]"
         >
           <VehicleCard id={id} initial={initial} now={now} every follow={false} />
         </section>

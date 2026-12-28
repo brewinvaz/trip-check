@@ -200,12 +200,15 @@ function lit(colours: Palette): LayerSpecification[] {
   return [
     line("lit-glow", {
       "line-color": colour,
-      "line-width": 22,
-      "line-blur": 17,
+      "line-width": grow([10, 14], [13, 22], [16, 34]),
+      "line-blur": grow([10, 11], [13, 17], [16, 26]),
       "line-opacity": colours.glow.lit,
     }),
-    line("lit-edge", { "line-color": colours.ring, "line-width": 9 }),
-    line("lit", { "line-color": colour, "line-width": 5 }),
+    line("lit-edge", {
+      "line-color": colours.ring,
+      "line-width": grow([10, 6], [13, 9], [16, 14]),
+    }),
+    line("lit", { "line-color": colour, "line-width": grow([10, 3.2], [13, 5], [16, 9]) }),
   ];
 }
 
