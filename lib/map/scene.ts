@@ -127,9 +127,7 @@ export class Scene {
       this.following = false;
     });
     if (matchMedia("(hover: hover)").matches) {
-      this.map.on("mousemove", (event) => {
-        this.map.getCanvas().style.cursor = this.pickAt(event) ? "pointer" : "";
-      });
+      this.map.on("mousemove", (event) => this.point(event));
     }
   }
 
@@ -269,6 +267,14 @@ export class Scene {
 
   private chosen(now: number): Placed<Runner> | null {
     return this.look.chosenId ? this.fleet.find(this.look.chosenId, now) : null;
+  }
+
+  /** A hand over anything that can be tapped. */
+  private point({ point }: MapMouseEvent): void {
+    if (!this.ready || this.map.isMoving()) return;
+    const layers = TARGETS.map(([layer]) => layer);
+    const found = this.map.queryRenderedFeatures(point, { layers });
+    this.map.getCanvas().style.cursor = found.length ? "pointer" : "";
   }
 
   private pickAt({ point }: MapMouseEvent): Pick | null {
