@@ -49,3 +49,6 @@ export const LIMITS: Box = [
   [-80.05, 43.35],
   [-78.75, 44.1],
 ];
+
+export const contains = ([[west, south], [east, north]]: Box, [lon, lat]: LonLat): boolean =>
+  lon >= west && lon <= east && lat >= south && lat <= north;
