@@ -27,7 +27,7 @@ describe("a vehicle's colour", () => {
     [-60, "good"],
     [300, "good"],
     [301, "late"],
-    [901, "bad"],
+    [601, "bad"],
     [null, "unsure"],
   ])("by lateness, %s seconds is %s", (lateness, tone) => {
     expect(toneOf({ ...streetcar, lateness }, "late")).toBe(tone);
