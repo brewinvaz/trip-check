@@ -21,7 +21,7 @@ import { useWhereabouts } from "./useWhereabouts";
 
 /** A little less than the time between updates, so each glide ends before the next one starts. */
 const VEHICLES_EVERY = 15_000;
-const TRAINS_EVERY = 30_000;
+const TRAINS_EVERY = 15_000;
 
 const themeNow = (): MapTheme =>
   document.documentElement.dataset.theme === "dark" ? "dark" : "light";
