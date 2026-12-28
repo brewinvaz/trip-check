@@ -6,9 +6,8 @@ import { type PushState, sendTestPush, turnOffPush, turnOnPush } from "@/lib/cli
 import { usePush } from "@/lib/client/usePush";
 import { PushSteps } from "./PushSteps";
 
-const DETAIL: Record<PushState, string> = {
-  on: "On. Each disruption on your commutes, once",
-  off: "Off. Each disruption on your commutes, once",
+const USUAL = "Each disruption on your commutes, once";
+const DETAIL: Partial<Record<PushState, string>> = {
   blocked: "Blocked in your settings",
   install: "Add the app to your Home Screen first",
   unsupported: "This browser can't get them",
@@ -32,7 +31,7 @@ export function DeviceCard({ steps = false }: { steps?: boolean }) {
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">Notifications on this device</h2>
-          <p className="text-mute text-sm">{state ? DETAIL[state] : "Checking this device"}</p>
+          <p className="text-mute text-sm">{(state && DETAIL[state]) ?? USUAL}</p>
         </div>
         <Switch
           on={on}
