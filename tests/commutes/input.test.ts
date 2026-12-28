@@ -19,6 +19,7 @@ const walk = (minutes: number, place: string | null = null): Step => ({
   place,
 });
 const good: CommuteInput = {
+  remind: false,
   name: "Work",
   days: [1, 2, 3],
   start: "08:00",

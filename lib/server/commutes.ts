@@ -28,5 +28,5 @@ export async function wayBack(user: User, id: string): Promise<CommuteInput | nu
   const routes = await Promise.all(
     routeIds.map(async (routeId) => [routeId, await getRoute(routeId)] as const),
   );
-  return { ...timesBack(commute), steps: stepsBack(commute.steps, new Map(routes)) };
+  return { ...timesBack(commute), steps: stepsBack(commute.steps, new Map(routes)), remind: false };
 }

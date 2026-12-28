@@ -19,7 +19,8 @@ export async function readCommute(sent: Record<string, unknown>): Promise<Commut
   if (!start) throw wrong("start", "Choose when you leave.");
   if (!end) throw wrong("end", "Choose when you want to arrive.");
   if (start === end) throw wrong("end", "Choose a time that is after you leave.");
-  return { name, days, start, end, steps: await readSteps(sent.steps) };
+  const remind = sent.remind === true;
+  return { name, days, start, end, steps: await readSteps(sent.steps), remind };
 }
 
 const readText = (value: unknown) => (typeof value === "string" ? value.trim() : "");

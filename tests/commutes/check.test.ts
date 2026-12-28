@@ -27,6 +27,7 @@ const commuteOf = (steps: Step[]): Commute => ({
   days: [1, 2, 3, 4, 5],
   start: "08:00",
   end: "09:00",
+  remind: false,
   steps,
 });
 /** The 504, Line 1, then a walk. */

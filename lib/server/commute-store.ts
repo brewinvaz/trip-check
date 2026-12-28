@@ -12,25 +12,28 @@ interface Row {
   starts: string;
   ends: string;
   steps: Step[];
+  remind: boolean;
 }
 
-const COLUMNS = "id, name, days, starts, ends, steps";
+const COLUMNS = "id, name, days, starts, ends, steps, remind";
 
-const toCommute = ({ id, name, days, starts, ends, steps }: Row): Commute => ({
+const toCommute = ({ id, name, days, starts, ends, steps, remind }: Row): Commute => ({
   id,
   name,
   days,
   start: starts,
   end: ends,
   steps,
+  remind,
 });
 
-const values = ({ name, days, start, end, steps }: CommuteInput) => [
+const values = ({ name, days, start, end, steps, remind }: CommuteInput) => [
   name,
   days,
   start,
   end,
   JSON.stringify(steps),
+  remind,
 ];
 
 /** Every query names the owner, so nobody can reach another person's commute. */
@@ -56,8 +59,8 @@ export async function createCommute(userId: string, input: CommuteInput): Promis
     // One at a time for each person, so that two tabs can't both take the last place.
     await client.query("select 1 from users where id = $1 for update", [userId]);
     const { rows } = await client.query<Row>(
-      `insert into commutes (user_id, name, days, starts, ends, steps)
-       select $1, $2, $3::int[], $4, $5, $6::jsonb
+      `insert into commutes (user_id, name, days, starts, ends, steps, remind)
+       select $1, $2, $3::int[], $4, $5, $6::jsonb, $7::boolean
        where (select count(*) from commutes where user_id = $1) < ${MAX_COMMUTES}
        returning ${COLUMNS}`,
       [userId, ...values(input)],
@@ -79,9 +82,22 @@ export async function updateCommute(
   const rows = UUID.test(id)
     ? await query<Row>(
         `update commutes set name = $3, days = $4, starts = $5, ends = $6, steps = $7,
-           updated_at = now()
+           remind = $8, updated_at = now()
          where user_id = $1 and id = $2 returning ${COLUMNS}`,
         [userId, id, ...values(input)],
+      )
+    : [];
+  if (!rows[0]) throw notFound("commute");
+  return toCommute(rows[0]);
+}
+
+/** Only the reminder, so it can change even when a stop of the trip is out of date. */
+export async function setRemind(userId: string, id: string, remind: boolean): Promise<Commute> {
+  const rows = UUID.test(id)
+    ? await query<Row>(
+        `update commutes set remind = $3, updated_at = now()
+         where user_id = $1 and id = $2 returning ${COLUMNS}`,
+        [userId, id, remind],
       )
     : [];
   if (!rows[0]) throw notFound("commute");
