@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { Card, RouteBadge, Status, VERDICTS } from "@/components/ui";
-import { departures, scheduledText } from "@/lib/client/words";
+import { clockOf, departures, scheduledText } from "@/lib/client/words";
 import { clock, shortClock } from "@/lib/time";
 import type { CommuteAnswer, Verdict } from "@/lib/types";
 import { TripRibbon } from "./TripRibbon";
@@ -49,12 +49,12 @@ export function VerdictCard({
             </p>
           ))}
           {later && <p>{later}</p>}
-          {verdict.arrival && <p>{verdict.arrival.text}</p>}
+          {verdict.arrival && <p>{keepTogether(verdict.arrival.text)}</p>}
         </div>
       </div>
       <div className="mt-5">
         <TripRibbon steps={commute.steps} rides={verdict.rides} />
-        <Ends verdict={verdict} />
+        <Ends verdict={verdict} start={commute.start} />
       </div>
       <Notes notes={verdict.notes} />
       {children}
@@ -62,11 +62,16 @@ export function VerdictCard({
   );
 }
 
-function Ends({ verdict: { arrival, level } }: { verdict: Verdict }) {
-  if (!arrival && level === "not_running") return null;
+/** "13 min early" stays on one line. */
+const keepTogether = (text: string) =>
+  text.replace(/(\d+) min (early|late)/, "$1\u00a0min\u00a0$2");
+
+function Ends({ verdict: { arrival, active }, start }: { verdict: Verdict; start: string }) {
   return (
     <div className="mt-2 flex justify-between text-[13.5px] text-mute tabular-nums">
-      <span>{arrival ? shortClock(arrival.leaveAt) : "Now"}</span>
+      <span>
+        {arrival ? shortClock(arrival.leaveAt) : active ? "Now" : clockOf(start).slice(0, -3)}
+      </span>
       <span>{arrival ? `about ${shortClock(arrival.arriveAt)}` : "Can't say when"}</span>
     </div>
   );
