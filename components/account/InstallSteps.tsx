@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 export function InstallSteps({ then }: { then?: string }) {
   return (
     <div className="grid gap-1.5 text-sm">
-      <p>On an iPhone or iPad, add Trip Check to your Home Screen first:</p>
+      <p>On an iPhone or iPad, add Trip Check to your Home Screen:</p>
       <ol className="grid list-decimal gap-1 pl-5">
         <li>
           Tap Share <Icon name="share" size={16} className="inline align-[-3px]" /> in your browser
