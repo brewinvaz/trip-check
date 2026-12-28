@@ -13,6 +13,8 @@ describe("reading what people type", () => {
     "you@@example.com",
     "a b@example.com",
     "a@b.com,c@d.com",
+    "yo\0u@example.com",
+    "yo\ud83du@example.com",
     7,
   ])("%s isn't an address", (value) => expect(readEmail(value)).toBeNull());
   test("a code can have spaces, but always six digits", () => {
