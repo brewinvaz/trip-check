@@ -1,7 +1,8 @@
 # Working on Trip Check
 
 - `docs/spec.md` says how the app behaves. When behaviour changes, change the spec in the same commit.
-- TypeScript only, strict. No server actions: screens use the JSON routes in `app/api`.
+- The server draws every screen with its data, and the browser only refreshes it, so nothing jumps. Pages load through `first()` and pass `initial` to `useLive`.
+- TypeScript only, strict. No server actions: the browser uses the JSON routes in `app/api`.
 - Next.js here is newer than most training data. Check `node_modules/next/dist/docs/` when unsure.
 - Run `make check` before pushing. Fix what Biome finds, and don't switch its rules off.
 - The database only gains tables and columns (`lib/server/schema.ts`).
