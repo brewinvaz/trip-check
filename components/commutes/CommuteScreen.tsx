@@ -61,7 +61,7 @@ export function CommuteScreen({
       {data && (
         <>
           <VerdictCard answer={data} now={now} />
-          <OtherWayCard verdict={data.verdict} />
+          <OtherWayCard verdict={data.verdict} now={now} />
           <TripSteps answer={data} />
         </>
       )}

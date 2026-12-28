@@ -2,12 +2,20 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { Card, RouteBadge } from "@/components/ui";
 import { otherWayText } from "@/lib/client/words";
+import { MINUTE } from "@/lib/time";
 import type { Verdict } from "@/lib/types";
 
 /** What else goes there when a ride is hit. It opens the stop where you'd get on. */
-export function OtherWayCard({ verdict: { level, otherWay } }: { verdict: Verdict }) {
+export function OtherWayCard({
+  verdict: { level, otherWay },
+  now,
+}: {
+  verdict: Verdict;
+  now: number;
+}) {
   if (level !== "disrupted" && level !== "not_running") return null;
-  if (!otherWay)
+  // An answer kept on a phone without a connection can be about one that has left.
+  if (!otherWay || Date.parse(otherWay.departs) + MINUTE <= now)
     return (
       <Card className="px-[18px] py-4">
         <p className="text-mute">We don't see a better way right now.</p>
