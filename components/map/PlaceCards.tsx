@@ -16,6 +16,7 @@ import {
   Lateness,
   LineDot,
   Minutes,
+  Note,
   RouteBadge,
   Row,
 } from "../ui";
@@ -40,6 +41,8 @@ function Title({ start, children }: { start?: ReactNode; children: ReactNode }) 
 }
 
 function Waiting<T>({ loaded }: { loaded: Loaded<T> }) {
+  if (loaded.error?.status === 404)
+    return <Note title={loaded.error.message}>Choose another one on the map.</Note>;
   if (loaded.error) return <Failed error={loaded.error.message} onRetry={loaded.refresh} />;
   return <div className="shimmer h-[180px]" role="status" aria-label="Loading" />;
 }
