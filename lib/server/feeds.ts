@@ -4,6 +4,7 @@ export { getDocks } from "./feeds/docks";
 export { getTrainTimes } from "./feeds/next-trains";
 export { getOnTime } from "./feeds/on-time";
 export { getStationAnswer, getStopAnswer } from "./feeds/places";
+export { getRoads } from "./feeds/roads";
 export { getRouteLive } from "./feeds/route-live";
 export { getTrains } from "./feeds/trains";
 export { getVehicle } from "./feeds/vehicle";
