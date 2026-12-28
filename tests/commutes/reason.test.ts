@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withRoutes } from "@/lib/commutes/reason";
+import { firstSentence, withRoutes } from "@/lib/commutes/reason";
 
 describe("a reason starts with its route", () => {
   it("adds the route that the words leave out", () => {
@@ -30,5 +30,18 @@ describe("a reason starts with its route", () => {
       "Line 1: 10 minute delays until 5:30 pm",
     );
     expect(withRoutes("2 stops are closed", ["25"])).toBe("25: 2 stops are closed");
+  });
+});
+
+describe("a note", () => {
+  it("is only the first sentence", () => {
+    expect(
+      firstSentence(
+        "St. Clair: elevator out of service for maintenance. It is expected back December 31, 2026",
+      ),
+    ).toBe("St. Clair: elevator out of service for maintenance");
+    expect(firstSentence("Slower trains from King to Union")).toBe(
+      "Slower trains from King to Union",
+    );
   });
 });
