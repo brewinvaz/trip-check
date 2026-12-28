@@ -24,10 +24,6 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9eef5" },
-    { media: "(prefers-color-scheme: dark)", color: "#060a11" },
-  ],
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
