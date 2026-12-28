@@ -1,0 +1,63 @@
+# Trip Check: how it behaves
+
+Trip Check answers one question for people who take the TTC: **is my trip okay right now?** Commutes, their verdict and notifications need an account. Everything else is open. All times are Toronto time.
+
+## Live data
+
+Every live answer says how fresh it is: `live`, `stale` (vehicles and arrivals over 90 seconds old, alerts over 5 minutes) or `down`. Unless it is live, the screen says so and leaves the old data out.
+
+## Commutes
+
+A commute has a name (up to 60 characters), days, "I leave at", "I arrive by" and 1 to 4 rides. Walks of 1 to 60 minutes can go before, between or after the rides, but never two in a row. A person can have 20.
+
+The builder asks one thing at a time: where you get on, what you take (only routes that leave from there), and where you get off (only later stops). The next ride starts where the last one ended, at the station when the stop is at one. An "arrive by" before the "leave at" is on the next day.
+
+**The way back** reverses the rides and walks. Each stop becomes the nearest one within 250 m that the route serves in the other direction. Morning times move 9 hours later.
+
+## The verdict
+
+Only an active alert counts: one that has started and hasn't ended. It **hits** a ride when it names the ride's route, fits its direction, and names no place or one between its two ends. The first rule that fits decides:
+
+1. **Disrupted:** a closure hits a ride, trains pass a station where one starts or ends, or a detour misses a stop where one does.
+2. **Can't tell:** the alerts, or the times for a ride, aren't live.
+3. **Not running:** nothing is coming for a ride in the next 30 minutes. The next scheduled time is shown.
+4. **Slower:** a detour or delay hits a ride, or the first departure is over 20 minutes away.
+5. **Okay.**
+
+Slow zones and elevators are notes and never change the verdict. Each reason starts with its route: "504: Detour via Queen St".
+
+**When you'd arrive** adds up the walks, the wait for each ride, its scheduled time on board, and 3 minutes for each change without a walk. Later rides use the live departures from when you'd get there, or half the usual gap when live times don't reach that far. There is no arrival time when the trip is disrupted or not running, or when a part can't be timed.
+
+| Example                                               | Verdict           |
+| ----------------------------------------------------- | ----------------- |
+| Eglinton to Union, no service St Clair to Bloor-Yonge | Disrupted         |
+| The same closure, starting at 11 tonight, at 8 am     | Okay              |
+| Eglinton to Union, slow zone Union to King            | Okay, with a note |
+| A detour misses a stop part way along my bus ride     | Slower            |
+| A detour misses the stop where I get on               | Disrupted         |
+| Nothing wrong, but the alerts are 10 minutes old      | Can't tell        |
+
+## Notifications
+
+Once a minute, for each commute from an hour before it starts until it ends, on its days, everyone is told about a disruption that hits a ride. Each person is told once, and it is recorded before it is sent. One "all clear" follows when the alert has been missing from three good checks in a row while the commute is on. A device belongs to whoever turned notifications on last, and signing out turns them off there.
+
+## Signing in
+
+A six-digit code by email. It lasts 10 minutes, works once and allows five tries. An address can ask every 30 seconds and 6 times an hour, and a network 100 times an hour. Codes and sessions are stored only as hashes. A session lasts 90 days.
+
+## Transit
+
+- **Bunches and gaps:** two vehicles of a route within 2 minutes of each other are a bunch. A wait over twice the usual one, and at least 15 minutes, is a gap. A strip shows the vehicles as dots along the route.
+- **Early or late:** the predicted time against the timetable. On time is 1 minute early to 5 late.
+- **How full:** seats, few seats or full, only when the feed says so.
+- **Scheduled times:** only when nothing live is coming, always labelled "Scheduled".
+- **Trains on the map** are estimates from next-train times, and say so.
+- **Vehicles on the map** that would cover each other are drawn a little apart.
+- **Lines:** 1, 2, 4, 5 and 6 are each normal, slow zones, disrupted, or "can't tell" when the feed isn't live.
+- **Saved places** stay in the browser and need no account.
+- **Location** is asked for after a tap, sent once and not kept.
+
+## Left out, and why
+
+- **Offline mode:** old times could mislead people, and live times are the point.
+- **A 3D ride along the route:** downtown buildings hide the vehicle, and it doesn't answer the question.
