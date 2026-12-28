@@ -126,6 +126,9 @@ describe("the service alerts", () => {
   test("ignores items that say nothing, or that nothing is affected", () => {
     expect(readOfficial({ id: "4" }, data)).toBeNull();
     expect(readOfficial({ ...detour, effect: "NO_EFFECT" }, data)).toBeNull();
+    const over = "504 King: Regular service has resumed.";
+    expect(readOfficial({ ...detour, title: over }, data)).toBeNull();
+    expect(joinAlerts([], [onBus(over, "504")], data, null)).toEqual([]);
   });
 
   test("the year 1 is no time at all", () => {

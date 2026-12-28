@@ -2,7 +2,7 @@ import { atToronto, minutesOf } from "@/lib/time";
 import type { Alert, AlertKind } from "@/lib/types";
 import { stationNamed, stationsBetween } from "./alert-places";
 import { type AlertData, isDisruption, modeOf, unique, wordsKey } from "./alert-rules";
-import { aboutPlace, kindInWords, plain, wayIn } from "./alert-text";
+import { aboutPlace, isOver, kindInWords, plain, wayIn } from "./alert-text";
 
 /** One item of the TTC's service alerts. The list isn't documented, so nothing is certain to be there. */
 export interface OfficialAlert {
@@ -42,7 +42,7 @@ export function momentOf(value: string | null | undefined): string | null {
 
 export function readOfficial(source: OfficialAlert, data: AlertData): Alert | null {
   const text = source.title || source.headerText;
-  if (!source.id || !text || source.effect === "NO_EFFECT") return null;
+  if (!source.id || !text || source.effect === "NO_EFFECT" || isOver(text)) return null;
   const kind = kindOf(source);
   const id = `ttc:${source.id}`;
   const named = (source.route ?? "").split(",").map((part) => part.trim());
