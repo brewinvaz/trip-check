@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, ReactNode } f
 import { lineOf } from "@/lib/lines";
 import { ago } from "@/lib/time";
 import type { Crowding as CrowdingLevel, FeedStatus, Mode, VerdictLevel } from "@/lib/types";
+import { FADE, Highlight } from "./Highlight";
 import { Icon, type IconName } from "./Icon";
 
 export type Tone = "ok" | "slow" | "bad" | "mute" | "teal";
@@ -122,7 +123,7 @@ export function Chip({
       aria-pressed={on}
       {...rest}
       className={join(
-        "inline-flex min-h-11 flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] border px-3.5 text-sm",
+        "inline-flex min-h-11 flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] border px-3.5 text-sm transition-colors duration-200",
         on ? "picked font-semibold" : "border-line bg-inner font-medium",
         className,
       )}
@@ -145,7 +146,17 @@ export function Segments<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset aria-label={label} className="inner m-0 flex min-w-0 gap-1 rounded-[14px] p-1">
+    <fieldset
+      aria-label={label}
+      className="inner relative m-0 flex min-w-0 gap-1 rounded-[14px] p-1"
+    >
+      <Highlight
+        at={options.findIndex((option) => option.value === value)}
+        of={options.length}
+        inset={4}
+        gap={4}
+        className="rounded-[11px] bg-teal/10"
+      />
       {options.map((option) => (
         <button
           key={option.value}
@@ -153,8 +164,9 @@ export function Segments<T extends string | number>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={join(
-            "min-h-11 min-w-0 flex-1 truncate rounded-[11px] px-2.5 text-sm",
-            option.value === value ? "bg-teal/10 font-semibold text-teal" : "font-medium",
+            "relative min-h-11 min-w-0 flex-1 truncate rounded-[11px] px-2.5 text-sm",
+            FADE,
+            option.value === value ? "font-semibold text-teal" : "font-medium",
           )}
         >
           {option.label}
