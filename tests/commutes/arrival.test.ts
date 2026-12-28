@@ -47,9 +47,9 @@ describe("a trip from the door to the office", () => {
   it("counts later rides from when you'd be there, or says how often they come", async () => {
     const { rides } = await followTrip(trip, eight, eight);
     expect(rides).toEqual([
-      { next: [2, 12], every: null, minutes: 11 },
-      { next: [2, 5], every: null, minutes: 9 },
-      { next: [], every: 5, minutes: 8 },
+      { there: 0, next: [2, 12], every: null, minutes: 11 },
+      { there: 16, next: [2, 5], every: null, minutes: 9 },
+      { there: 30, next: [], every: 5, minutes: 8 },
     ]);
   });
 });
@@ -81,7 +81,7 @@ describe("a ride that can't be timed", () => {
 
   it("still shows what leaves from it", async () => {
     const { rides } = await followTrip([ride([1], 4), ride([9], 10, 5, false)], eight, eight);
-    expect(rides[1]).toEqual({ next: [1], every: null, minutes: 10 });
+    expect(rides[1]).toMatchObject({ next: [1], every: null, minutes: 10 });
   });
 });
 

@@ -86,7 +86,11 @@ beforeEach(() => {
   );
   vi.mocked(timetable.usualGap).mockResolvedValue(4);
   vi.mocked(timetable.nextScheduled).mockResolvedValue([inMinutes(45)]);
-  vi.mocked(feeds.getArrivals).mockResolvedValue({ feed: live, arrivals: [arrival(4.5)] });
+  vi.mocked(feeds.getArrivals).mockResolvedValue({
+    feed: live,
+    arrivals: [arrival(4.5)],
+    cancelled: [],
+  });
   trains([2, 21, 25]);
   alerts([]);
 });
@@ -119,6 +123,7 @@ describe("checking a commute", () => {
   it("counts only its own route and direction, and a vehicle that doesn't say which way", async () => {
     vi.mocked(feeds.getArrivals).mockResolvedValue({
       feed: live,
+      cancelled: [],
       arrivals: [
         arrival(1, { directionId: 1 }),
         arrival(2, { routeId: "501" }),
@@ -135,6 +140,7 @@ describe("checking a commute", () => {
     );
     vi.mocked(feeds.getArrivals).mockResolvedValue({
       feed: live,
+      cancelled: [],
       arrivals: [
         arrival(2, { tripId: "short", towards: "Distillery" }),
         arrival(5, { tripId: "long", towards: "Dundas West Station" }),
@@ -158,7 +164,7 @@ describe("checking a commute", () => {
   });
 
   it("says when the next one is scheduled if nothing is coming", async () => {
-    vi.mocked(feeds.getArrivals).mockResolvedValue({ feed: live, arrivals: [] });
+    vi.mocked(feeds.getArrivals).mockResolvedValue({ feed: live, arrivals: [], cancelled: [] });
     expect(await checkCommute(commute, now)).toMatchObject({
       level: "not_running",
       reasons: ["504: Nothing is coming to King St at Parliament St right now"],
@@ -166,6 +172,38 @@ describe("checking a commute", () => {
       arrival: null,
     });
     expect(timetable.nextScheduled).toHaveBeenCalledWith("w1", "504", 0, now, 1);
+  });
+
+  it("says that the one they would have taken is cancelled, and never counts it", async () => {
+    const off = (...minutes: number[]) =>
+      vi.mocked(feeds.getArrivals).mockResolvedValue({
+        feed: live,
+        arrivals: [arrival(12)],
+        cancelled: minutes.map((one) => arrival(one)),
+      });
+    off(5, 9);
+    expect(await checkCommute(commute, now)).toMatchObject({
+      level: "ok",
+      notes: ["504: the 8:05 am is cancelled"],
+      rides: [{ next: [12] }, {}],
+    });
+    // The one after the next isn't theirs to miss.
+    off(20);
+    expect((await checkCommute(commute, now)).notes).toEqual([]);
+  });
+
+  it("never calls a cancelled one the next that is scheduled", async () => {
+    vi.mocked(feeds.getArrivals).mockResolvedValue({
+      feed: live,
+      arrivals: [],
+      cancelled: [arrival(40)],
+    });
+    vi.mocked(timetable.nextScheduled).mockResolvedValue([inMinutes(40), inMinutes(55)]);
+    expect(await checkCommute(commute, now)).toMatchObject({
+      level: "not_running",
+      notes: ["504: the 8:40 am is cancelled"],
+      nextScheduled: { routeId: "504", at: inMinutes(55) },
+    });
   });
 
   it("looks past a weekend without service, and at trains too", async () => {

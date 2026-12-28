@@ -1,4 +1,5 @@
 import { arrivalText, followTrip, leavingFor, type TimedRide } from "@/lib/commutes/arrival";
+import { cancelledNotes } from "@/lib/commutes/cancelled";
 import { type Hit, hitOf, isActive, worstOf } from "@/lib/commutes/hits";
 import { withRoutes } from "@/lib/commutes/reason";
 import { decide, labelsOf, type RideState } from "@/lib/commutes/verdict";
@@ -31,6 +32,7 @@ export async function checkCommute(commute: Commute, now = new Date()): Promise<
   return {
     ...decision,
     ...when,
+    notes: [...times.cancelled, ...decision.notes],
     rides: times.rides,
     arrival: level === "ok" || level === "slower" ? times.arrival : null,
     nextScheduled: level === "not_running" ? await nextDue(known, now) : null,
@@ -43,7 +45,7 @@ async function timesOf(
   states: RideState[],
   trouble: (Hit | null)[],
   now: Date,
-): Promise<Pick<Verdict, "rides" | "arrival">> {
+): Promise<Pick<Verdict, "rides" | "arrival"> & { cancelled: string[] }> {
   const timed = states.map(
     ({ plan: { ride }, feed, coming }, i): TimedRide => ({
       kind: "ride",
@@ -77,6 +79,7 @@ async function timesOf(
   });
   return {
     rides: await Promise.all(rides),
+    cancelled: cancelledNotes(states, followed.rides, now),
     arrival: arriveAt && {
       leaveAt: leaving.leaveAt.toISOString(),
       arriveAt: arriveAt.toISOString(),
@@ -91,12 +94,15 @@ const DAY = 24 * 60 * MINUTE;
 
 /** When the first ride with nothing coming is next due. */
 async function nextDue(states: RideState[], now: Date): Promise<Verdict["nextScheduled"]> {
-  const ride = states.find(({ coming }) => coming.length === 0)?.plan.ride;
-  if (!ride) return null;
-  const { fromId, routeId, directionId } = ride;
+  const state = states.find(({ coming }) => coming.length === 0);
+  if (!state) return null;
+  const { fromId, routeId, directionId } = state.plan.ride;
+  // The timetable still has the ones that were cancelled.
+  const cancelled = new Set(state.cancelled?.map((at) => Date.parse(at)));
   for (let day = 0; day < DAYS_AHEAD; day++) {
     const after = new Date(now.getTime() + day * DAY);
-    const [at] = await nextScheduled(fromId, routeId, directionId, after, 1);
+    const due = await nextScheduled(fromId, routeId, directionId, after, 1 + cancelled.size);
+    const at = due.find((one) => !cancelled.has(Date.parse(one)));
     if (at) return { routeId, at };
   }
   return null;
