@@ -95,8 +95,10 @@ test("a trip that isn't in the timetable has no direction and no lateness", () =
   expect(extra).toMatchObject({ directionId: null, lateness: null });
 });
 
-test("tells standing still apart from not saying a speed", () => {
+test("tells standing still apart from an impossible speed or none", () => {
   const at = { latitude: 43.65, longitude: -79.32 };
-  const speeds = [{ ...at, speed: 0 }, at].map((position) => vehicle({ position }));
-  expect(readVehicles(speeds, data, now).map(({ speed }) => speed)).toEqual([0, null]);
+  const speeds = [{ ...at, speed: 0 }, at, { ...at, speed: 38 }].map((position) =>
+    vehicle({ position }),
+  );
+  expect(readVehicles(speeds, data, now).map(({ speed }) => speed)).toEqual([0, null, null]);
 });
