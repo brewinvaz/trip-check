@@ -307,8 +307,24 @@ export class Scene {
 
   show(box: Box, padding: Padding): void {
     this.following = false;
-    this.map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
-    this.map.fitBounds(box, { padding, maxZoom: 15, duration: this.still.matches ? 0 : 900 });
+    // The map adds the padding it has now to the one it is given, so only the difference is passed.
+    const now = this.map.getPadding();
+    const zoom = this.map.cameraForBounds(box, {
+      padding: {
+        top: padding.top - (now.top ?? 0),
+        right: padding.right - (now.right ?? 0),
+        bottom: padding.bottom - (now.bottom ?? 0),
+        left: padding.left - (now.left ?? 0),
+      },
+      maxZoom: 15,
+    })?.zoom;
+    const [[west, south], [east, north]] = box;
+    this.map.easeTo({
+      center: [(west + east) / 2, (south + north) / 2],
+      zoom,
+      padding,
+      duration: this.still.matches ? 0 : 900,
+    });
   }
 
   goTo(center: LonLat, zoom: number, padding: Padding): void {
