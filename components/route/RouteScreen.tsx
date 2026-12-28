@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import type {
@@ -13,13 +12,15 @@ import type {
 } from "@/lib/types";
 import { useMapFocus } from "../map/focus";
 import { SaveButton } from "../saved/SaveButton";
-import { ButtonLink, Card, Failed, Loading, PageHeader } from "../ui";
+import { Card, Failed, Loading, PageHeader } from "../ui";
 import { DirectionSwitch } from "./DirectionSwitch";
 import { HoursCard } from "./HoursCard";
 import type { DayPart } from "./hours";
 import { Disruptions, OtherAlerts, useRouteAlerts } from "./RouteAlerts";
+import { RouteLinks } from "./RouteLinks";
 import { SpacingCard } from "./SpacingCard";
 import { StopList } from "./StopList";
+import { useDirection } from "./useDirection";
 
 export function RouteScreen({
   answer,
@@ -39,7 +40,7 @@ export function RouteScreen({
   now: number;
 }) {
   const { route, paths, stops } = answer;
-  const [direction, setDirection] = useState<Direction>(firstDirection);
+  const [direction, setDirection] = useDirection(firstDirection);
   const path = paths.find(({ directionId }) => directionId === direction) ?? paths[0];
   const { data, error, refresh } = useLive<RouteLive>(`/api/routes/${route.id}/live`, 15_000, live);
   const alerts = useRouteAlerts(route.id, firstAlerts);
@@ -80,9 +81,7 @@ export function RouteScreen({
         />
       )}
       {path && <HoursCard hours={hours} day={day} direction={path.directionId} />}
-      <ButtonLink kind="quiet" href={`/map?route=${route.id}`} className="wide:hidden">
-        See it on the map
-      </ButtonLink>
+      <RouteLinks id={route.id} name={title} />
       {path && (
         <StopList
           key={path.directionId}
