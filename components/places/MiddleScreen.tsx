@@ -38,18 +38,17 @@ export function MiddleScreen({
         <ButtonLink href="/map" kind="quiet" className="wide:hidden">
           Move the map
         </ButtonLink>
-        <Button
-          kind="quiet"
-          className="hidden wide:inline-flex"
-          disabled={!moved}
-          busy={looking}
-          onClick={() => view && look(() => router.replace(middleAddress(view.center)))}
-        >
-          {looking ? "Looking" : "Look here again"}
-        </Button>
-        <p className="hidden text-[13.5px] text-mute wide:block">
-          Move the map to look somewhere else.
-        </p>
+        <div className="hidden gap-3 wide:grid">
+          <Button
+            kind="quiet"
+            disabled={!moved}
+            busy={looking}
+            onClick={() => view && look(() => router.replace(middleAddress(view.center)))}
+          >
+            {looking ? "Looking" : "Look here again"}
+          </Button>
+          <p className="text-[13.5px] text-mute">Move the map to look somewhere else.</p>
+        </div>
       </Card>
       <p role="status" className="sr-only">
         {places && places.length > 0 && `Found ${places.length} places close by`}
