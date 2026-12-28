@@ -218,7 +218,8 @@
     border-radius: 16px;
     background: var(--inner);
   }
-  /* A card or row that opens one page. Its link covers all of it, and all of it shows the press. */
+  /* A card or row that opens one page. Its link covers all of it, and all of it shows the press. A link or
+     button that is the whole row has only the first class. Lift other controls in it over the link. */
   .opens {
     position: relative;
   }
@@ -236,10 +237,12 @@
     transition: opacity 0.15s;
   }
   @media (hover: hover) {
+    :is(a, button, summary).opens:hover::after,
     .opens:has(.opener:hover)::after {
       opacity: 0.05;
     }
   }
+  :is(a, button, summary).opens:active::after,
   .opens:has(.opener:active)::after {
     opacity: 0.11;
   }
@@ -249,6 +252,12 @@
   }
   .opener:focus-visible {
     outline: none;
+  }
+  .fold {
+    transition: rotate 0.15s;
+  }
+  details[open] > summary .fold {
+    rotate: 180deg;
   }
   /* Washes a card with the colour of its verdict. Set --tone on it. */
   .tint {
