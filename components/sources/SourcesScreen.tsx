@@ -20,7 +20,12 @@ export function SourcesScreen({ initial, now }: { initial?: SourceRow[]; now: nu
     <>
       <PageHeader title="Where the data comes from" back="/you" />
       {error && <Failed error={error.message} onRetry={refresh} />}
-      {!data && !error && <Loading rows={6} />}
+      {!data && !error && (
+        // As tall as the list, so the card under it stays where it is.
+        <div className="min-h-[690px]">
+          <Loading rows={6} />
+        </div>
+      )}
       {data && (
         <Card className="py-1.5!">
           <ul className="list-none divide-y divide-line p-0">
