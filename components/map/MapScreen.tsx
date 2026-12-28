@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useFocusBack } from "@/lib/client/useFocusBack";
 import type { LineStatus, OnTime } from "@/lib/types";
 import { Icon } from "../Icon";
 import { LineStatuses } from "../lines/LineStatuses";
@@ -44,10 +45,17 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
   const choice = choiceIn((key) => params.get(key));
   useMapFocus(focusOn(choice));
   const close = () => window.history.pushState(null, "", "/map");
+  // A closed card gives the focus to "Stops near you", or to the title where that isn't shown.
+  const title = useFocusBack<HTMLHeadingElement>(choice !== null);
+  const near = useFocusBack<HTMLAnchorElement>(choice !== null);
 
   return (
     <>
-      <h1 className="sr-only wide:not-sr-only wide:block wide:h-[86px] wide:px-1.5 wide:pt-1 wide:font-semibold wide:text-[27px] wide:tracking-[-.03em]">
+      <h1
+        ref={title}
+        tabIndex={-1}
+        className="sr-only wide:not-sr-only wide:block wide:h-[86px] wide:px-1.5 wide:pt-1 wide:font-semibold wide:text-[27px] wide:tracking-[-.03em]"
+      >
         Live map
       </h1>
       <div className="fixed inset-x-4 top-[max(20px,env(safe-area-inset-top))] grid grid-cols-[minmax(0,1fr)] gap-3 wide:static">
@@ -74,6 +82,7 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
             </Sheet>
           ) : (
             <Link
+              ref={near}
               href="/nearby"
               className="glass glass-map flex min-h-[68px] items-center justify-between gap-3 px-[18px] py-3.5 text-ink no-underline wide:hidden"
             >

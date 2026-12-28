@@ -1,6 +1,13 @@
 "use client";
 
-import { type PointerEvent, type ReactNode, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { Icon } from "../Icon";
 
 /** Farther than this is a drag, and nearer is a tap. */
@@ -23,6 +30,15 @@ export function Sheet({
   const [pull, setPull] = useState(0);
   const from = useRef<number | null>(null);
   const dragged = useRef(false);
+
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    const leave = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    document.addEventListener("keydown", leave);
+    return () => document.removeEventListener("keydown", leave);
+  }, []);
 
   const start = (event: PointerEvent<HTMLButtonElement>) => {
     from.current = event.clientY;
