@@ -14,6 +14,7 @@ import { MINUTE } from "@/lib/time";
 import type { AlertsAnswer, Network, TrainsAnswer, VehiclesAnswer } from "@/lib/types";
 import { useFocus } from "./focus";
 import { MapNotice } from "./MapNotice";
+import { mapView, setMapView } from "./middle";
 import { setCounts, useMapOptions } from "./state";
 import { useCamera } from "./useCamera";
 import { useChosen } from "./useChosen";
@@ -54,9 +55,8 @@ export default function LiveMap() {
     let made: Scene;
     try {
       const padding = paddingFor(clientWidth, clientHeight, false);
-      made = new Scene(element, themeNow(), startView(clientWidth), padding, (found) =>
-        pick(found),
-      );
+      const view = mapView() ?? startView(clientWidth);
+      made = new Scene(element, themeNow(), view, padding, (found) => pick(found));
     } catch (error) {
       console.error("map", error);
       setBroken(true);
@@ -71,6 +71,8 @@ export default function LiveMap() {
       made.remove();
     };
   }, []);
+
+  useEffect(() => scene?.watchView(setMapView), [scene]);
 
   useEffect(() => {
     if (!scene || !network) return;
