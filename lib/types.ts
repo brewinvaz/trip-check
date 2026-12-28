@@ -390,6 +390,20 @@ export interface RideReport {
   trouble: "disrupted" | "slower" | null;
 }
 
+/** One bus or streetcar that goes around a ride that is hit. Its times are shown as "about". */
+export interface OtherWay {
+  routeId: string;
+  mode: "bus" | "streetcar";
+  from: { id: string; name: string };
+  to: { id: string; name: string };
+  /** Minutes on foot from where the ride would have started, and to where it would have ended. */
+  walkBefore: number;
+  walkAfter: number;
+  departs: string;
+  /** Where the ride would have ended, with the walk. */
+  arrives: string;
+}
+
 export interface Verdict {
   level: VerdictLevel;
   headline: string;
@@ -403,6 +417,8 @@ export interface Verdict {
   leaveBy: { at: string; about: boolean; late: boolean; text: string } | null;
   /** Only when nothing is running. */
   nextScheduled: { routeId: string; at: string } | null;
+  /** Only when the trip is disrupted or nothing is running, and there is one. */
+  otherWay: OtherWay | null;
   /** The one that is on now, or on soonest, comes first. */
   startsAt: string;
   active: boolean;

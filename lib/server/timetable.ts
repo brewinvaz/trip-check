@@ -22,3 +22,4 @@ export {
   scheduledAt,
   usualGap,
 } from "./timetable/times";
+export { directWays, minutesOnFoot, pointOf } from "./timetable/ways";
