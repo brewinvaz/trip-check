@@ -40,7 +40,7 @@ const buttons = {
 export type ButtonKind = keyof typeof buttons;
 const buttonClass = (kind: ButtonKind, className?: string) =>
   join(
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-[17px] px-5 font-semibold no-underline transition active:scale-[.98] disabled:opacity-55 aria-busy:opacity-55",
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-[17px] px-5 text-center font-semibold no-underline transition active:scale-[.98] disabled:opacity-55 aria-busy:opacity-55",
     buttons[kind],
     className,
   );
