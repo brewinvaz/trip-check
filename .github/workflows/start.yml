@@ -1,0 +1,19 @@
+name: start
+# Proves that `make up` works on a clean machine, whenever something it depends on changes.
+on:
+  pull_request:
+    paths: [Dockerfile, docker-compose.yml, Makefile, scripts/**, .github/workflows/start.yml]
+permissions:
+  contents: read
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: make up
+      - run: curl --fail --silent --show-error http://localhost:3500/api/health
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:3500/
+      - if: failure()
+        run: docker compose logs --tail=100
+      - run: make down
