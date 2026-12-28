@@ -9,6 +9,8 @@ interface TripRef {
 
 export interface StopTime {
   stopId?: string;
+  /** Its place in the trip, from 1. */
+  stopSequence?: number;
   arrival?: { time?: number };
   departure?: { time?: number };
   scheduleRelationship?: number;

@@ -1,13 +1,20 @@
 import type { Arrival, Direction, Route, Vehicle } from "@/lib/types";
 import type { Entity } from "./gtfs";
 
+export interface KnownTrip {
+  routeId: string;
+  directionId: Direction;
+  towards: string;
+  lastStopId: string;
+}
+
 /** What the timetable knows about the ids in the live feeds. */
 export interface FeedLookup {
   /** The number on the pole for a stop in the feed. */
   stop: (feedStopId: string) => string | null;
-  trip: (
-    tripId: string,
-  ) => { routeId: string; directionId: Direction; towards: string; lastStopId: string } | null;
+  trip: (tripId: string) => KnownTrip | null;
+  /** For a trip that it doesn't have, from the stops still to come. `first` is the number of the first. */
+  guess: (routeId: string, stopIds: string[], first?: number) => KnownTrip | null;
   /** When the trip is due at a stop, on the service day closest to `near`. */
   due: (tripId: string, stopId: string, near: Date) => Date | null;
 }
@@ -32,20 +39,29 @@ const NO_DATA = 2;
 export function readPredictions(
   entities: Entity[],
   routes: ReadonlyMap<string, Pick<Route, "mode" | "name">>,
-  lookup: Pick<FeedLookup, "stop" | "trip">,
+  lookup: Pick<FeedLookup, "stop" | "trip" | "guess">,
 ): Prediction[] {
   return entities.flatMap(({ tripUpdate }): Prediction[] => {
     const { tripId, routeId = "", scheduleRelationship: status } = tripUpdate?.trip ?? {};
     const route = routes.get(routeId);
     if (!tripUpdate || !tripId || !route || route.mode === "subway") return [];
     if (status === CANCELED || status === DELETED) return [];
-    const trip = lookup.trip(tripId);
     const stops = (tripUpdate.stopTimeUpdate ?? []).flatMap((call) => {
       const stopId = lookup.stop(call.stopId ?? "");
       const seconds = call.arrival?.time || call.departure?.time;
       const passes = call.scheduleRelationship === SKIPPED || call.scheduleRelationship === NO_DATA;
-      return !stopId || !seconds || passes ? [] : [{ stopId, at: seconds * 1000 }];
+      return !stopId || !seconds || passes
+        ? []
+        : [{ stopId, at: seconds * 1000, number: call.stopSequence }];
     });
+    // The TTC changes every trip id with a new timetable, and ours can be a few days behind.
+    const trip =
+      lookup.trip(tripId) ??
+      lookup.guess(
+        routeId,
+        stops.map(({ stopId }) => stopId),
+        stops[0]?.number,
+      );
     if (trip && stops.at(-1)?.stopId === trip.lastStopId) stops.pop();
     return [
       {
@@ -55,7 +71,7 @@ export function readPredictions(
         directionId: trip?.directionId ?? null,
         towards: trip?.towards ?? route.name,
         vehicleId: tripUpdate.vehicle?.id ?? null,
-        stops,
+        stops: stops.map(({ stopId, at }) => ({ stopId, at })),
       },
     ];
   });
