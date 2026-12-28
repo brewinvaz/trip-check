@@ -40,12 +40,12 @@ describe("when to look for a newer timetable", () => {
 
   it("tries again an hour after a failure, three times", () => {
     const now = at("2026-12-28", 12);
-    const after = (failures: number, minutes: number) =>
+    const again = (failures: number, minutes: number) =>
       isTimeToLook({ at: now - minutes * MINUTE, failures }, ours, now);
-    expect(after(1, 30)).toBe(false);
-    expect(after(1, 60)).toBe(true);
-    expect(after(2, 60)).toBe(true);
-    expect(after(3, 60)).toBe(false);
+    expect(again(1, 30)).toBe(false);
+    expect(again(1, 60)).toBe(true);
+    expect(again(2, 60)).toBe(true);
+    expect(again(3, 60)).toBe(false);
   });
 });
 
