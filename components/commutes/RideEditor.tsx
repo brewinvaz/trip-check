@@ -2,12 +2,13 @@
 
 import { type ReactNode, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { Button, Input, LineDot, Note, RouteBadge, TextButton } from "@/components/ui";
+import { Button, Input, Note, TextButton } from "@/components/ui";
 import { optionFor, type RideDraft } from "@/lib/client/builder";
 import { routeWord } from "@/lib/client/words";
-import type { Mode, RideOption } from "@/lib/types";
+import type { RideOption } from "@/lib/types";
 import { PlacePicker, stationName } from "./PlacePicker";
 import { Choice, Choices, Question } from "./Question";
+import { RideMark } from "./RideMark";
 import { useRides } from "./useRides";
 
 /** Lists longer than this get a box to narrow them. */
@@ -142,15 +143,6 @@ function Answer({
         Change
       </TextButton>
     </div>
-  );
-}
-
-/** A line's circle or a route's number. */
-export function RideMark({ routeId, mode }: { routeId: string; mode: Mode }) {
-  return mode === "subway" ? (
-    <LineDot id={routeId} size={30} />
-  ) : (
-    <RouteBadge id={routeId} mode={mode} />
   );
 }
 
