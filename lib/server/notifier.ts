@@ -30,18 +30,21 @@ const watchedCommutes = () =>
   );
 
 const everyoneTold = () =>
-  query<Told & { over: boolean }>(
+  query<Told>(
     `select user_id as "userId", alert_id as "alertId", commute_id as "commuteId", title,
        array_agg(alert_key) as keys, max(missed) as missed, cleared_at is not null as over
      from told group by user_id, alert_id, commute_id, title, cleared_at`,
   );
 
-/** False when they had been told already. */
-async function remember(told: Omit<Told, "missed">): Promise<boolean> {
+/** False when they know about it already. A name from something that is over starts again. */
+async function remember(told: Omit<Told, "missed" | "over">): Promise<boolean> {
   const added = await query(
     `insert into told (user_id, alert_key, alert_id, commute_id, title)
      select $1, key, $3, $4, $5 from unnest($2::text[]) as key
-     on conflict (user_id, alert_key) do nothing returning alert_key`,
+     on conflict (user_id, alert_key) do update set alert_id = excluded.alert_id,
+       commute_id = excluded.commute_id, title = excluded.title, told_at = now(), missed = 0,
+       cleared_at = null
+     where told.cleared_at is not null returning alert_key`,
     [told.userId, [...new Set(told.keys)], told.alertId, told.commuteId, told.title],
   );
   return added.length > 0;
@@ -70,7 +73,7 @@ async function sendClears(told: Told[], alerts: Alert[], commutes: Owned[], now:
     if (next === "wait" && missed === one.missed) continue;
     await query(
       `update told set missed = $3, cleared_at = case when $4 then now() end
-       where user_id = $1 and alert_id = $2`,
+       where user_id = $1 and alert_id = $2 and cleared_at is null`,
       [one.userId, one.alertId, missed, next !== "wait"],
     );
     const commute = byId.get(one.commuteId);
@@ -102,7 +105,8 @@ const QUIET = 5 * MINUTE;
 const justTold = async (now: Date) =>
   (
     await query<{ userId: string }>(
-      `select user_id as "userId" from told group by user_id, alert_id having min(told_at) > $1`,
+      `select user_id as "userId" from told
+       group by user_id, alert_id, cleared_at having min(told_at) > $1`,
       [new Date(now.getTime() - QUIET)],
     )
   ).map(({ userId }) => userId);
@@ -143,12 +147,12 @@ export async function sendReminders(commutes: Owned[], now: Date, check = checkC
 
 /** One round. Old or missing alerts say nothing about what is on or over, so they change nothing. */
 export async function checkOnce(now = new Date(), load = getAlerts): Promise<number> {
-  const { feed, active, upcoming } = await load();
+  const { feed, active } = await load();
   if (feed.state !== "live") return 0;
   const [commutes, told] = await Promise.all([watchedCommutes(), everyoneTold()]);
   const open = told.filter(({ over }) => !over);
   await learnNames(open, active);
-  const cleared = await sendClears(open, [...active, ...upcoming], commutes, now);
+  const cleared = await sendClears(open, active, commutes, now);
   const disrupted = await sendDisruptions(told, active, commutes, now);
   return cleared + disrupted + (await sendReminders(commutes, now));
 }

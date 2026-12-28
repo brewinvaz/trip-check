@@ -20,11 +20,16 @@ export interface Told {
   title: string;
   keys: string[];
   missed: number;
+  /** It ended. If it comes back, it is news again. */
+  over: boolean;
 }
 
-/** The hits to tell people about: each alert once for each person, whatever name it goes by now. */
-export function newHits(hits: Hit[], told: Pick<Told, "userId" | "keys">[]): Hit[] {
-  const known = new Set(told.flatMap(({ userId, keys }) => keys.map((key) => `${userId} ${key}`)));
+/** The hits to tell people about: each alert once for each person while it lasts, whatever its name is now. */
+export function newHits(hits: Hit[], told: Pick<Told, "userId" | "keys" | "over">[]): Hit[] {
+  const lasting = told.filter(({ over }) => !over);
+  const known = new Set(
+    lasting.flatMap(({ userId, keys }) => keys.map((key) => `${userId} ${key}`)),
+  );
   return hits.filter(({ userId, alert }) => {
     const names = [alert.id, ...alert.keys].map((key) => `${userId} ${key}`);
     const seen = names.some((name) => known.has(name));

@@ -47,6 +47,7 @@ const told = (rest: Partial<Told> = {}): Told => ({
   title: "504: Detour via Queen St",
   keys: ["a1", "web-1"],
   missed: 0,
+  over: false,
   ...rest,
 });
 
@@ -63,6 +64,12 @@ describe("who is told about a disruption", () => {
     expect(newHits([hit()], [told({ keys: ["web-1"] })])).toEqual([]);
     expect(newHits([hit()], [told({ userId: "bo" })])).toHaveLength(1);
     expect(newHits([hit({ ...detour, id: "a2", keys: ["a2"] })], [told()])).toHaveLength(1);
+  });
+  test("again when it comes back after it was over, as on another day", () => {
+    const over = told({ over: true, missed: 3 });
+    expect(newHits([hit()], [over])).toHaveLength(1);
+    expect(newHits([hit({ ...detour, id: "a2", keys: ["a2", "web-1"] })], [over])).toHaveLength(1);
+    expect(newHits([hit()], [over, told({ alertId: "a2", keys: ["web-1"] })])).toEqual([]);
   });
   test("the message names the commute, how bad it is and the route", () => {
     expect(disruptionMessage(hit())).toEqual({
