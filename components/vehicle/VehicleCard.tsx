@@ -3,10 +3,13 @@
 import type { ReactNode } from "react";
 import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
-import { ago, clock, minutesUntil } from "@/lib/time";
+import { ago, clock, MINUTE, minutesUntil } from "@/lib/time";
 import type { VehicleDetail } from "@/lib/types";
 import { ButtonLink, Crowding, Failed, FeedNote, Lateness, Minutes, Note, RouteBadge } from "../ui";
 import { nounFor } from "./words";
+
+/** Vehicles report about every 20 seconds, so this long without one means that it has moved on. */
+const QUIET = 2 * MINUTE;
 
 function Fact({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -51,6 +54,7 @@ export function VehicleCard({
     );
 
   const noun = nounFor(vehicle.mode);
+  const quiet = clockNow - Date.parse(vehicle.reportedAt) > QUIET;
   const [soonest] = next;
   return (
     <div className="grid gap-3">
@@ -70,6 +74,11 @@ export function VehicleCard({
           {vehicle.tripId
             ? "There are no times for its next stops right now."
             : `This ${noun} isn't on a trip right now, so it may not take passengers.`}
+        </Note>
+      )}
+      {quiet && (
+        <Note>
+          {`This ${noun} last said where it was ${ago(vehicle.reportedAt, clockNow)}, so it may have moved on.`}
         </Note>
       )}
       <div className="grid grid-cols-[1.15fr_1fr_1fr] gap-2">

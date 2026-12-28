@@ -64,7 +64,7 @@ function useWide(): boolean | null {
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const wide = useWide();
-  const onMap = path === "/map";
+  const onMap = path === "/map" || path.startsWith("/vehicles/");
 
   useEffect(() => {
     const query = matchMedia("(prefers-color-scheme: dark)");
