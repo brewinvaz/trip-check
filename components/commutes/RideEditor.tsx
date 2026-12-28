@@ -158,7 +158,9 @@ function RideChoice({
 }) {
   return (
     <Choice onClick={onPick}>
-      <RideMark {...option} />
+      <span aria-hidden="true" className="flex min-w-[34px] justify-center">
+        <RideMark {...option} />
+      </span>
       <span className="min-w-0 flex-1">
         {routeWord(option)} towards {option.towards}
         {twice && (
@@ -207,7 +209,7 @@ function StopChoice({
         <p className="px-1 text-mute">No later {kind} matches that.</p>
       ) : (
         <Choices label={`Later ${kind}s`}>
-          {stops.map(({ id, name }) => (
+          {stops.map(({ id, name, place }) => (
             <Choice
               key={id}
               aria-current={id === current || undefined}
@@ -215,6 +217,9 @@ function StopChoice({
               className={id === current ? "picked" : ""}
             >
               <span className="min-w-0 flex-1">{name}</span>
+              {kind === "stop" && place.kind === "station" && !/station/i.test(name) && (
+                <span className="flex-none font-normal text-[13.5px] text-mute">At a station</span>
+              )}
               {id === current && <Icon name="tick" size={18} />}
             </Choice>
           ))}
