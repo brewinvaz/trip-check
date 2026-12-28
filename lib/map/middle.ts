@@ -3,8 +3,11 @@ import { contains, LIMITS } from "./view";
 
 type Param = string | string[] | undefined;
 
-/** To about 10 metres, which is close enough for a walk. */
-const round = (degrees: number): number => Math.round(degrees * 1e4) / 1e4;
+/**
+ * To about 100 metres. The map can be centred on where a person is, and an address stays in the
+ * browser's history and in shared links, so it never says exactly where.
+ */
+const round = (degrees: number): number => Math.round(degrees * 1e3) / 1e3;
 
 export const middleAddress = ([lon, lat]: LonLat): string =>
   `/nearby?lat=${round(lat)}&lon=${round(lon)}`;
@@ -22,6 +25,6 @@ function degreesIn(text: Param): number | null {
   return Number(text);
 }
 
-/** Moved by more than about 50 metres, so that looking again could give another answer. */
+/** Moved by more than the rounding, so that looking again could give another answer. */
 export const hasMoved = (from: LonLat, to: LonLat): boolean =>
-  Math.abs(from[1] - to[1]) > 0.0005 || Math.abs(from[0] - to[0]) > 0.0007;
+  Math.abs(from[1] - to[1]) > 0.001 || Math.abs(from[0] - to[0]) > 0.001;

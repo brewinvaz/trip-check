@@ -73,7 +73,7 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **The departure board** fills the screen for a stop or station, is always dark, and keeps the screen on where the browser allows it.
 - **Saved places** stay in the browser and need no account. A person can have 20.
 - **Location** is asked for after a tap, sent once and not kept. A walk is the straight line and a quarter more, at 80 m a minute.
-- **The middle of the map** is a second way to find stops, and needs no location. The list is made once for each tap, and "Look here again" waits until the map has moved. Each walk is from that middle.
+- **The middle of the map** is a second way to find stops, and needs no location. The list is made once for each tap, and "Look here again" waits until the map has moved. Each walk is from that middle. The address rounds it to about 100 metres, because the map can be centred on where someone is.
 
 ## When a page is missing or breaks
 
