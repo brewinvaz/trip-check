@@ -75,7 +75,7 @@ export function Sheet({
         <Icon name="close" size={20} />
       </button>
       <div
-        className={`px-[18px] pt-6 pb-[18px] wide:max-h-none wide:pt-5 ${open ? "max-h-[62dvh] overflow-y-auto overscroll-contain" : ""}`}
+        className={`px-[18px] pt-6 pb-[18px] wide:max-h-none wide:pt-5 ${open ? "scroll-more max-h-[62dvh] overflow-y-auto overscroll-contain" : ""}`}
       >
         {children(open)}
       </div>
