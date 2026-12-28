@@ -56,6 +56,7 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **Step-free:** a station counts only when every platform has a step-free way in, the alerts are live and none of its elevators is out. When that can't be checked, it says "We don't know".
 - **The number on Alerts** in the toolbar is how many disruptions are on now. Slow zones and elevators are always there, so they are not counted, and there is no number when the alerts are not live.
 - **Alerts:** the subway and the worst come first. Slow zones fold into one card, elevators have a screen of their own, and an alert that hasn't started is under "Coming up".
+- **Cancelled trips:** a stop shows one for the hour before it was due, crossed out and marked "Cancelled". It never counts as the next departure or as a scheduled time. A commute has a note when the trip that someone would have taken is cancelled: "504: the 5:10 pm is cancelled". The time comes from the timetable, so a trip that isn't in it can't be shown.
 - **Scheduled times:** only when nothing live is coming, always labelled "Scheduled".
 - **The timetable** covers a few weeks. The app looks for a newer one every morning, and when it starts with one that is about to end, and changes to it without a restart. If the next one isn't out in time, scheduled times are those of a similar day, and a live vehicle is placed by its route and next stops, without saying how late it is.
 - **Trains on the map** are estimates from next-train times, and say so.

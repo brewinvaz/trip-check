@@ -1,23 +1,36 @@
 import { clock, dayName, MINUTE, toronto } from "@/lib/time";
 import type { Arrival, Direction, Mode, Scheduled } from "@/lib/types";
 
+export interface Row extends Arrival {
+  cancelled?: true;
+}
+
 export interface ArrivalGroup {
   key: string;
   routeId: string;
   mode: Mode;
   directionId: Direction | null;
-  arrivals: Arrival[];
+  arrivals: Row[];
 }
 
-/** One group for each route and direction, the soonest first. */
-export function groupArrivals(arrivals: Arrival[], most = 3): ArrivalGroup[] {
+/**
+ * One group for each route and direction, the soonest first. Cancelled ones keep their place, and
+ * don't take one from those that are coming.
+ */
+export function groupArrivals(
+  arrivals: Arrival[],
+  most = 3,
+  cancelled: Arrival[] = [],
+): ArrivalGroup[] {
   const groups = new Map<string, ArrivalGroup>();
-  const inOrder = [...arrivals].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const off = cancelled.map((one): Row => ({ ...one, cancelled: true }));
+  const inOrder: Row[] = [...arrivals, ...off].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   for (const arrival of inOrder) {
     const { routeId, mode, directionId } = arrival;
     const key = `${routeId}:${directionId ?? arrival.towards}`;
     const group = groups.get(key) ?? { key, routeId, mode, directionId, arrivals: [] };
-    if (group.arrivals.length < most) group.arrivals.push(arrival);
+    const coming = group.arrivals.filter((one) => !one.cancelled).length;
+    if (coming < most) group.arrivals.push(arrival);
     groups.set(key, group);
   }
   return [...groups.values()];

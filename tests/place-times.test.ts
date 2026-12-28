@@ -56,6 +56,20 @@ describe("arrivals at a stop", () => {
     ]);
   });
 
+  it("keeps a cancelled one in its place, without taking one from those that are coming", () => {
+    const [group] = groupArrivals(
+      [arrival("504", 2), arrival("504", 9), arrival("504", 16), arrival("504", 23)],
+      3,
+      [arrival("504", 5), arrival("504", 20)],
+    );
+    expect(group?.arrivals.map(({ at, cancelled }) => [at, cancelled])).toEqual([
+      [inMinutes(2), undefined],
+      [inMinutes(5), true],
+      [inMinutes(9), undefined],
+      [inMinutes(16), undefined],
+    ]);
+  });
+
   it("drops one that has left", () => {
     expect(stillComing([arrival("504", -2), arrival("504", 1)], noon)).toHaveLength(1);
   });
