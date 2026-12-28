@@ -6,13 +6,13 @@ Use [a private report on GitHub](https://github.com/brewinvaz/trip-check/securit
 
 ## What is stored
 
-| What | Why | Until |
-| --- | --- | --- |
-| Email address | To sign in | You delete the account |
-| Commutes | To answer "is my trip okay?" | You delete them or the account |
-| Which alerts you were told about | So nobody is told twice | You delete the account |
-| A device's notification address | To reach it | You turn notifications off, or sign out |
-| Sign-in codes and sessions, only as hashes | To check them | 10 minutes for a code, 90 days for a session |
+| What                                       | Why                          | Until                                        |
+| ------------------------------------------ | ---------------------------- | -------------------------------------------- |
+| Email address                              | To sign in                   | You delete the account                       |
+| Commutes                                   | To answer "is my trip okay?" | You delete them or the account               |
+| Which alerts you were told about           | So nobody is told twice      | You delete the account                       |
+| A device's notification address            | To reach it                  | You turn notifications off, or sign out      |
+| Sign-in codes and sessions, only as hashes | To check them                | 10 minutes for a code, 90 days for a session |
 
 Saved stops, stations and routes stay in your browser. Your location is asked for after a tap, sent once and not kept. You can download or delete everything from the You screen.
 
