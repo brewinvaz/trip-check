@@ -35,40 +35,52 @@ export function parsePlaces(text: string | null): SavedPlace[] {
 export const samePlace = (a: Pick<SavedPlace, "kind" | "id">, b: Pick<SavedPlace, "kind" | "id">) =>
   a.kind === b.kind && a.id === b.id;
 
-/** Removes the place if it is there, and adds it to the end if it isn't. A full list stays as it is. */
-export function togglePlace(places: SavedPlace[], place: SavedPlace): SavedPlace[] {
-  if (places.some((other) => samePlace(other, place)))
-    return places.filter((other) => !samePlace(other, place));
-  return places.length < MOST_SAVED ? [...places, place] : places;
+/** The list with the place, or without it. A full list takes no more. */
+export function changePlace(places: SavedPlace[], place: SavedPlace, keep: boolean): SavedPlace[] {
+  const there = places.some((other) => samePlace(other, place));
+  if (there === keep || (keep && places.length >= MOST_SAVED)) return places;
+  return keep ? [...places, place] : places.filter((other) => !samePlace(other, place));
 }
 
-let places: SavedPlace[] | null = null;
+let places: SavedPlace[] = none;
+let text: string | null = null;
+let blocked = false;
 const listeners = new Set<() => void>();
+const tell = () => {
+  for (const listener of listeners) listener();
+};
 
-/** A browser can block storage. Saving then lasts until the page closes. */
-function read(): SavedPlace[] {
-  if (!places) {
-    try {
-      places = parsePlaces(localStorage.getItem(KEY));
-    } catch {
-      places = none;
+/**
+ * What is stored now, since another tab may have changed it. The same list comes back until it changes.
+ * A browser can block storage. Saving then lasts until the page closes.
+ */
+export function readSaved(): SavedPlace[] {
+  if (blocked) return places;
+  try {
+    const stored = localStorage.getItem(KEY);
+    if (stored !== text) {
+      text = stored;
+      places = parsePlaces(stored);
     }
-  }
+  } catch {}
   return places;
 }
 
-function change(next: SavedPlace[]) {
-  places = next;
+/** Saves or removes one place, and leaves whatever another tab saved. */
+export function keepPlace(place: SavedPlace, keep: boolean) {
+  places = changePlace(readSaved(), place, keep);
+  text = JSON.stringify(places);
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {}
-  for (const listener of listeners) listener();
+    localStorage.setItem(KEY, text);
+    blocked = false;
+  } catch {
+    blocked = true;
+  }
+  tell();
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key !== KEY && event.key !== null) return;
-  places = null;
-  for (const listener of listeners) listener();
+  if (event.key === KEY || event.key === null) tell();
 }
 
 function subscribe(listener: () => void) {
@@ -82,11 +94,14 @@ function subscribe(listener: () => void) {
 
 /** Saved stops, stations and routes, oldest first. They are kept in this browser only. */
 export function useSaved() {
-  const saved = useSyncExternalStore(subscribe, read, () => none);
+  const saved = useSyncExternalStore(subscribe, readSaved, () => none);
+  const has = (place: Pick<SavedPlace, "kind" | "id">) =>
+    saved.some((other) => samePlace(other, place));
   return {
     saved,
     full: saved.length >= MOST_SAVED,
-    has: (place: Pick<SavedPlace, "kind" | "id">) => saved.some((other) => samePlace(other, place)),
-    toggle: (place: SavedPlace) => change(togglePlace(read(), place)),
+    has,
+    // What the person sees decides, so a tap on "Save" never removes what another tab just saved.
+    toggle: (place: SavedPlace) => keepPlace(place, !has(place)),
   };
 }
