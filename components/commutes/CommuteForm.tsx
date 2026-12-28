@@ -57,9 +57,12 @@ export function CommuteForm({
   const [restored, setRestored] = useState(false);
   const back = id ? `/commutes/${id}` : "/";
 
-  const open = (next: CommuteDraft) => {
+  const touched = useRef(false);
+
+  const open = (next: CommuteDraft, finished = true) => {
     setDraft(next);
-    setProgress(progressOf(next.steps));
+    const asked = progressOf(next.steps);
+    setProgress({ ...asked, finished: asked.finished && finished });
   };
 
   // Only this browser knows about it, so it can't be in what the server drew.
@@ -67,14 +70,19 @@ export function CommuteForm({
   useEffect(() => {
     const kept = keptDraft(address);
     if (!kept) return;
-    open(kept);
+    open(kept.draft, kept.finished);
     setRestored(true);
   }, []);
 
+  const { finished } = progress;
+  useEffect(() => {
+    if (touched.current) keepDraft(address, { draft, finished });
+  }, [address, draft, finished]);
+
   const change = (part: Partial<CommuteDraft>) => {
     const next = { ...draft, ...part };
+    touched.current = true;
     setDraft(next);
-    keepDraft(address, next);
     // Once someone has tried to save, errors go away as they are fixed.
     if (errors) setErrors(checkDraft(next));
   };
@@ -107,6 +115,7 @@ export function CommuteForm({
         method: id ? "PUT" : "POST",
         body: toInput(draft),
       });
+      touched.current = false;
       forgetDraft(address);
       // Replaces the form, so Back doesn't return to it and save the commute twice.
       router.replace(`/commutes/${saved.id}`);
@@ -130,6 +139,7 @@ export function CommuteForm({
           <TextButton
             onClick={() => {
               forgetDraft(address);
+              touched.current = false;
               open(start);
               setErrors(null);
               setRestored(false);
@@ -147,7 +157,7 @@ export function CommuteForm({
                 value={draft.name}
                 maxLength={60}
                 autoComplete="off"
-                placeholder="Work"
+                placeholder="Such as School run"
                 aria-invalid={Boolean(errors?.name)}
                 onChange={(event) => change({ name: event.target.value })}
               />
@@ -207,6 +217,7 @@ export function CommuteForm({
           <Button
             kind="cancel"
             onClick={() => {
+              touched.current = false;
               forgetDraft(address);
               router.push(back);
             }}
