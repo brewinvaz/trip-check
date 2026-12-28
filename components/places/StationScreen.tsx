@@ -1,0 +1,64 @@
+"use client";
+
+import { useLive } from "@/lib/client/useLive";
+import { useNow } from "@/lib/client/useNow";
+import type { AlertsAnswer, Station, StationAnswer } from "@/lib/types";
+import { useMapFocus } from "../map/focus";
+import { SaveButton } from "../saved/SaveButton";
+import { Failed, Loading, PageHeader } from "../ui";
+import { Connections } from "./Connections";
+import { PlaceAlerts } from "./PlaceAlerts";
+import { PlaceLinks } from "./PlaceLinks";
+import { Trains } from "./Trains";
+
+export function StationScreen({
+  station,
+  initial,
+  alerts,
+  drawnAt,
+}: {
+  station: Station;
+  initial?: StationAnswer;
+  alerts?: AlertsAnswer;
+  drawnAt: number;
+}) {
+  const { id, name, lineIds, stopIds } = station;
+  const path = `/api/stations/${encodeURIComponent(id)}`;
+  const { data, error, refresh } = useLive<StationAnswer>(path, 15_000, initial);
+  const news = useLive<AlertsAnswer>("/api/alerts", 60_000, alerts);
+  const now = useNow(5_000, drawnAt);
+  useMapFocus({
+    stationId: id,
+    routes: lineIds.map((line) => ({ id: line, mode: "subway" })),
+    at: [station.lon, station.lat],
+  });
+
+  return (
+    <>
+      <PageHeader title={name} back="/search">
+        <SaveButton kind="station" id={id} name={name} />
+      </PageHeader>
+      {!data && error && <Failed error={error.message} onRetry={refresh} />}
+      {!data && !error && <Loading rows={6} />}
+      {data &&
+        lineIds.map((line) => (
+          <Trains
+            key={line}
+            lineId={line}
+            trains={data.trains.filter(({ platform }) => platform.lineId === line)}
+            now={now}
+          />
+        ))}
+      <PlaceAlerts
+        answer={news.data}
+        here={{
+          routeIds: [...lineIds, ...(data?.routes.map((route) => route.id) ?? [])],
+          stopIds,
+          stationIds: [id],
+        }}
+      />
+      {data && <Connections routes={data.routes} stops={data.stops} />}
+      <PlaceLinks kind="station" id={id} name={name} />
+    </>
+  );
+}
