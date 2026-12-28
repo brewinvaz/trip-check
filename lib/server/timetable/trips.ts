@@ -72,6 +72,11 @@ export class TripTable {
     this.#ids = this.#byId.map((i) => trips.id[i] ?? 0);
   }
 
+  /** How many bus and streetcar trips there are. */
+  get size(): number {
+    return this.#ids.length;
+  }
+
   #find(tripId: string): number | null {
     const wanted = Number(tripId);
     let low = 0;
