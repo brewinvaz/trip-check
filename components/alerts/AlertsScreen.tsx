@@ -46,7 +46,11 @@ export function AlertsScreen({
   return (
     <>
       <PageHeader title="Alerts">
-        {data && <Status tone={live ? "ok" : "slow"}>{live ? "Live" : "Not live"}</Status>}
+        {data && (
+          <Status tone={live ? "ok" : "slow"} className="text-ink!">
+            {live ? "Live" : "Not live"}
+          </Status>
+        )}
       </PageHeader>
       <fieldset aria-label="Show" className="m-0 flex flex-wrap gap-2 p-0">
         {FILTERS.map(({ value, label }) => (

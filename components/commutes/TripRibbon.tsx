@@ -39,7 +39,7 @@ export function TripRibbon({ steps, rides }: { steps: Step[]; rides: RideReport[
                   ? "border border-line bg-inner text-mute"
                   : struck
                     ? "struck"
-                    : "bg-[linear-gradient(180deg,color-mix(in_srgb,var(--tone)_88%,#fff),var(--tone)_45%)] shadow-[inset_0_1px_0_#ffffff59]"
+                    : "bg-[linear-gradient(180deg,color-mix(in_srgb,var(--tone)_94%,#fff),var(--tone)_45%)] shadow-[inset_0_1px_0_#ffffff59]"
               }`}
             >
               {step.kind === "ride" ? (
