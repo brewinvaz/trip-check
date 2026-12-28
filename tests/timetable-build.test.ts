@@ -3,6 +3,7 @@ import { fields } from "@/scripts/timetable/download";
 import { packTrips } from "@/scripts/timetable/pack";
 import { mergeRuns } from "@/scripts/timetable/paths";
 import { simplify } from "@/scripts/timetable/shapes";
+import { newStation, placeStops } from "@/scripts/timetable/subway";
 import { calm, readSign, stationOf, stopName } from "@/scripts/timetable/words";
 
 describe("the words in the timetable", () => {
@@ -49,6 +50,29 @@ it("drops only the points a line can do without", () => {
     corner,
     [-79.38, 43.66],
   ]);
+});
+
+it("puts stops at the station they're named for, or right outside", () => {
+  const stations = [newStation("Finch West"), newStation("Kennedy")];
+  stations[0]?.points.push([-79.49, 43.764]);
+  stations[1]?.points.push([-79.264, 43.732]);
+  const stop = (name: string, lon: number, lat: number) => ({
+    id: name,
+    feedId: name,
+    name,
+    lon,
+    lat,
+    routeIds: [],
+    stationId: null as string | null,
+  });
+  const stops = [
+    stop("Keele St at Finch Ave West", -79.4905, 43.7645),
+    stop("Eglinton Ave East at Kennedy Station", -79.267, 43.732),
+    stop("Kennedy Rd at Eglinton Ave East", -79.268, 43.732),
+  ];
+  placeStops(stops, stations);
+  expect(stops.map(({ stationId }) => stationId)).toEqual(["finch-west", "kennedy", null]);
+  expect(stations[1]?.stopIds).toEqual(["Eglinton Ave East at Kennedy Station"]);
 });
 
 it("packs trips by route, soonest first", () => {
