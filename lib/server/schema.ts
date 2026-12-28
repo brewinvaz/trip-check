@@ -53,6 +53,7 @@ create table if not exists told (
   cleared_at timestamptz,
   primary key (user_id, alert_key)
 );
+alter table told add column if not exists alert_id text not null default '';
 create table if not exists secrets (
   name text primary key,
   value text not null
