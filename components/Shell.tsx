@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { paint, paintBar } from "@/lib/client/theme";
 import type { AlertCount as Alerts } from "@/lib/types";
 import { AlertCount } from "./alerts/AlertCount";
+import { FADE, Highlight } from "./Highlight";
 import { Icon, type IconName } from "./Icon";
 import { MapFloats } from "./map/MapFloats";
 import { Sky } from "./Sky";
@@ -26,27 +27,40 @@ const TABS: { href: string; name: string; icon: IconName; also: string[] }[] = [
   { href: "/you", name: "You", icon: "person", also: ["/signin", "/sources", "/notifications"] },
 ];
 
-function Tabs({ path, alerts }: { path: string; alerts?: Alerts }) {
-  return TABS.map(({ href, name, icon, also }) => {
-    const on =
+const tabAt = (path: string) =>
+  TABS.findIndex(
+    ({ href, also }) =>
       path === href ||
       (href !== "/" && path.startsWith(`${href}/`)) ||
-      also.some((start) => path.startsWith(start));
-    return (
-      <Link
-        key={href}
-        href={href}
-        aria-current={on ? "page" : undefined}
-        className={`grid h-[54px] flex-1 place-content-center justify-items-center gap-0.5 rounded-[26px] font-medium text-[11.5px] no-underline wide:h-[62px] wide:flex-none wide:rounded-[21px] ${on ? "bg-teal/15 text-teal" : "text-mute"}`}
-      >
-        <span className="relative">
-          <Icon name={icon} />
-          {href === "/alerts" && <AlertCount initial={alerts} />}
-        </span>
-        {name}
-      </Link>
-    );
-  });
+      also.some((start) => path.startsWith(start)),
+  );
+
+function Tabs({ path, alerts }: { path: string; alerts?: Alerts }) {
+  const at = tabAt(path);
+  return (
+    <>
+      <Highlight
+        at={at}
+        of={TABS.length}
+        inset={6}
+        className="rounded-[26px] bg-teal/15 wide:inset-x-2 wide:top-3 wide:bottom-auto wide:h-[62px] wide:w-auto wide:rounded-[21px] wide:[transform:translateY(calc(var(--at)*(100%+6px)))]"
+      />
+      {TABS.map(({ href, name, icon }, n) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={n === at ? "page" : undefined}
+          className={`relative grid h-[54px] min-w-0 flex-1 place-content-center justify-items-center gap-0.5 rounded-[26px] font-medium text-[11.5px] no-underline wide:h-[62px] wide:flex-none wide:rounded-[21px] ${FADE} ${n === at ? "text-teal" : "text-mute"}`}
+        >
+          <span className="relative">
+            <Icon name={icon} />
+            {href === "/alerts" && <AlertCount initial={alerts} />}
+          </span>
+          {name}
+        </Link>
+      ))}
+    </>
+  );
 }
 
 /** Null until the page has loaded in a browser. */
