@@ -23,8 +23,8 @@ self.addEventListener("push", (event) => {
       body: body ?? "Open Trip Check to see your commutes.",
       tag: tag ?? "trip-check",
       renotify: true,
-      icon: "/icons/192.png",
-      badge: "/icons/badge.png",
+      icon: "/icons/streetcar-192.png",
+      badge: "/icons/streetcar-badge.png",
       data: { path: path ?? "/" },
     }),
   );
