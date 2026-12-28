@@ -88,7 +88,7 @@ export function timetable(): Timetable {
 const NO_TRIPS: TripsFile = {
   stops: [],
   towards: [],
-  dates: {},
+  running: [],
   patterns: { length: [], stop: [], seconds: [] },
   groups: [],
   trips: { id: [], start: [], towards: [], service: [], pattern: [] },

@@ -4,8 +4,8 @@ import type { Pattern, Trip } from "./trips.ts";
 export interface TripsFile {
   stops: string[];
   towards: string[];
-  /** The numbers of the services that run on each date. */
-  dates: Record<string, number[]>;
+  /** For each download, the numbers of the services that run on each date. Their dates can differ. */
+  running: Record<string, number[]>[];
   /** Pattern n covers `length[n]` items of `stop` and `seconds`. */
   patterns: { length: number[]; stop: number[]; seconds: number[] };
   /** Where each route and direction starts in `trips`, in order. The key looks like "504 0". */
@@ -33,7 +33,8 @@ class Numbered<T> {
   }
 }
 
-export function packTrips(trips: Trip[]): TripsFile {
+export function packTrips(...downloads: Trip[][]): TripsFile {
+  const trips = downloads.flat();
   const stops = new Numbered<string>();
   const towards = new Numbered<string>();
   const services = new Numbered<Set<string>>();
@@ -52,12 +53,15 @@ export function packTrips(trips: Trip[]): TripsFile {
     }
   }
 
-  const dates: TripsFile["dates"] = {};
-  services.all.forEach((days, service) => {
-    for (const day of days) {
-      dates[day] ??= [];
-      dates[day].push(service);
+  const running = downloads.map((download) => {
+    const byDate: Record<string, number[]> = {};
+    for (const days of new Set(download.map((trip) => trip.dates))) {
+      for (const day of days) {
+        byDate[day] ??= [];
+        byDate[day].push(services.of(days));
+      }
     }
+    return byDate;
   });
   const packed = {
     length: patterns.all.map((pattern) => pattern.stops.length),
@@ -67,7 +71,7 @@ export function packTrips(trips: Trip[]): TripsFile {
   return {
     stops: stops.all,
     towards: towards.all,
-    dates,
+    running,
     patterns: packed,
     groups,
     trips: columns,
