@@ -131,6 +131,8 @@ export interface Train {
   lat: number;
   lon: number;
   bearing: number | null;
+  /** The name of the station it reaches next. */
+  nextStation: string | null;
 }
 
 export interface TrainsAnswer {
