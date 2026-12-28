@@ -33,12 +33,16 @@ export type Quiet =
   | { kind: "no-live"; first: { routeId: string; at: string } }
   | { kind: "nothing"; first: null };
 
-/** Why nothing live is coming to a stop, from what the timetable says is next. */
-export function quietReason(scheduled: Scheduled[], now: number): Quiet {
-  const first = scheduled
+/** The next departure in the timetable, of any route. */
+export const firstScheduled = (scheduled: Scheduled[], now: number) =>
+  scheduled
     .flatMap(({ routeId, times }) => times.map((at) => ({ routeId, at })))
     .filter(({ at }) => Date.parse(at) > now)
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
+
+/** Why nothing live is coming to a stop, from what the timetable says is next. */
+export function quietReason(scheduled: Scheduled[], now: number): Quiet {
+  const first = firstScheduled(scheduled, now);
   const wait = first ? Date.parse(first.at) - now : Number.POSITIVE_INFINITY;
   if (first && wait <= 30 * MINUTE) return { kind: "no-live", first };
   if (isOvernight(now)) return { kind: "overnight", first: first ?? null };
