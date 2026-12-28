@@ -323,6 +323,7 @@
   ::before,
   ::after {
     animation-duration: 0.01ms;
+    animation-iteration-count: 1;
     transition-duration: 0.01ms;
     scroll-behavior: auto;
   }
@@ -335,11 +336,16 @@
     --panel: #f6f9fd;
     --inner: #fff;
   }
-  :root[data-theme="dark"] {
+  :root[data-theme="dark"],
+  .always-dark {
     --glass: #121b2c;
     --glass-map: #121b2c;
     --panel: #121b2c;
     --inner: #1b2639;
+  }
+  .glass-map,
+  .glass-panel {
+    backdrop-filter: none;
   }
 }
 
