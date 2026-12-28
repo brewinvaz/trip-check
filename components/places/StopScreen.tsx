@@ -8,6 +8,7 @@ import { SaveButton } from "../saved/SaveButton";
 import { Empty, Failed, FeedNote, Loading, PageHeader } from "../ui";
 import { Arrivals } from "./Arrivals";
 import { stillComing } from "./arrivals";
+import { Docks, type DocksAnswer } from "./Docks";
 import { PlaceAlerts } from "./PlaceAlerts";
 import { PlaceLinks } from "./PlaceLinks";
 import { QuietStop } from "./QuietStop";
@@ -17,11 +18,13 @@ export function StopScreen({
   stop,
   initial,
   alerts,
+  docks,
   drawnAt,
 }: {
   stop: Stop;
   initial?: StopAnswer;
   alerts?: AlertsAnswer;
+  docks?: DocksAnswer;
   drawnAt: number;
 }) {
   const { id, name, stationId } = stop;
@@ -52,6 +55,7 @@ export function StopScreen({
           stationIds: stationId ? [stationId] : [],
         }}
       />
+      <Docks lat={stop.lat} lon={stop.lon} initial={docks} />
       <PlaceLinks kind="stop" id={id} name={name} stationId={stationId} />
     </>
   );

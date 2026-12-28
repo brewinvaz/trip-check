@@ -7,6 +7,7 @@ import { useMapFocus } from "../map/focus";
 import { SaveButton } from "../saved/SaveButton";
 import { Failed, Loading, PageHeader } from "../ui";
 import { Connections } from "./Connections";
+import { Docks, type DocksAnswer } from "./Docks";
 import { PlaceAlerts } from "./PlaceAlerts";
 import { PlaceLinks } from "./PlaceLinks";
 import { Trains } from "./Trains";
@@ -15,11 +16,13 @@ export function StationScreen({
   station,
   initial,
   alerts,
+  docks,
   drawnAt,
 }: {
   station: Station;
   initial?: StationAnswer;
   alerts?: AlertsAnswer;
+  docks?: DocksAnswer;
   drawnAt: number;
 }) {
   const { id, name, lineIds, stopIds } = station;
@@ -59,6 +62,7 @@ export function StationScreen({
         }}
       />
       {data && <Connections routes={data.routes} stops={data.stops} />}
+      <Docks lat={station.lat} lon={station.lon} initial={docks} />
       <PlaceLinks kind="station" id={id} name={name} />
     </>
   );

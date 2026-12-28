@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StopScreen } from "@/components/places/StopScreen";
-import { getAlerts, getStopAnswer } from "@/lib/server/feeds";
+import { docksNear } from "@/lib/docks";
+import { getAlerts, getDocks, getStopAnswer } from "@/lib/server/feeds";
 import { first } from "@/lib/server/first";
 import { getStop } from "@/lib/server/timetable";
 
@@ -15,18 +16,21 @@ export async function generateMetadata({ params }: PageProps<"/stops/[id]">): Pr
 
 export default async function Page({ params }: PageProps<"/stops/[id]">) {
   const { id } = await params;
-  const [stop, answer, alerts] = await Promise.all([
+  const [stop, answer, alerts, bikes] = await Promise.all([
     getStop(id),
     first(getStopAnswer(id)),
     first(getAlerts()),
+    first(getDocks()),
   ]);
   if (!stop) notFound();
+  const docks = bikes && { ...bikes, docks: docksNear(bikes.docks, stop.lat, stop.lon) };
   return (
     <StopScreen
       key={id}
       stop={stop}
       initial={answer ?? undefined}
       alerts={alerts}
+      docks={docks}
       drawnAt={Date.now()}
     />
   );
