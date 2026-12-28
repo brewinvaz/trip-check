@@ -73,15 +73,20 @@ export function Board({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
             {feed && <Source feed={feed} now={now} />}
-            {awake && <Mark icon="sun">Screen stays on</Mark>}
+            {/* Known only in the browser, so their places are kept and the rows don't move. */}
+            <span className={awake ? "" : "invisible"}>
+              <Mark icon="sun">Screen stays on</Mark>
+            </span>
           </span>
           <span className="flex gap-2.5">
-            {canFill && (
-              <button type="button" onClick={fillScreen} className={corner}>
-                <Icon name="fit" size={18} />
-                Fill the screen
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={fillScreen}
+              className={`${corner} ${canFill ? "" : "invisible"}`}
+            >
+              <Icon name="fit" size={18} />
+              Fill the screen
+            </button>
             <Link href={back} className={corner}>
               <Icon name="close" size={18} />
               Close
