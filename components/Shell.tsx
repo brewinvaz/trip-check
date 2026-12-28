@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { paint } from "@/lib/client/theme";
 import { Icon, type IconName } from "./Icon";
+import { MapFloats } from "./map/MapFloats";
 import { Sky } from "./Sky";
 
 const LiveMap = dynamic(() => import("./map/LiveMap"), { ssr: false });
@@ -92,6 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <LiveMap />
         </div>
       )}
+      <MapFloats />
       <nav
         aria-label="Main"
         className="glass-map fixed inset-x-4 bottom-[max(18px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[460px] rounded-[32px] p-1.5 wide:inset-x-auto wide:top-[18px] wide:bottom-[18px] wide:left-[18px] wide:w-[84px] wide:flex-col wide:gap-1.5 wide:rounded-[30px] wide:px-2 wide:py-3"
