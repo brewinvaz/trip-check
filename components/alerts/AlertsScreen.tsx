@@ -63,7 +63,11 @@ export function AlertsScreen({
         <Row
           title="Elevators and step-free stations"
           detail="Which stations work without stairs today"
-          end={<TextLink href="/access">Open</TextLink>}
+          end={
+            <TextLink href="/access" className="min-w-11 justify-end">
+              Open
+            </TextLink>
+          }
         />
       </Card>
     </>
