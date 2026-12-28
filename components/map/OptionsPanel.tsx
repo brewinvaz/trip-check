@@ -12,7 +12,7 @@ function OptionRow({
   name,
   detail,
 }: {
-  option: "docks";
+  option: "docks" | "roads";
   icon: IconName;
   name: string;
   detail: string;
@@ -67,6 +67,12 @@ export function OptionsPanel({ onClose }: { onClose: () => void }) {
         <Legend />
       </div>
       <OptionRow option="docks" icon="bike" name="Bike Share" detail="Bikes and free docks" />
+      <OptionRow
+        option="roads"
+        icon="road"
+        name="Road closures"
+        detail="They can slow buses and streetcars"
+      />
     </section>
   );
 }

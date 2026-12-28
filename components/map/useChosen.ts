@@ -15,14 +15,15 @@ export function useChosen({
   vehicles,
   colourBy,
   scene,
-  dock,
+  spot,
 }: {
   focus: Focus;
   network: Network | null;
   vehicles: Vehicle[] | null;
   colourBy: ColourBy;
   scene: Scene | null;
-  dock: LonLat | null;
+  /** Where a chosen dock or closure is. */
+  spot: LonLat | null;
 }): LonLat | null {
   const { stopId, stationId, vehicleId } = focus;
   const vehicle = vehicles?.find(({ id }) => id === vehicleId);
@@ -45,9 +46,9 @@ export function useChosen({
   useEffect(() => {
     scene?.setLook(
       { colourBy, lit: lit ? new Set(lit.split(",")) : null, chosenId: vehicleId ?? null },
-      dock ?? place,
+      spot ?? place,
     );
-  }, [scene, colourBy, lit, vehicleId, place, dock]);
+  }, [scene, colourBy, lit, vehicleId, place, spot]);
 
   useEffect(() => {
     const stops = Object.values(route?.stops ?? {});
@@ -58,5 +59,5 @@ export function useChosen({
     );
   }, [scene, route, stop]);
 
-  return vehicle ? [vehicle.lon, vehicle.lat] : (dock ?? place);
+  return vehicle ? [vehicle.lon, vehicle.lat] : (spot ?? place);
 }

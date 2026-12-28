@@ -18,6 +18,7 @@ import { setCounts, useMapOptions } from "./state";
 import { useCamera } from "./useCamera";
 import { useChosen } from "./useChosen";
 import { useDocks } from "./useDocks";
+import { useRoads } from "./useRoads";
 import { useWhereabouts } from "./useWhereabouts";
 
 /** A little less than the time between updates, so each glide ends before the next one starts. */
@@ -120,13 +121,14 @@ export default function LiveMap() {
   }, [scene, options.buses, options.streetcars, options.subway]);
 
   const dock = useDocks(scene, options.docks, focus.dockId);
+  const road = useRoads(scene, options.roads, focus.roadId);
   const chosen = useChosen({
     focus,
     network,
     vehicles: seen,
     colourBy: options.colourBy,
     scene,
-    dock,
+    spot: dock ?? road,
   });
   useCamera({ scene, holder, focus, network, at: chosen });
   useWhereabouts(scene, holder);
