@@ -18,7 +18,9 @@ The builder asks one thing at a time: where you get on, what you take (only rout
 
 **The lines on Home** have a title and one sentence, such as "Line 5 Eglinton is disrupted". Slow zones alone still say "No disruptions right now", and it never says that when a line can't be checked.
 
-**The way back** reverses the rides and walks. Each stop becomes the nearest one within 250 m that the route serves in the other direction. A stop with no match is left to choose by hand. Morning times move 9 hours later, and a later trip comes back as soon as it ends.
+**Two rides join** when the second starts at the stop or station where the first one ended, or within 500 m of it, or when a walk comes between them. After a change or a removal, a ride that no longer joins says so, and a new or changed trip with such a gap can't be saved. A trip that was saved with one before can still change its name or times.
+
+**The way back** reverses the rides and walks. It gets a walk where two rides would no longer join. Each stop becomes the nearest one within 250 m that the route serves in the other direction. A stop with no match is left to choose by hand. Morning times move 9 hours later, and a later trip comes back as soon as it ends.
 
 ## The verdict
 
