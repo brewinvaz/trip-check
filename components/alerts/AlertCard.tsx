@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { lineOf } from "@/lib/lines";
-import type { Alert } from "@/lib/types";
+import type { Alert, Mode } from "@/lib/types";
 import { LineDot, RouteBadge, Status } from "../ui";
 import { ALERT_KINDS, moreOf, whenOf, whereOf } from "./words";
 
@@ -58,12 +58,7 @@ function AlertRoutes({ alert }: { alert: Alert }) {
           href={`/routes/${id}`}
           className="-ml-1 grid min-h-11 min-w-11 place-items-center first:ml-0 first:justify-items-start"
         >
-          <RouteBadge
-            id={id}
-            mode={
-              mode === "subway" && !lineOf(id) ? "bus" : (mode ?? (lineOf(id) ? "subway" : "bus"))
-            }
-          />
+          <RouteBadge id={id} mode={modeOf(id, mode)} />
         </Link>
       ))}
       {routeIds.length > SHOWN && (
@@ -71,4 +66,10 @@ function AlertRoutes({ alert }: { alert: Alert }) {
       )}
     </span>
   );
+}
+
+/** A subway alert can name the buses that stand in for the trains. */
+function modeOf(id: string, mode: Mode | null): Mode {
+  if (mode === "bus" || mode === "streetcar") return mode;
+  return lineOf(id) ? "subway" : "bus";
 }
