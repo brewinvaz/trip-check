@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { VehicleDetail } from "@/lib/types";
 import { Icon } from "../Icon";
-import { Credits } from "../map/Credits";
+import { CREDITS_PILL, Credits } from "../map/Credits";
 import { useMapFocus } from "../map/focus";
 import { PageHeader } from "../ui";
 import { VehicleCard } from "./VehicleCard";
@@ -34,7 +34,7 @@ export function VehicleScreen({
         <Icon name="back" />
       </Link>
       <div className="pointer-events-auto fixed inset-x-4 bottom-[calc(max(18px,env(safe-area-inset-bottom))+84px)] grid gap-2 wide:static wide:mt-3">
-        <Credits className="wide:hidden" />
+        <Credits className={`${CREDITS_PILL} wide:hidden`} />
         <section
           aria-label="Vehicle"
           className="glass glass-map max-h-[46dvh] overflow-y-auto overscroll-contain p-[18px] wide:max-h-none wide:[backdrop-filter:none]"

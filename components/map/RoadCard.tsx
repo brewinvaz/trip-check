@@ -21,13 +21,13 @@ export function RoadCard({ id }: { id: string }) {
         <Icon name="road" className="text-slow" />
         <h2 className="min-w-0 truncate font-semibold text-[17px]">{road.road}</h2>
       </div>
-      {road.place && <p>{road.place}</p>}
-      <p>{road.reason ?? "The city doesn't say why."}</p>
-      <p className="text-mute text-sm">
-        {road.endsAt
-          ? `Closed until ${dayAndMonth(road.endsAt)}, ${clock(road.endsAt)}`
-          : "The city doesn't say when it opens again."}
-      </p>
+      {road.place && <p className="-mt-1">{road.place}</p>}
+      {road.reason && <p className="text-mute">{road.reason}</p>}
+      {road.endsAt && (
+        <p className="text-mute">
+          {`Closed until ${dayAndMonth(road.endsAt)}, ${clock(road.endsAt)}`}
+        </p>
+      )}
     </div>
   );
 }

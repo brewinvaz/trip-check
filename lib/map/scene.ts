@@ -58,6 +58,7 @@ const TARGETS: [layer: string, kind: Pick["kind"], reach: number][] = [
   ["station-dots", "station", 14],
   ["station-names", "station", 2],
   ["stops", "stop", 12],
+  ["road-corners", "road", 10],
   ["roads", "road", 8],
   ["lit", "route", 8],
   ["lines", "route", 8],
@@ -337,6 +338,7 @@ export class Scene {
 
   remove(): void {
     this.removed = true;
+    this.ready = false;
     cancelAnimationFrame(this.frame);
     this.map.remove();
   }

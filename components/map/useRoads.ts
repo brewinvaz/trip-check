@@ -1,9 +1,10 @@
 "use client";
 
+import type { Feature } from "geojson";
 import { useEffect, useMemo } from "react";
 import { useLive } from "@/lib/client/useLive";
 import type { Scene } from "@/lib/map/scene";
-import { lineShape } from "@/lib/map/shapes";
+import { lineShape, pointShape } from "@/lib/map/shapes";
 import { makeTrack, pointOnTrack } from "@/lib/map/track";
 import { MINUTE } from "@/lib/time";
 import type { FeedStatus, LonLat, RoadClosure } from "@/lib/types";
@@ -18,7 +19,11 @@ export function useRoads(scene: Scene | null, on: boolean, chosenId?: string): L
   useEffect(() => {
     scene?.setShapes(
       "roads",
-      (roads ?? []).map(({ id, shape }) => lineShape(shape, { id })),
+      (roads ?? []).flatMap(({ id, shape }): Feature[] => {
+        const [corner] = shape;
+        if (!corner) return [];
+        return [shape.length > 1 ? lineShape(shape, { id }) : pointShape(corner, { id })];
+      }),
     );
   }, [scene, roads]);
   return useMemo(() => {

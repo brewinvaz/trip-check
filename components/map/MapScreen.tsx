@@ -8,7 +8,7 @@ import { LineStatuses } from "../lines/LineStatuses";
 import { OnTimeBar } from "../lines/OnTimeBar";
 import { VehicleCard } from "../vehicle/VehicleCard";
 import { Controls } from "./Controls";
-import { Credits } from "./Credits";
+import { CREDITS_PILL, Credits } from "./Credits";
 import { type Choice, choiceIn, type FirstAnswer, focusOn } from "./choice";
 import { DockCard } from "./DockCard";
 import { Filters } from "./Filters";
@@ -66,7 +66,7 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
         </div>
       </div>
       <div className="fixed inset-x-4 bottom-[calc(max(18px,env(safe-area-inset-bottom))+84px)] grid gap-2 wide:static wide:mt-0 wide:gap-3">
-        <Credits className="pointer-events-auto wide:hidden" />
+        <Credits className={`${CREDITS_PILL} pointer-events-auto wide:hidden`} />
         <div className="pointer-events-auto">
           {choice ? (
             <Sheet key={`${choice.kind} ${choice.id}`} label={NAMES[choice.kind]} onClose={close}>

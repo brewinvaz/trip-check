@@ -246,6 +246,18 @@ function roads(colours: Palette): LayerSpecification[] {
         "line-dasharray": [1.1, 0.7],
       },
     },
+    {
+      id: "road-corners",
+      type: "circle",
+      source: "roads",
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: {
+        "circle-radius": grow([11, 2], [14, 5], [16, 8]),
+        "circle-color": colours.roadwork,
+        "circle-stroke-color": colours.ring,
+        "circle-stroke-width": 2,
+      },
+    },
   ];
 }
 
