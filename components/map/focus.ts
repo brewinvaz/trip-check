@@ -9,6 +9,7 @@ export interface Focus {
   stopId?: string;
   stationId?: string;
   dockId?: string;
+  roadId?: string;
   vehicleId?: string;
   /** Keep the vehicle in the middle as it moves. */
   follow?: boolean;

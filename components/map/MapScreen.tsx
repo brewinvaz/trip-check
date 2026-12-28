@@ -14,6 +14,7 @@ import { DockCard } from "./DockCard";
 import { Filters } from "./Filters";
 import { useMapFocus } from "./focus";
 import { RouteCard, StationCard, StopCard } from "./PlaceCards";
+import { RoadCard } from "./RoadCard";
 import { Sheet } from "./Sheet";
 import type { Counts } from "./state";
 
@@ -23,6 +24,7 @@ const NAMES = {
   stop: "Stop",
   station: "Station",
   dock: "Bike Share",
+  road: "Road closure",
 } as const;
 
 export interface MapScreenProps {
@@ -119,5 +121,6 @@ function Chosen({
   if (kind === "stop")
     return <StopCard {...rest} initial={known?.kind === kind ? known.answer : undefined} />;
   if (kind === "dock") return <DockCard id={id} />;
+  if (kind === "road") return <RoadCard id={id} />;
   return <StationCard {...rest} initial={known?.kind === kind ? known.answer : undefined} />;
 }
