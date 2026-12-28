@@ -1,0 +1,331 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant wide (@media (min-width: 64rem));
+
+@theme inline {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-inner: var(--inner);
+  --color-ground: var(--ground);
+  --color-teal: var(--teal);
+  --color-on-teal: var(--on-teal);
+  --color-bus: var(--bus);
+  --color-car: var(--car);
+  --color-on-route: var(--on-route);
+  --color-ok: var(--ok);
+  --color-slow: var(--slow);
+  --color-bad: var(--bad);
+  --color-idle: var(--idle);
+}
+
+:root {
+  color-scheme: light;
+  --ground: #e9eef5;
+  --ink: #0b1524;
+  --mute: #3f4d62;
+  --line: #0b152414;
+  --inner: #ffffff9e;
+  --teal: #08787a;
+  --on-teal: #fff;
+  --bus: #d11f2f;
+  --car: #1d5bd0;
+  --on-route: #fff;
+  --ok: #08734d;
+  --slow: #8a5000;
+  --bad: #bb1c30;
+  --idle: #5d7088;
+  --edge: #ffffffc7;
+  --edge-top: #fff;
+  --shade: #0b152455;
+  --glass: linear-gradient(158deg, #ffffffd9, #ffffff9e 60%, #ffffffbd);
+  --glass-map: linear-gradient(160deg, #fffffff2, #f1f6fce6 60%, #f8fbffee);
+  --glass-map-filter: blur(40px) saturate(1.6) brightness(1.15);
+  --sheen: linear-gradient(125deg, #ffffff4d, #fff0 24%, #fff0 74%, #ffffff24);
+  --panel:
+    radial-gradient(90% 34% at 100% 62%, #8fbcff73, #0000),
+    radial-gradient(80% 30% at 0 84%, #ffc9a066, #0000),
+    radial-gradient(90% 26% at 90% 100%, #9fd8ff80, #0000),
+    linear-gradient(160deg, #fcfdfffa, #eef4fbfa);
+  --warn: color-mix(in srgb, #ffb52e 24%, #ffffffe6);
+  --warn-edge: #c98a1e66;
+  --picked: color-mix(in srgb, var(--teal) 13%, #ffffffe0);
+  --sky-1: #7fb0ee;
+  --sky-2: #cfdff6;
+  --sky-3: #ffdcc0;
+  --sky-4: #f9b893;
+  --city-far: #8fa9cf;
+  --city-near: #7d99c4;
+  --tower: #4b6a9c;
+  --window: #ffffff;
+  --lake: #a9c2e2;
+  --glint: #ffffff;
+}
+
+:root[data-part="day"] {
+  --sky-1: #6ea8ee;
+  --sky-2: #b5d3f6;
+  --sky-3: #dcebfa;
+  --sky-4: #ffe9d2;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #060a11;
+  --ink: #f1f5fb;
+  --mute: #b9c5d8;
+  --line: #ffffff17;
+  --inner: #ffffff0f;
+  --teal: #47d7cc;
+  --on-teal: #03211f;
+  --bus: #ff5d67;
+  --car: #74a7ff;
+  --on-route: #0b0f17;
+  --ok: #58e2a8;
+  --slow: #ffc768;
+  --bad: #ff8089;
+  --idle: #8796ad;
+  --edge: #ffffff26;
+  --edge-top: #ffffff70;
+  --shade: #000d;
+  --glass: linear-gradient(160deg, #1c2740d6, #0e1626e0 60%, #131d30d9);
+  --glass-map: linear-gradient(160deg, #1b2539ed, #0e1626f2 60%, #131d30ee);
+  --glass-map-filter: blur(46px) saturate(1.4) brightness(0.5);
+  --sheen: linear-gradient(125deg, #ffffff24, #fff0 26%, #fff0 76%, #ffffff14);
+  --panel:
+    radial-gradient(90% 34% at 100% 62%, #2f7de03d, #0000),
+    radial-gradient(80% 30% at 0 84%, #12b98a33, #0000),
+    radial-gradient(90% 26% at 90% 100%, #7a5cff38, #0000),
+    linear-gradient(160deg, #1a2438fa, #0e1626fb);
+  --warn: color-mix(in srgb, var(--slow) 13%, transparent);
+  --warn-edge: color-mix(in srgb, var(--slow) 34%, transparent);
+  --picked: color-mix(in srgb, var(--teal) 15%, transparent);
+  --sky-1: #04081a;
+  --sky-2: #101d47;
+  --sky-3: #3a3878;
+  --sky-4: #c9705f;
+  --city-far: #0b1230;
+  --city-near: #060b1e;
+  --tower: #060b1e;
+  --window: #ffd89a;
+  --lake: #070d20;
+  --glint: #ffcf8a;
+}
+
+:root[data-theme="dark"][data-part="night"] {
+  --sky-3: #1f2a5c;
+  --sky-4: #4a4378;
+}
+
+:root[data-mood="bad"] {
+  --sky-1: #8b97c4;
+  --sky-2: #d9b9cb;
+  --sky-3: #f6ab98;
+  --sky-4: #e86f62;
+}
+
+:root[data-theme="dark"][data-mood="bad"] {
+  --sky-1: #0a0714;
+  --sky-2: #2a1230;
+  --sky-3: #6d2140;
+  --sky-4: #c4474c;
+  --glint: #ff8a7a;
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    color: var(--ink);
+    font: 400 15px / 1.4 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  a,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol {
+    margin: 0;
+  }
+}
+
+@layer components {
+  /* A glass card over the sky. In a wide window it sits inside the panel, so it is a quiet fill there. */
+  .glass,
+  .glass-map,
+  .glass-panel {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--edge);
+    border-top-color: var(--edge-top);
+    border-radius: 26px;
+    background: var(--glass);
+    box-shadow:
+      inset 0 1px 0 var(--edge-top),
+      inset 0 -1px 0 var(--line),
+      0 24px 50px -24px var(--shade);
+  }
+  .glass::before,
+  .glass-map::before,
+  .glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--sheen);
+  }
+  /* Anything that floats over the moving map: a heavier blur, so nothing shows through the words. */
+  .glass-map {
+    background: var(--glass-map);
+    backdrop-filter: var(--glass-map-filter);
+  }
+  .glass-panel {
+    background: var(--panel);
+    backdrop-filter: blur(40px);
+  }
+  .inner {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--inner);
+  }
+  /* Washes a card with the colour of its verdict. Set --tone on it. */
+  .tint {
+    background:
+      linear-gradient(160deg, color-mix(in srgb, var(--tone) 20%, transparent), transparent 58%),
+      var(--glass);
+  }
+  .warn {
+    border: 1px solid var(--warn-edge);
+    border-radius: 18px;
+    background: var(--warn);
+  }
+  .picked {
+    color: var(--teal);
+    border-color: color-mix(in srgb, var(--teal) 55%, transparent);
+    background: var(--picked);
+  }
+  .orb {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--tone) 20%, transparent),
+      0 0 20px var(--tone);
+  }
+  .struck {
+    color: var(--bad);
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tone) 42%, transparent) 0 6px,
+      transparent 6px 12px
+    );
+    box-shadow: inset 0 0 0 1.5px var(--bad);
+  }
+  .shimmer {
+    border-radius: 12px;
+    background: linear-gradient(90deg, var(--line), var(--inner), var(--line)) 0 0 / 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  .sky-blur {
+    mask-image: linear-gradient(#0000 176px, #000 236px);
+  }
+  .sky-blur[data-full="true"] {
+    mask-image: none;
+  }
+  .sky-blur .soft {
+    filter: blur(34px) saturate(1.25);
+  }
+  .only-dark {
+    display: none;
+  }
+  [data-theme="dark"] .only-dark {
+    display: initial;
+  }
+  [data-theme="dark"] .only-light {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .panel-body .glass {
+    border-color: var(--line);
+    border-radius: 22px;
+    background: var(--inner);
+    box-shadow: none;
+  }
+  .panel-body .glass.tint {
+    background:
+      linear-gradient(160deg, color-mix(in srgb, var(--tone) 22%, transparent), #ffffff0a 62%),
+      var(--inner);
+  }
+  .panel-body .glass::before {
+    content: none;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: #f6f9fd;
+    --glass-map: #f6f9fd;
+    --panel: #f6f9fd;
+    --inner: #fff;
+  }
+  :root[data-theme="dark"] {
+    --glass: #121b2c;
+    --glass-map: #121b2c;
+    --panel: #121b2c;
+    --inner: #1b2639;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass-map: #f6f9fd;
+    --panel: #f6f9fd;
+  }
+  :root[data-theme="dark"] {
+    --glass-map: #121b2c;
+    --panel: #121b2c;
+  }
+}
