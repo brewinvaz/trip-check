@@ -78,7 +78,8 @@ export function leaveLines(
   if (!arrival) return [];
   // An answer that is no longer fresh, such as on a phone without a connection, can't hold anyone back.
   if (!leaveBy || Date.parse(leaveBy.at) + MINUTE <= now) return [arrival.text];
-  if (!leaveBy.late) return [leaveBy.text, arrival.text];
+  // "51 min early" is what the first line says already, and without it both fit on a phone.
+  if (!leaveBy.late) return [leaveBy.text, arrival.text.split(",")[0] ?? ""];
   return [leaveBy.text, `It's too late to arrive by ${clockOf(end).slice(0, -3)}`];
 }
 
