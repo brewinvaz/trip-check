@@ -7,6 +7,7 @@ import { useNow } from "@/lib/client/useNow";
 import { MINUTE } from "@/lib/time";
 import type { AlertsAnswer, Station } from "@/lib/types";
 import { whenOf } from "../alerts/words";
+import { Icon } from "../Icon";
 import {
   Card,
   Empty,
@@ -83,18 +84,21 @@ function Outages({ outages, now }: { outages: Outage[]; now: number }) {
         </h2>
         <ul className="mt-1 list-none divide-y divide-line p-0">
           {of.map(({ id, stationId, station, detail, alert }) => (
-            <li key={id} className="grid gap-0.5 py-2.5">
-              {stationId ? (
-                <Link
-                  href={`/stations/${stationId}`}
-                  className="flex min-h-11 items-center gap-2 font-medium text-ink no-underline"
-                >
+            <li key={id} className={`grid gap-0.5 py-2.5 ${stationId ? "opens" : ""}`}>
+              <div className="flex min-h-8 items-center gap-2 font-medium">
+                {stationId ? (
+                  <Link
+                    href={`/stations/${stationId}`}
+                    className="opener flex-1 text-ink no-underline"
+                  >
+                    {station}
+                  </Link>
+                ) : (
                   <span className="flex-1">{station}</span>
-                  <Lines ids={alert.routeIds} />
-                </Link>
-              ) : (
-                <span className="font-medium">{station}</span>
-              )}
+                )}
+                <Lines ids={alert.routeIds} />
+                {stationId && <Icon name="next" size={16} className="text-mute" />}
+              </div>
               <p className="text-sm">{detail}</p>
               <p className="text-mute text-sm">{whenOf(alert, now)}</p>
             </li>
