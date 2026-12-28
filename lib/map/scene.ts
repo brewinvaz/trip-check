@@ -1,10 +1,12 @@
 import type { Feature } from "geojson";
 import {
+  type ErrorEvent,
   type GeoJSONSource,
   type LayerSpecification,
   Map as MapLibreMap,
   type MapMouseEvent,
   setWorkerUrl,
+  type VectorTileSource,
 } from "maplibre-gl";
 import type { LonLat } from "@/lib/types";
 import { type MapTheme, PALETTES } from "./colors";
@@ -20,7 +22,7 @@ import {
   runnerShape,
 } from "./shapes";
 import { spread } from "./spread";
-import { BOLD, grow, LIT_LAYERS, litFilter, mapStyle, SOURCES, webOpacity } from "./style";
+import { BOLD, grow, LIT_LAYERS, litFilter, mapStyle, SOURCES, TILES, webOpacity } from "./style";
 import type { Track } from "./track";
 import { type Box, LIMITS, type Padding, type View } from "./view";
 
@@ -110,6 +112,7 @@ export class Scene {
   private drawnAt = 0;
   private landsAt = 0;
   private following = false;
+  private removed = false;
   private readonly still = matchMedia("(prefers-reduced-motion: reduce)");
 
   constructor(
@@ -136,6 +139,13 @@ export class Scene {
     this.map.jumpTo(view);
     this.map.touchZoomRotate.disableRotation();
     this.map.on("style.load", () => this.dress());
+    this.map.on("error", ({ error, sourceId }: ErrorEvent & { sourceId?: string }) => {
+      const streets = this.map.getSource<VectorTileSource>("base");
+      // One lost request for the list of tiles would otherwise leave the city blank for good.
+      if (sourceId === "base" && streets && !streets.tiles) {
+        setTimeout(() => !this.removed && streets.setUrl(TILES), 4_000);
+      } else console.warn("map", error);
+    });
     this.map.on("click", (event) => onPick(this.pickAt(event)));
     this.map.on("zoomend", () => this.rearrange());
     this.map.on("dragstart", () => {
@@ -347,6 +357,7 @@ export class Scene {
   }
 
   remove(): void {
+    this.removed = true;
     cancelAnimationFrame(this.frame);
     this.map.remove();
   }

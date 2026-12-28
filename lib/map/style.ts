@@ -8,7 +8,7 @@ import type {
 import { LINE_COLOURS, type MapTheme, PALETTES, type Palette } from "./colors";
 import { collect, type Kind } from "./shapes";
 
-const TILES = "https://tiles.openfreemap.org/planet";
+export const TILES = "https://tiles.openfreemap.org/planet";
 const GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 export const REGULAR = ["Noto Sans Regular"];
 export const BOLD = ["Noto Sans Bold"];
