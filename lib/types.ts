@@ -117,6 +117,12 @@ export interface VehicleCounts {
   streetcars: number;
 }
 
+/** How many disruptions are on now. Zero unless the feed is live. */
+export interface AlertCount {
+  feed: FeedStatus;
+  disruptions: number;
+}
+
 /** Worked out from next-train times, and always labelled as an estimate. */
 export interface Train {
   id: string;
