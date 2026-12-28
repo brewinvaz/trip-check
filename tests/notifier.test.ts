@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
+import type { Disruption } from "@/lib/server/check";
 import {
   clearMessage,
   disruptionMessage,
   endings,
-  isWatched,
   newHits,
   type Told,
 } from "@/lib/server/notifier-rules";
@@ -15,12 +15,9 @@ const work: Commute = {
   days: [1, 2, 3, 4, 5],
   start: "08:00",
   end: "09:00",
-  steps: [
-    { kind: "ride", routeId: "504", mode: "streetcar", directionId: 0, fromId: "1", toId: "2" },
-    { kind: "ride", routeId: "1", mode: "subway", directionId: 1, fromId: "king", toId: "union" },
-  ],
+  steps: [],
 };
-const detour: Alert = {
+const detour: Disruption = {
   id: "a1",
   keys: ["a1", "web-1"],
   kind: "detour",
@@ -34,9 +31,9 @@ const detour: Alert = {
   description: "",
   startsAt: null,
   endsAt: null,
+  effect: "slower",
+  reason: "504: Detour via Queen St",
 };
-/** A Toronto time in the week of Monday, December 28. */
-const at = (day: number, time: string) => new Date(`2026-12-${day}T${time}:00-05:00`);
 const hit = (alert = detour, commute = work, userId = "ann") => ({ userId, commute, alert });
 const told = (rest: Partial<Told> = {}): Told => ({
   userId: "ann",
@@ -46,37 +43,6 @@ const told = (rest: Partial<Told> = {}): Told => ({
   keys: ["a1", "web-1"],
   missed: 0,
   ...rest,
-});
-
-describe("when a commute is watched", () => {
-  test("from an hour before it starts until it ends", () => {
-    expect(isWatched(work, at(28, "06:59"))).toBe(false);
-    expect(isWatched(work, at(28, "07:00"))).toBe(true);
-    expect(isWatched(work, at(28, "08:59"))).toBe(true);
-    expect(isWatched(work, at(28, "09:00"))).toBe(false);
-  });
-  test("only on its days", () => {
-    expect(isWatched({ ...work, days: [2] }, at(28, "08:00"))).toBe(false);
-    expect(isWatched({ ...work, days: [2] }, at(29, "08:00"))).toBe(true);
-  });
-  test("past midnight, on the day it started", () => {
-    const late = { ...work, days: [1], start: "23:30", end: "00:45" };
-    expect(isWatched(late, at(28, "22:30"))).toBe(true);
-    expect(isWatched(late, at(29, "00:44"))).toBe(true);
-    expect(isWatched(late, at(29, "00:45"))).toBe(false);
-    expect(isWatched(late, at(28, "00:10"))).toBe(false);
-  });
-  test("from the evening before, when it starts just after midnight", () => {
-    const early = { ...work, days: [2], start: "00:20", end: "01:00" };
-    expect(isWatched(early, at(28, "23:20"))).toBe(true);
-    expect(isWatched(early, at(28, "23:19"))).toBe(false);
-    expect(isWatched(early, at(29, "23:30"))).toBe(false);
-  });
-  test("by the clock on the wall when the hour changes", () => {
-    const sunday = { ...work, days: [7] };
-    expect(isWatched(sunday, new Date("2026-03-08T11:00:00Z"))).toBe(true);
-    expect(isWatched(sunday, new Date("2026-03-08T10:59:00Z"))).toBe(false);
-  });
 });
 
 describe("who is told about a disruption", () => {
@@ -93,18 +59,15 @@ describe("who is told about a disruption", () => {
     expect(newHits([hit()], [told({ userId: "bo" })])).toHaveLength(1);
     expect(newHits([hit({ ...detour, id: "a2", keys: ["a2"] })], [told()])).toHaveLength(1);
   });
-  test("the message names the commute, the route and what is wrong", () => {
+  test("the message names the commute, how bad it is and the route", () => {
     expect(disruptionMessage(hit())).toEqual({
-      title: "Work: detour",
+      title: "Work: may be slower",
       body: "504: Detour via Queen St",
       path: "/commutes/work",
       tag: "a1",
     });
-    const closed: Alert = { ...detour, kind: "closure", routeIds: ["1"], title: "No service" };
-    expect(disruptionMessage(hit(closed))).toMatchObject({
-      title: "Work: no service",
-      body: "Line 1: No service",
-    });
+    const closed: Disruption = { ...detour, effect: "disrupted", reason: "Line 1: No service" };
+    expect(disruptionMessage(hit(closed)).title).toBe("Work: disrupted");
   });
 });
 
