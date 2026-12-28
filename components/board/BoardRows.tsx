@@ -17,7 +17,7 @@ function Times({ row }: { row: BoardRow }) {
   return (
     <span className="flex flex-none items-baseline gap-[.22em] text-[length:clamp(44px,12vmin,168px)] tabular-nums leading-none tracking-[-.04em]">
       {later.length > 0 && (
-        <span className="mr-[.6em] hidden text-[.42em] text-mute landscape:inline">
+        <span className="mr-[.6em] hidden text-[.42em] text-mute tracking-normal landscape:inline">
           then {later.join(", ")}
         </span>
       )}
@@ -44,8 +44,13 @@ export function BoardRows({ rows }: { rows: BoardRow[] }) {
               className="!h-[1.6em] !rounded-[.32em] !px-[.45em] !text-[length:clamp(24px,5.6vmin,80px)] min-w-[2.6em]"
             />
           )}
-          <span className="line-clamp-2 min-w-0 flex-1 text-balance font-medium text-[length:clamp(20px,5.2vmin,74px)] leading-[1.12]">
+          <span className="min-w-0 flex-1 text-balance font-medium text-[length:clamp(20px,5.2vmin,74px)] leading-[1.12]">
             {row.towards}
+            {row.minutes.length > 1 && (
+              <span className="mt-1 block text-[.8em] text-mute tabular-nums landscape:hidden">
+                then {row.minutes.slice(1).join(", ")} min
+              </span>
+            )}
           </span>
           <Times row={row} />
         </li>
