@@ -118,7 +118,7 @@ export function PlacePicker({ onPick }: { onPick: (place: Pick) => void }) {
         type="search"
         value={text}
         aria-label="Stop or station"
-        placeholder="Stop, station or pole number"
+        placeholder="Stop, station or number"
         autoComplete="off"
         enterKeyHint="search"
         onChange={(event) => setText(event.target.value)}
