@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-export const FADE = "transition-colors duration-[320ms] ease-[cubic-bezier(.22,1,.36,1)]";
+export const FADE = "transition-colors duration-[320ms] ease-[cubic-bezier(.32,.72,0,1)]";
 
 /**
  * The shape behind the chosen one of a few equal parts. It slides to the next choice. CSS works out its
@@ -26,7 +26,7 @@ export function Highlight({
     <span
       aria-hidden="true"
       style={place as CSSProperties}
-      className={`pointer-events-none absolute inset-y-(--inset) left-(--inset) w-[calc((100%-2*var(--inset)-(var(--of)-1)*var(--gap))/var(--of))] transition-transform duration-[320ms] ease-[cubic-bezier(.22,1,.36,1)] [transform:translateX(calc(var(--at)*(100%+var(--gap))))] ${className}`}
+      className={`pointer-events-none absolute inset-y-(--inset) left-(--inset) w-[calc((100%-2*var(--inset)-(var(--of)-1)*var(--gap))/var(--of))] transition-transform duration-[320ms] ease-[cubic-bezier(.32,.72,0,1)] [transform:translateX(calc(var(--at)*(100%+var(--gap))))] ${className}`}
     />
   );
 }
