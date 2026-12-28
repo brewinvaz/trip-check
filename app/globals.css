@@ -28,15 +28,15 @@
   --mute: #3f4d62;
   --line: #0b152414;
   --inner: #ffffff9e;
-  --teal: #08787a;
+  --teal: #05696b;
   --on-teal: #fff;
   --bus: #d11f2f;
   --car: #1d5bd0;
   --on-route: #fff;
   --dot-edge: #fff;
-  --ok: #08734d;
-  --slow: #8a5000;
-  --bad: #bb1c30;
+  --ok: #066342;
+  --slow: #7f4900;
+  --bad: #a51628;
   --idle: #5d7088;
   --edge: #ffffffc7;
   --edge-top: #fff;
@@ -237,7 +237,7 @@
     background: var(--tone);
     box-shadow:
       0 0 0 5px color-mix(in srgb, var(--tone) 20%, transparent),
-      0 0 20px var(--tone);
+      0 0 16px color-mix(in srgb, var(--tone) 45%, transparent);
   }
   .struck {
     color: var(--bad);
