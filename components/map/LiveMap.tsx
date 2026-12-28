@@ -17,6 +17,7 @@ import { MapNotice } from "./MapNotice";
 import { setCounts, useMapOptions } from "./state";
 import { useCamera } from "./useCamera";
 import { useChosen } from "./useChosen";
+import { useDocks } from "./useDocks";
 import { useWhereabouts } from "./useWhereabouts";
 
 /** A little less than the time between updates, so each glide ends before the next one starts. */
@@ -118,7 +119,15 @@ export default function LiveMap() {
     scene?.setShown({ bus: options.buses, car: options.streetcars, line: options.subway });
   }, [scene, options.buses, options.streetcars, options.subway]);
 
-  const chosen = useChosen({ focus, network, vehicles: seen, colourBy: options.colourBy, scene });
+  const dock = useDocks(scene, options.docks, focus.dockId);
+  const chosen = useChosen({
+    focus,
+    network,
+    vehicles: seen,
+    colourBy: options.colourBy,
+    scene,
+    dock,
+  });
   useCamera({ scene, holder, focus, network, at: chosen });
   useWhereabouts(scene, holder);
 

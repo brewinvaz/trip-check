@@ -18,7 +18,8 @@ async function answerFor({ kind, id }: Choice): Promise<FirstAnswer> {
   if (kind === "vehicle") return { kind, id, answer: await first(getVehicle(id)) };
   if (kind === "route") return { kind, id, answer: await first(getRoute(id)) };
   if (kind === "stop") return { kind, id, answer: await first(getStopAnswer(id)) };
-  return { kind, id, answer: await first(getStationAnswer(id)) };
+  if (kind === "station") return { kind, id, answer: await first(getStationAnswer(id)) };
+  return { kind, id };
 }
 
 async function countVehicles() {

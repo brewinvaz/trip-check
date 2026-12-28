@@ -10,13 +10,20 @@ import { VehicleCard } from "../vehicle/VehicleCard";
 import { Controls } from "./Controls";
 import { Credits } from "./Credits";
 import { type Choice, choiceIn, type FirstAnswer, focusOn } from "./choice";
+import { DockCard } from "./DockCard";
 import { Filters } from "./Filters";
 import { useMapFocus } from "./focus";
 import { RouteCard, StationCard, StopCard } from "./PlaceCards";
 import { Sheet } from "./Sheet";
 import type { Counts } from "./state";
 
-const NAMES = { vehicle: "Vehicle", route: "Route", stop: "Stop", station: "Station" } as const;
+const NAMES = {
+  vehicle: "Vehicle",
+  route: "Route",
+  stop: "Stop",
+  station: "Station",
+  dock: "Bike Share",
+} as const;
 
 export interface MapScreenProps {
   first: FirstAnswer | null;
@@ -111,5 +118,6 @@ function Chosen({
     return <RouteCard {...rest} initial={known?.kind === kind ? known.answer : undefined} />;
   if (kind === "stop")
     return <StopCard {...rest} initial={known?.kind === kind ? known.answer : undefined} />;
+  if (kind === "dock") return <DockCard id={id} />;
   return <StationCard {...rest} initial={known?.kind === kind ? known.answer : undefined} />;
 }
