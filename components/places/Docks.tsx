@@ -3,7 +3,7 @@
 import { useLive } from "@/lib/client/useLive";
 import { bikeShare } from "@/lib/docks";
 import type { Dock, FeedStatus } from "@/lib/types";
-import { Card, FeedNote, Row } from "../ui";
+import { Card, Note, Row } from "../ui";
 
 export interface DocksAnswer {
   feed: FeedStatus;
@@ -51,7 +51,8 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function Docks({ lat, lon, initial }: { lat: number; lon: number; initial?: DocksAnswer }) {
   const { data } = useLive<DocksAnswer>(`/api/docks?lat=${lat}&lon=${lon}`, 60_000, initial);
   if (!data) return null;
-  if (data.feed.state !== "live") return <FeedNote feed={data.feed} what="Bike Share docks" />;
+  if (data.feed.state !== "live")
+    return <Note>We can't tell how many bikes are close by right now. We'll keep trying.</Note>;
   if (data.docks.length === 0) return null;
   return (
     <Card className="py-2">
