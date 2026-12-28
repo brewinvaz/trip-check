@@ -29,7 +29,7 @@ export function paddingFor(width: number, height: number, chosen: boolean): Padd
     if (width >= ROOMY) return { ...around, right: 366 };
     return { ...around, bottom: Math.min(300, height * 0.4) };
   }
-  const bottom = chosen ? Math.min(470, height * 0.53) : Math.min(200, height * 0.4);
+  const bottom = chosen ? Math.min(470, height * 0.58) : Math.min(200, height * 0.4);
   return { top: Math.min(170, height * 0.18), right: 24, bottom, left: 24 };
 }
 
