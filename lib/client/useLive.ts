@@ -10,6 +10,9 @@ export interface Loaded<T> {
   refresh: () => void;
 }
 
+/** No answer, or one that says to try later. A 401 or a 404 is a real answer, so it counts at once. */
+export const mightPass = (status: number) => status === 0 || status === 429 || status >= 500;
+
 /**
  * Loads an answer, and again every `every` milliseconds while the page can be seen. Pass null to load
  * nothing. A failed refresh clears the old answer, because it might no longer be true.
@@ -44,7 +47,7 @@ export function useLive<T>(path: string | null, every?: number, initial?: T | nu
         // One lost request is often just a tunnel, so the second one clears the screen.
         const refused = error instanceof Refused ? error : new Refused(0, {});
         setState((old) =>
-          failures.current < 2 && old.path === path && old.data
+          mightPass(refused.status) && failures.current < 2 && old.path === path && old.data
             ? old
             : { path, data: null, error: refused },
         );
