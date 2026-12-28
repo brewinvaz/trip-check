@@ -2,16 +2,17 @@ import type { Feature } from "geojson";
 import {
   type ErrorEvent,
   type GeoJSONSource,
-  type LayerSpecification,
   Map as MapLibreMap,
   type MapMouseEvent,
   setWorkerUrl,
   type VectorTileSource,
 } from "maplibre-gl";
 import type { LonLat } from "@/lib/types";
-import { type MapTheme, PALETTES } from "./colors";
+import type { MapTheme } from "./colors";
+import { dockPictures } from "./docks";
 import { Fleet, type Placed } from "./fleet";
 import { markerPictures, SCALE } from "./icons";
+import { dockLayer, vehicleLayer } from "./markers";
 import {
   collect,
   isTrain,
@@ -22,7 +23,7 @@ import {
   runnerShape,
 } from "./shapes";
 import { spread } from "./spread";
-import { BOLD, grow, LIT_LAYERS, litFilter, mapStyle, SOURCES, TILES, webOpacity } from "./style";
+import { LIT_LAYERS, litFilter, mapStyle, SOURCES, TILES, webOpacity } from "./style";
 import type { Track } from "./track";
 import { type Box, LIMITS, type Padding, type View } from "./view";
 
@@ -63,37 +64,6 @@ const TARGETS: [layer: string, kind: Pick["kind"], reach: number][] = [
   ["car-routes", "route", 6],
   ["bus-routes", "route", 5],
 ];
-
-const vehicleLayer = (theme: MapTheme): LayerSpecification => ({
-  id: "vehicles",
-  type: "symbol",
-  source: "vehicles",
-  layout: {
-    "icon-image": ["get", "icon"],
-    "icon-size": grow([10, 0.4], [12, 0.68], [12.8, 0.84], [15, 1.1]),
-    "icon-rotate": ["get", "bearing"],
-    "icon-rotation-alignment": "map",
-    "icon-allow-overlap": true,
-    "icon-ignore-placement": true,
-    "text-field": ["get", "route"],
-    "text-font": BOLD,
-    "text-size": grow([11, 5], [12, 7.7], [12.8, 8.8], [15, 12.5]),
-    "text-letter-spacing": -0.03,
-    "text-allow-overlap": true,
-    "text-ignore-placement": true,
-    "symbol-sort-key": ["get", "order"],
-  },
-  paint: {
-    "text-color": [
-      "match",
-      ["get", "tone"],
-      ...Object.entries(PALETTES[theme].tones).flatMap(([tone, [, text]]) => [tone, text]),
-      "#ffffff",
-    ] as unknown as string,
-    "icon-opacity": ["case", ["get", "bright"], 1, 0.26],
-    "text-opacity": ["case", ["get", "bright"], 1, 0.2],
-  },
-});
 
 /** The MapLibre map and everything drawn on it. React tells it what changed. */
 export class Scene {
@@ -164,9 +134,10 @@ export class Scene {
 
   /** Pictures have to be there before the layers that use them. */
   private dress(): void {
-    for (const [name, picture] of markerPictures(this.theme)) {
+    for (const [name, picture] of [...markerPictures(this.theme), ...dockPictures(this.theme)]) {
       this.map.addImage(name, picture, { pixelRatio: SCALE });
     }
+    this.map.addLayer(dockLayer(this.theme), "station-names");
     this.map.addSource("vehicles", { type: "geojson", data: collect([]) });
     this.map.addLayer(vehicleLayer(this.theme), "station-names");
     this.ready = true;
