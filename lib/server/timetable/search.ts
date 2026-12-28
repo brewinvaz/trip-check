@@ -33,13 +33,30 @@ export const wordsOf = (text: string): string[] =>
     .filter((word) => word && !SKIPPED.has(word))
     .map((word) => SHORT[word] ?? word);
 
+/** Fewer letters than this could be the start of too many words. */
+const TELLING = 3;
+/** Names with the letters as they were typed come before those with only a short form. */
+const LATER = 100;
+
+/** "stree" is on its way to "street", and names say "St" for that. */
+function shortOf(word: string): string | null {
+  if (word.length < TELLING) return null;
+  const long = Object.keys(SHORT).find((whole) => whole.startsWith(word));
+  return (long && SHORT[long]) ?? null;
+}
+
+function place(word: string | null, name: string[], more = 0): number | null {
+  const at = word === null ? -1 : name.findIndex((other) => other.startsWith(word));
+  return at < 0 ? null : at + (name[at] === word ? 0 : 0.5) + more;
+}
+
 /** How far down the name the typed words are found, or null when one is missing. Lower is better. */
 export function rank(typed: string[], name: string[]): number | null {
   let score = 0;
   for (const word of typed) {
-    const at = name.findIndex((other) => other.startsWith(word));
-    if (at < 0) return null;
-    score += at + (name[at] === word ? 0 : 0.5);
+    const found = place(word, name) ?? place(shortOf(word), name, LATER);
+    if (found === null) return null;
+    score += found;
   }
   return score;
 }
