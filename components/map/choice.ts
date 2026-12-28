@@ -2,7 +2,7 @@ import { lineOf } from "@/lib/lines";
 import type { RouteAnswer, StationAnswer, StopAnswer, VehicleDetail } from "@/lib/types";
 import type { Focus } from "./focus";
 
-export const CHOICES = ["vehicle", "route", "stop", "station"] as const;
+export const CHOICES = ["vehicle", "route", "stop", "station", "dock"] as const;
 
 /** What the address says is chosen, as in /map?vehicle=4501. */
 export interface Choice {
@@ -23,7 +23,8 @@ export type FirstAnswer =
   | { kind: "vehicle"; id: string; answer?: VehicleDetail | null }
   | { kind: "route"; id: string; answer?: RouteAnswer | null }
   | { kind: "stop"; id: string; answer?: StopAnswer | null }
-  | { kind: "station"; id: string; answer?: StationAnswer | null };
+  | { kind: "station"; id: string; answer?: StationAnswer | null }
+  | { kind: "dock"; id: string };
 
 export function focusOn(choice: Choice | null): Focus | null {
   if (!choice) return null;
@@ -31,5 +32,6 @@ export function focusOn(choice: Choice | null): Focus | null {
   if (kind === "vehicle") return { vehicleId: id };
   if (kind === "stop") return { stopId: id };
   if (kind === "station") return { stationId: id };
+  if (kind === "dock") return { dockId: id };
   return { routes: [{ id, mode: lineOf(id) ? "subway" : undefined }] };
 }
