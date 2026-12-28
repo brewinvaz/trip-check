@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
 import type pg from "pg";
 import type { User } from "@/lib/types";
 import { query } from "./db";
@@ -29,20 +30,23 @@ export async function sessionHash(request: Request): Promise<string | null> {
   return token && keyedHash("session", token);
 }
 
-/** Who is signed in, or null. */
-export async function currentUser(request: Request): Promise<User | null> {
-  const hash = await sessionHash(request);
-  if (!hash) return null;
+async function userWith(token: string | null): Promise<User | null> {
+  if (!token) return null;
   const [user] = await query<User>(
     `select users.id, users.email from sessions join users on users.id = sessions.user_id
      where sessions.token_hash = $1 and sessions.expires_at > now()`,
-    [hash],
+    [await keyedHash("session", token)],
   );
   return user ?? null;
 }
 
+/** Who is signed in, or null. */
+export const currentUser = (request: Request): Promise<User | null> => userWith(tokenIn(request));
+
 /** The same, for a page the server is drawing. */
-export const pageUser = async (): Promise<User | null> => null;
+export async function pageUser(): Promise<User | null> {
+  return userWith((await cookies()).get(NAME)?.value ?? null);
+}
 
 /** The same, for things that need an account. */
 export async function requireUser(request: Request): Promise<User> {
