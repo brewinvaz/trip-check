@@ -14,6 +14,7 @@ const streetcar: Vehicle = {
   directionId: 0,
   crowding: "few",
   lateness: 120,
+  speed: null,
   reportedAt: "2026-12-28T21:00:00Z",
 };
 const plain: Look = { colourBy: "type", lit: null, chosenId: null };

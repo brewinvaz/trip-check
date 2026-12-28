@@ -28,7 +28,8 @@ export interface Entity {
   vehicle?: {
     trip?: TripRef;
     vehicle?: { id?: string };
-    position?: { latitude: number; longitude: number; bearing?: number };
+    /** `speed` is in metres a second. */
+    position?: { latitude: number; longitude: number; bearing?: number; speed?: number };
     timestamp?: number;
     occupancyStatus?: number;
   };

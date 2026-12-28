@@ -24,7 +24,7 @@ export function readVehicles(entities: Entity[], data: VehicleData, now: number)
     const { tripId, routeId = "" } = vehicle?.trip ?? {};
     const mode = data.routes.get(routeId)?.mode;
     if (!vehicle?.position || !tripId || !mode || mode === "subway") return [];
-    const { latitude, longitude, bearing } = vehicle.position;
+    const { latitude, longitude, bearing, speed } = vehicle.position;
     const at = (vehicle.timestamp ?? 0) * 1000;
     // Without a GPS fix, a vehicle says it is at 0, 0.
     if (now - at > QUIET || !latitude || !longitude) return [];
@@ -40,6 +40,7 @@ export function readVehicles(entities: Entity[], data: VehicleData, now: number)
         directionId: data.trip(tripId)?.directionId ?? null,
         crowding: crowdingOf(vehicle.occupancyStatus),
         lateness: data.lateness.get(tripId) ?? null,
+        speed: speed === undefined ? null : Math.round(speed * 3.6),
         reportedAt: new Date(at).toISOString(),
       },
     ];
