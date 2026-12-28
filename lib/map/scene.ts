@@ -3,6 +3,7 @@ import {
   type GeoJSONSource,
   type LayerSpecification,
   Map as MapLibreMap,
+  type MapMouseEvent,
   setWorkerUrl,
 } from "maplibre-gl";
 import type { LonLat } from "@/lib/types";
@@ -27,6 +28,11 @@ setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url)
 
 type SourceName = (typeof SOURCES)[number];
 
+export interface Pick {
+  kind: "vehicle" | "station" | "stop" | "route" | "dock" | "road";
+  id: string;
+}
+
 const KIND_LAYERS: Record<Kind, string[]> = {
   bus: ["bus-routes"],
   car: ["car-routes", "car-glow"],
@@ -40,6 +46,20 @@ const KIND_LAYERS: Record<Kind, string[]> = {
     "station-names",
   ],
 };
+
+/** What can be tapped, nearest the finger first, and what each one is. */
+const TARGETS: [layer: string, kind: Pick["kind"], reach: number][] = [
+  ["vehicles", "vehicle", 14],
+  ["docks", "dock", 14],
+  ["station-dots", "station", 14],
+  ["station-names", "station", 2],
+  ["stops", "stop", 12],
+  ["roads", "road", 8],
+  ["lit", "route", 8],
+  ["lines", "route", 8],
+  ["car-routes", "route", 6],
+  ["bus-routes", "route", 5],
+];
 
 const vehicleLayer = (theme: MapTheme): LayerSpecification => ({
   id: "vehicles",
@@ -97,6 +117,7 @@ export class Scene {
     theme: MapTheme,
     view: View,
     padding: Padding,
+    onPick: (pick: Pick | null) => void,
   ) {
     this.theme = theme;
     this.map = new MapLibreMap({
@@ -115,10 +136,16 @@ export class Scene {
     this.map.jumpTo(view);
     this.map.touchZoomRotate.disableRotation();
     this.map.on("style.load", () => this.dress());
+    this.map.on("click", (event) => onPick(this.pickAt(event)));
     this.map.on("zoomend", () => this.rearrange());
     this.map.on("dragstart", () => {
       this.following = false;
     });
+    if (matchMedia("(hover: hover)").matches) {
+      this.map.on("mousemove", (event) => {
+        this.map.getCanvas().style.cursor = this.pickAt(event) ? "pointer" : "";
+      });
+    }
   }
 
   /** Pictures have to be there before the layers that use them. */
@@ -252,6 +279,30 @@ export class Scene {
 
   private chosen(now: number): Placed<Runner> | null {
     return this.look.chosenId ? this.fleet.find(this.look.chosenId, now) : null;
+  }
+
+  private pickAt({ point }: MapMouseEvent): Pick | null {
+    if (!this.ready) return null;
+    for (const [layer, kind, reach] of TARGETS) {
+      if (!this.map.getLayer(layer)) continue;
+      const found = this.map.queryRenderedFeatures(
+        [
+          [point.x - reach, point.y - reach],
+          [point.x + reach, point.y + reach],
+        ],
+        { layers: [layer] },
+      );
+      const away = (feature: Feature) => {
+        if (feature.geometry.type !== "Point") return 0;
+        const { x, y } = this.map.project(feature.geometry.coordinates as LonLat);
+        return Math.hypot(x - point.x, y - point.y);
+      };
+      const nearest = found.sort((a, b) => away(a) - away(b))[0];
+      if (!nearest) continue;
+      const { id, train, route } = nearest.properties;
+      return train ? { kind: "route", id: String(route) } : { kind, id: String(id) };
+    }
+    return null;
   }
 
   setPadding(padding: Padding): void {
