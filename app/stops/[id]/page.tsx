@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StopScreen } from "@/components/places/StopScreen";
-import { docksNear } from "@/lib/docks";
+import { docksNear } from "@/lib/server/docks";
 import { getAlerts, getDocks, getStopAnswer } from "@/lib/server/feeds";
 import { first } from "@/lib/server/first";
 import { getStop } from "@/lib/server/timetable";
@@ -23,7 +23,7 @@ export default async function Page({ params }: PageProps<"/stops/[id]">) {
     first(getDocks()),
   ]);
   if (!stop) notFound();
-  const docks = bikes && { ...bikes, docks: docksNear(bikes.docks, stop.lat, stop.lon) };
+  const docks = bikes && { ...bikes, docks: docksNear(bikes.docks, stop) };
   return (
     <StopScreen
       key={id}

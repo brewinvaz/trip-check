@@ -1,9 +1,9 @@
 "use client";
 
 import { useLive } from "@/lib/client/useLive";
-import { bikeShare } from "@/lib/docks";
 import type { Dock, FeedStatus } from "@/lib/types";
 import { Card, Note, Row } from "../ui";
+import { bikeShare } from "./dock-ring";
 
 export interface DocksAnswer {
   feed: FeedStatus;
@@ -62,7 +62,7 @@ export function Docks({ lat, lon, initial }: { lat: number; lon: number; initial
           <li key={dock.id} className="py-1.5">
             <Row
               start={<DockRing dock={dock} />}
-              title={dock.name}
+              title={dock.name.replace(" / ", " at ")}
               detail={`Bike Share, ${count(dock.bikes, "bike")} and ${count(dock.docks, "free dock")}`}
               end={
                 <span className="flex-none text-mute text-sm tabular-nums">{dock.metres} m</span>
