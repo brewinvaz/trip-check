@@ -39,18 +39,11 @@ const about: AboutFile = {
   changed: { surface: surface.changed, subway: subway.changed },
   surface: datesOf(surface.trips),
   subway: datesOf(subway.trips),
-  counts: {
-    routes: surface.routes.length,
-    stops: surface.stops.length,
-    stations: subway.stations.length,
-    lines: subway.lines.length,
-    trips: surface.trips.length,
-  },
 };
-atLeast("routes", about.counts.routes, 150);
-atLeast("stops", about.counts.stops, 7000);
-atLeast("stations", about.counts.stations, 100);
-atLeast("trips", about.counts.trips, 50_000);
+atLeast("routes", surface.routes.length, 150);
+atLeast("stops", surface.stops.length, 7000);
+atLeast("stations", subway.stations.length, 100);
+atLeast("trips", surface.trips.length, 50_000);
 
 const files = {
   routes: surface.routes,
@@ -67,6 +60,6 @@ for (const [name, data] of Object.entries(files)) {
   console.log(`${name}.json: ${Math.round(text.length / 1024)} KB`);
 }
 console.log(
-  `${about.counts.routes} routes, ${about.counts.stops} stops and ${about.counts.stations} stations`,
+  `${surface.routes.length} routes, ${surface.stops.length} stops and ${subway.stations.length} stations`,
   `from ${about.surface.from} to ${about.surface.to} in ${Math.round((Date.now() - began) / 1000)} s`,
 );

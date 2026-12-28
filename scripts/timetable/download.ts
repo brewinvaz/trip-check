@@ -24,7 +24,7 @@ async function retry<T>(what: string, work: () => Promise<T>): Promise<T> {
 }
 
 async function get(url: string): Promise<Response> {
-  const answer = await fetch(url, { signal: AbortSignal.timeout(300_000) });
+  const answer = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(300_000) });
   if (!answer.ok) throw new Error(`HTTP ${answer.status} from ${new URL(url).host}`);
   return answer;
 }
