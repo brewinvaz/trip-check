@@ -18,11 +18,12 @@ const DOWN: FeedStatus = { state: "down", updatedAt: null };
 
 async function trains({ routeId, directionId, fromId }: Ride): Promise<Live> {
   const station = await getStation(fromId);
-  const times = station ? await getTrainTimes(station) : [];
-  const ours = times.find(
-    ({ platform }) => platform.lineId === routeId && platform.directionId === directionId,
+  // Only the platform they leave from: the service answers for few platforms a minute.
+  const platforms = (station?.platforms ?? []).filter(
+    (platform) => platform.lineId === routeId && platform.directionId === directionId,
   );
-  return ours ? { feed: ours.feed, coming: ours.minutes } : { feed: DOWN, coming: [] };
+  const [times] = station ? await getTrainTimes({ ...station, platforms }) : [];
+  return times ? { feed: times.feed, coming: times.minutes } : { feed: DOWN, coming: [] };
 }
 
 async function vehicles({ routeId, directionId, fromId }: Ride, now: Date): Promise<Live> {

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { checkCommute, disruptionsFor } from "@/lib/server/check";
 import * as feeds from "@/lib/server/feeds";
 import * as timetable from "@/lib/server/timetable";
-import type { Alert, Arrival, Commute, Station, Step, TrainTimes } from "@/lib/types";
+import type { Alert, Arrival, Commute, Platform, Station, Step } from "@/lib/types";
 import {
   alert,
   closure,
@@ -49,11 +49,20 @@ const arrival = (minutes: number, change: Partial<Arrival> = {}): Arrival => ({
   lateness: null,
   ...change,
 });
-const trains = (directionId: 0 | 1, minutes: number[], feed = live): TrainTimes => ({
-  platform: { code: "p", lineId: "1", directionId, towards: "Vaughan", stepFree: true },
-  feed,
-  minutes,
+const platform = (lineId: string, directionId: 0 | 1): Platform => ({
+  code: `${lineId}-${directionId}`,
+  lineId,
+  directionId,
+  towards: "",
+  stepFree: true,
 });
+/** Every platform has the same trains. */
+const trains = (minutes: number[], feed = live) =>
+  vi
+    .mocked(feeds.getTrainTimes)
+    .mockImplementation(async ({ platforms }) =>
+      platforms.map((one) => ({ platform: one, feed, minutes })),
+    );
 const alerts = (active: Alert[]) =>
   vi.mocked(feeds.getAlerts).mockResolvedValue({ feed: live, active, upcoming: [] });
 
@@ -63,7 +72,12 @@ beforeEach(() => {
   vi.mocked(timetable.rideOptions).mockResolvedValue([]);
   vi.mocked(timetable.getStations).mockResolvedValue(stations as Station[]);
   vi.mocked(timetable.getStation).mockImplementation(
-    async (id) => ({ id, name: `${id} Station` }) as Station,
+    async (id) =>
+      ({
+        id,
+        name: `${id} Station`,
+        platforms: [platform("2", 0), platform("1", 1), platform("1", 0)],
+      }) as Station,
   );
   vi.mocked(timetable.getStop).mockResolvedValue(null);
   vi.mocked(timetable.rideMinutes).mockImplementation(async ({ mode }) =>
@@ -72,7 +86,7 @@ beforeEach(() => {
   vi.mocked(timetable.usualGap).mockResolvedValue(4);
   vi.mocked(timetable.nextScheduled).mockResolvedValue([inMinutes(45)]);
   vi.mocked(feeds.getArrivals).mockResolvedValue({ feed: live, arrivals: [arrival(4.5)] });
-  vi.mocked(feeds.getTrainTimes).mockResolvedValue([trains(0, [2, 21, 25]), trains(1, [1])]);
+  trains([2, 21, 25]);
   alerts([]);
 });
 
@@ -93,6 +107,12 @@ describe("checking a commute", () => {
       startsAt: now.toISOString(),
       checkedAt: now.toISOString(),
     });
+  });
+
+  it("asks only about the platform that the train leaves from", async () => {
+    await checkCommute(commute, now);
+    const [station] = vi.mocked(feeds.getTrainTimes).mock.lastCall ?? [];
+    expect(station?.platforms.map(({ code }) => code)).toEqual(["1-0"]);
   });
 
   it("counts only its own route and direction, and a vehicle that doesn't say which way", async () => {
@@ -130,7 +150,7 @@ describe("checking a commute", () => {
 
   it("looks past a weekend without service, and at trains too", async () => {
     const monday = inMinutes(3 * 24 * 60);
-    vi.mocked(feeds.getTrainTimes).mockResolvedValue([trains(0, [])]);
+    trains([]);
     vi.mocked(timetable.nextScheduled).mockImplementation(async (_stop, _route, _way, after) =>
       after.getTime() - now.getTime() >= 2 * 24 * 60 * 60_000 ? [monday] : [],
     );
@@ -141,7 +161,7 @@ describe("checking a commute", () => {
   });
 
   it("can't tell when one ride's times aren't live, and shows none of them", async () => {
-    vi.mocked(feeds.getTrainTimes).mockResolvedValue([trains(0, [2], down)]);
+    trains([2], down);
     const verdict = await checkCommute(commute, now);
     expect(verdict).toMatchObject({
       level: "unknown",
