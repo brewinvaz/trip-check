@@ -1,7 +1,7 @@
 import type { Alert, FeedStatus, Verdict, VerdictLevel } from "@/lib/types";
 import { type Hit, hitOf, isActive, touches, worstOf } from "./hits";
 import type { RidePlan } from "./plan";
-import { withRoutes } from "./reason";
+import { firstSentence, withRoutes } from "./reason";
 
 /** A first departure further away than this makes the trip slower. */
 const LONG_WAIT = 20;
@@ -88,7 +88,8 @@ function notesOn(alerts: Alert[], plans: RidePlan[]): string[] {
       const about = plans.filter((plan) => touches(alert, plan));
       if (about.length === 0) return [];
       // An elevator's words start with its station, which says more than the line does.
-      return [alert.kind === "access" ? alert.title : withRoutes(alert.title, labelsOf(about))];
+      const title = firstSentence(alert.title);
+      return [alert.kind === "access" ? title : withRoutes(title, labelsOf(about))];
     });
   return unique(notes);
 }

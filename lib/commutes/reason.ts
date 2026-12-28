@@ -11,3 +11,6 @@ export function withRoutes(text: string, labels: string[]): string {
   if (labels.every(says)) return text;
   return `${labels.join(" and ")}: ${text.slice(label.length)}`;
 }
+
+/** A note's first sentence. A longer word before the full stop tells an end from "St. Clair". */
+export const firstSentence = (text: string) => text.split(/(?<=[a-z]{4})\.\s+(?=[A-Z])/)[0] ?? text;
