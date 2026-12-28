@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, ReactNode } from "react";
 import { lineOf } from "@/lib/lines";
 import { ago } from "@/lib/time";
 import type { Crowding as CrowdingLevel, FeedStatus, Mode, VerdictLevel } from "@/lib/types";
@@ -39,25 +39,30 @@ const buttons = {
 export type ButtonKind = keyof typeof buttons;
 const buttonClass = (kind: ButtonKind, className?: string) =>
   join(
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-[17px] px-5 font-semibold no-underline transition active:scale-[.98] disabled:opacity-55",
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-[17px] px-5 font-semibold no-underline transition active:scale-[.98] disabled:opacity-55 aria-busy:opacity-55",
     buttons[kind],
     className,
   );
 
-/** One main button per screen. Only `delete` is solid red, and Cancel is always `cancel`. */
+/**
+ * One main button per screen. Only `delete` is solid red, and Cancel is always `cancel`. A busy button
+ * ignores presses but isn't disabled, because that would throw away a keyboard's place on the screen.
+ */
 export function Button({
   kind = "main",
   busy,
   className,
   children,
+  onClick,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: ButtonKind; busy?: boolean }) {
+}: ComponentProps<"button"> & { kind?: ButtonKind; busy?: boolean }) {
   return (
     <button
       type="button"
       {...rest}
-      disabled={rest.disabled || busy}
       aria-busy={busy}
+      aria-disabled={busy || undefined}
+      onClick={busy ? (event) => event.preventDefault() : onClick}
       className={buttonClass(kind, className)}
     >
       {children}
@@ -223,7 +228,7 @@ export function Field({
   );
 }
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...rest }: ComponentProps<"input">) {
   return (
     <input
       {...rest}
