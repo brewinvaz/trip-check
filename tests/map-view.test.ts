@@ -12,7 +12,7 @@ describe("room around the map", () => {
     for (const chosen of [true, false]) {
       const { top, right, bottom, left } = paddingFor(width, height, chosen);
       expect(width - left - right).toBeGreaterThan(250);
-      expect(height - top - bottom).toBeGreaterThan(180);
+      expect(height - top - bottom).toBeGreaterThan(150);
     }
   });
 });

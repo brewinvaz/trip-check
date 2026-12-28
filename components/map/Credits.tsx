@@ -6,7 +6,7 @@ export const CREDITS_PILL = "glass-map w-fit rounded-xl! px-2.5 py-0.5 shadow-no
 /** What is an estimate, and whose map and data this is. It has to stay in sight. */
 export function Credits({ className = "" }: { className?: string }) {
   return (
-    <p className={`text-[11px] text-mute ${className}`}>
+    <p className={`text-[11px] text-mute max-[360px]:text-[9.5px] ${className}`}>
       Where trains are is an estimate
       <br />
       <a className={link} href="https://www.openstreetmap.org/copyright">
