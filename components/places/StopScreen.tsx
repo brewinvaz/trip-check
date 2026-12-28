@@ -45,6 +45,7 @@ export function StopScreen({
       {!data && !error && <Loading rows={5} />}
       <PlaceAlerts
         answer={news.data}
+        now={now}
         here={{
           routeIds: stop.routeIds,
           stopIds: [id],
