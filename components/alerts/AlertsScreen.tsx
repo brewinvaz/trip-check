@@ -110,7 +110,5 @@ function Alerts({
 }
 
 const Heading = ({ children }: { children: string }) => (
-  <h2 className="glass justify-self-start rounded-full! px-4 py-2 font-semibold text-[15px]">
-    {children}
-  </h2>
+  <h2 className="px-1.5 pt-2 font-semibold text-[17px]">{children}</h2>
 );
