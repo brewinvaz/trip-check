@@ -71,6 +71,13 @@ describe("who is told about a disruption", () => {
   });
 });
 
+test("long words are cut at a space", () => {
+  const reason = `504: ${"Detour via Queen St ".repeat(12)}`;
+  const { body } = disruptionMessage(hit({ ...detour, reason }));
+  expect(body.length).toBeLessThanOrEqual(151);
+  expect(body).toMatch(/(Detour|via|Queen|St)…$/);
+});
+
 describe("the all clear", () => {
   const next = (one: Told, alerts: Alert[], on = true) => {
     const [ending] = endings([one], alerts, () => on);
