@@ -127,9 +127,9 @@ describe("checking a commute", () => {
     const shut = alert({ stationIds: ["king", "union"], title: "No service" });
     alerts([shut]);
     expect((await checkCommute(commute, now)).otherWay).toEqual(way);
-    // Off the 504 at 8:16, and 3 minutes for the change.
+    // The 504 at 8:04:30, 12 minutes on board, and 3 minutes for the change.
     const [state, , ready] = vi.mocked(otherWayFor).mock.lastCall ?? [];
-    expect([state?.plan.label, ready?.toISOString()]).toEqual(["Line 1", inMinutes(19)]);
+    expect([state?.plan.label, ready?.toISOString()]).toEqual(["Line 1", inMinutes(19.5)]);
 
     vi.mocked(otherWayFor).mockClear();
     alerts([shut, detour(["w1"])]);
