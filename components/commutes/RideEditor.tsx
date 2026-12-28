@@ -4,7 +4,7 @@ import { type ReactNode, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Button, Input, Note, TextButton } from "@/components/ui";
 import { dayFirst, optionFor, type RideDraft } from "@/lib/client/builder";
-import { routeWord } from "@/lib/client/words";
+import { routeWord, shortTowards } from "@/lib/client/words";
 import type { RideOption } from "@/lib/types";
 import { PlacePicker, stationName } from "./PlacePicker";
 import { Choice, Choices, Question } from "./Question";
@@ -102,7 +102,7 @@ export function RideEditor({
         what="what you take"
         onChange={() => onChange({ ...ride, route: null, toId: "" })}
       >
-        {routeWord(chosen)} towards {chosen.towards}
+        {routeWord(chosen)} towards {shortTowards(chosen.towards)}
       </Answer>
       <Question key="off" text="Where do you get off?">
         <StopChoice
@@ -162,7 +162,7 @@ function RideChoice({
         <RideMark {...option} />
       </span>
       <span className="min-w-0 flex-1">
-        {routeWord(option)} towards {option.towards}
+        {routeWord(option)} towards {shortTowards(option.towards)}
         {twice && (
           <small className="block font-normal text-[13.5px] text-mute">
             From {option.fromName}
