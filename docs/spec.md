@@ -79,6 +79,7 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **Lines:** 1, 2, 4, 5 and 6 are each normal, slow zones, disrupted, or "can't tell" when the feed isn't live.
 - **Bike Share near a stop** or station is up to three docks within 300 m. Each is a ring that fills with the share of bikes.
 - **The departure board** fills the screen for a stop or station, is always dark, and keeps the screen on where the browser allows it.
+- **Search** finds routes, stations and stops by name or number while a word is still being typed, so "yonge stree" finds what "yonge street" does. A bus's branch letter is allowed: "52G" finds the 52. The timetable doesn't list the letters, so any letter after a real number does.
 - **Saved places** stay in the browser and need no account. A person can have 20.
 - **Location** is asked for after a tap, sent once and not kept. A walk is the straight line and a quarter more, at 80 m a minute.
 - **The middle of the map** is a second way to find stops, and needs no location. The list is made once for each tap, and "Look here again" waits until the map has moved. Each walk is from that middle. The address rounds it to about 100 metres, because the map can be centred on where someone is.
