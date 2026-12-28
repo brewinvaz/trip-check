@@ -30,6 +30,9 @@ export function PlaceLinks({
         </ButtonLink>
         <ShareButton title={name} />
       </div>
+      {kind === "stop" && (
+        <p className="px-1.5 pb-0.5 text-[13.5px] text-mute">Stop {id}, the number on the pole</p>
+      )}
     </div>
   );
 }
