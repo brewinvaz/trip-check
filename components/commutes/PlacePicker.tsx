@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { Button, Input, LineDot, Note } from "@/components/ui";
 import { call, Refused } from "@/lib/client/api";
 import type { RideDraft } from "@/lib/client/builder";
+import { awayText } from "@/lib/client/words";
 import type { NearbyAnswer, SearchAnswer, Station, Stop } from "@/lib/types";
 import { Choice, Choices } from "./Question";
 
@@ -145,48 +146,44 @@ export function PlacePicker({ onPick }: { onPick: (place: Pick) => void }) {
   );
 }
 
-const away = (metres?: number) =>
-  metres === undefined ? "" : `${metres < 1000 ? Math.round(metres / 10) * 10 : metres} m away`;
-
+/** Places near someone come closest first. A search has no distances, so its order stays. */
 function Places({ found, onPick }: { found: Found; onPick: (place: Pick) => void }) {
+  const rows = [
+    ...found.stations.map(({ station, metres }) => ({
+      place: { kind: "station" as const, id: station.id, name: stationName(station.name) },
+      metres,
+      about: [] as string[],
+      lineIds: station.lineIds,
+    })),
+    ...found.stops.map(({ stop, metres }) => ({
+      place: { kind: "stop" as const, id: stop.id, name: stop.name },
+      metres,
+      about: [`Stop ${stop.id}`, stop.routeIds.join(", ")],
+      lineIds: [] as string[],
+    })),
+  ].sort((a, b) => (a.metres ?? 0) - (b.metres ?? 0));
   return (
     <Choices label="Stops and stations">
-      {found.stations.map(({ station, metres }) => {
-        const name = stationName(station.name);
+      {rows.map(({ place, metres, about, lineIds }) => {
+        const small = [metres === undefined ? "" : awayText(metres), ...about].filter(Boolean);
         return (
-          <Choice
-            key={station.id}
-            onClick={() => onPick({ kind: "station", id: station.id, name })}
-          >
+          <Choice key={`${place.kind}:${place.id}`} onClick={() => onPick(place)}>
             <span className="min-w-0 flex-1">
-              {name}
-              {metres !== undefined && (
-                <small className="block font-normal text-[13.5px] text-mute">{away(metres)}</small>
+              {place.name}
+              {small.length > 0 && (
+                <small className="block font-normal text-[13.5px] text-mute">
+                  {small.join(" · ")}
+                </small>
               )}
             </span>
-            <span className="flex gap-1">
-              {station.lineIds.map((id) => (
+            <span className="flex gap-1 empty:hidden">
+              {lineIds.map((id) => (
                 <LineDot key={id} id={id} size={26} />
               ))}
             </span>
           </Choice>
         );
       })}
-      {found.stops.map(({ stop, metres }) => (
-        <Choice
-          key={stop.id}
-          onClick={() => onPick({ kind: "stop", id: stop.id, name: stop.name })}
-        >
-          <span className="min-w-0 flex-1">
-            {stop.name}
-            <small className="block font-normal text-[13.5px] text-mute">
-              {[away(metres), `Stop ${stop.id}`, stop.routeIds.join(", ")]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
-          </span>
-        </Choice>
-      ))}
     </Choices>
   );
 }
