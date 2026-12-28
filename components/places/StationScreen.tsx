@@ -51,6 +51,7 @@ export function StationScreen({
         ))}
       <PlaceAlerts
         answer={news.data}
+        now={now}
         here={{
           routeIds: [...lineIds, ...(data?.routes.map((route) => route.id) ?? [])],
           stopIds,
