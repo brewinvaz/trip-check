@@ -19,15 +19,18 @@ export function SignIn({ next }: { next: string }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Refused | null>(null);
-  const [nextSend, setNextSend] = useState(0);
+  const [pause, setPause] = useState({ until: 0, seconds: 0 });
   const now = useNow(1000);
   const field = useRef<HTMLInputElement>(null);
-  const wait = Math.min(3600, Math.max(0, Math.ceil((nextSend - (now ?? 0)) / 1000)));
+  const left = Math.ceil((pause.until - (now ?? pause.until)) / 1000);
+  const wait = Math.min(pause.seconds, Math.max(0, left));
 
   // After an answer the boxes can be typed in again, so put the cursor back.
   useEffect(() => {
     if (sentTo && !busy) field.current?.focus();
   }, [sentTo, busy]);
+
+  const pauseFor = (seconds: number) => setPause({ until: Date.now() + seconds * 1000, seconds });
 
   async function attempt(work: () => Promise<void>) {
     setBusy(true);
@@ -38,7 +41,7 @@ export function SignIn({ next }: { next: string }) {
       const refused = reason instanceof Refused ? reason : new Refused(0, {});
       setError(refused);
       if (refused.status !== 0) setCode("");
-      if (refused.retryAfter) setNextSend(Date.now() + refused.retryAfter * 1000);
+      if (refused.retryAfter) pauseFor(refused.retryAfter);
     }
     setBusy(false);
   }
@@ -48,7 +51,7 @@ export function SignIn({ next }: { next: string }) {
       await call("/api/signin/code", { body: { email: to } });
       setCode("");
       setSentTo(to);
-      setNextSend(Date.now() + BETWEEN_CODES * 1000);
+      pauseFor(BETWEEN_CODES);
     });
 
   const enter = (digits: string) =>
@@ -125,20 +128,20 @@ export function SignIn({ next }: { next: string }) {
           >
             {busy ? "Checking" : "Sign in"}
           </Button>
-          <div className="grid grid-cols-2 gap-2.5 text-sm">
+          <div className="grid grid-cols-2 gap-2.5">
             <Button
               kind="quiet"
-              className="px-2 tabular-nums"
+              className="px-1 text-[13px] tabular-nums"
               disabled={busy || wait > 0}
               onClick={() => send(sentTo)}
             >
               {wait > 0
-                ? `New code in ${wait > 90 ? `${Math.ceil(wait / 60)} min` : `${wait} s`}`
+                ? `New code in ${wait > 90 ? `${Math.ceil(wait / 60)} min` : `${wait}\u00a0s`}`
                 : "Send another code"}
             </Button>
             <Button
               kind="quiet"
-              className="px-2"
+              className="px-1 text-[13px]"
               disabled={busy}
               onClick={() => {
                 setSentTo(null);
