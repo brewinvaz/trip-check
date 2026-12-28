@@ -4,10 +4,11 @@ import { useLive } from "@/lib/client/useLive";
 import { MINUTE } from "@/lib/time";
 import type { AlertsAnswer } from "@/lib/types";
 import { AlertCard } from "../alerts/AlertCard";
+import { SlowZones } from "../alerts/SlowZones";
 import { sortAlerts } from "../alerts/sort";
 import { FeedNote } from "../ui";
 
-/** The alerts for one route. `part` puts what disrupts it at the top of the screen and the rest lower. */
+/** The alerts for one route. What disrupts it goes at the top of the screen, and the rest lower. */
 export function useRouteAlerts(routeId: string, initial: AlertsAnswer | undefined) {
   const { data } = useLive<AlertsAnswer>("/api/alerts", MINUTE, initial);
   if (!data) return null;
@@ -32,7 +33,12 @@ export function OtherAlerts({ alerts, now, names }: Props) {
   if (!alerts) return null;
   if (alerts.feed.state !== "live") return <FeedNote feed={alerts.feed} what="alerts" />;
   const { slowZones, notices, upcoming } = alerts;
-  return [...slowZones, ...notices, ...upcoming].map((alert) => (
-    <AlertCard key={alert.id} alert={alert} now={now} names={names} />
-  ));
+  return (
+    <>
+      <SlowZones alerts={slowZones} now={now} names={names} />
+      {[...notices, ...upcoming].map((alert) => (
+        <AlertCard key={alert.id} alert={alert} now={now} names={names} />
+      ))}
+    </>
+  );
 }
