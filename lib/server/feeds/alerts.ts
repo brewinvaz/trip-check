@@ -49,7 +49,7 @@ const load = () =>
         : null;
     const onBuses = buses.feed.state === "live" ? buses.entities : null;
     return {
-      feed: worst(service.feed, buses.feed),
+      feeds: { service: service.feed, buses: buses.feed },
       alerts: joinAlerts(service.alerts, onBuses, data, running),
     };
   });
@@ -57,8 +57,8 @@ const load = () =>
 /** When one feed fails, the alerts from the other are still here, and `feed` says something is missing. */
 export async function getAlerts(): Promise<AlertsAnswer> {
   try {
-    const { feed, alerts } = await load();
-    return { feed, ...byTime(alerts, Date.now()) };
+    const { feeds, alerts } = await load();
+    return { feed: worst(feeds.service, feeds.buses), ...byTime(alerts, Date.now()) };
   } catch (error) {
     report("alerts", error);
     return { feed: DOWN, active: [], upcoming: [] };
@@ -67,3 +67,7 @@ export async function getAlerts(): Promise<AlertsAnswer> {
 
 /** Always all five lines, in order. */
 export const getLineStatuses = async (): Promise<LineStatus[]> => lineStatuses(await getAlerts());
+
+/** How fresh each of the two feeds is by itself. */
+export const getAlertFeeds = async (): Promise<{ service: FeedStatus; buses: FeedStatus }> =>
+  (await load()).feeds;
