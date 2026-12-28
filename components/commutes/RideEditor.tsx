@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Button, Input, Note, TextButton } from "@/components/ui";
-import { optionFor, type RideDraft } from "@/lib/client/builder";
+import { dayFirst, optionFor, type RideDraft } from "@/lib/client/builder";
 import { routeWord } from "@/lib/client/words";
 import type { RideOption } from "@/lib/types";
 import { PlacePicker, stationName } from "./PlacePicker";
@@ -73,7 +73,7 @@ export function RideEditor({
             <Note title="Nothing leaves from here">Change where you get on.</Note>
           )}
           <Choices label="Routes from here">
-            {rides.map((option) => (
+            {dayFirst(rides).map((option) => (
               <RideChoice
                 key={`${option.routeId} ${option.directionId} ${option.towards} ${option.fromId}`}
                 option={option}

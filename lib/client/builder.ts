@@ -164,3 +164,9 @@ export function optionFor(options: RideOption[] | null, ride: RideDraft): RideOp
 export function placeAfter(option: RideOption | null, toId: string): RideDraft["place"] {
   return option?.to.find(({ id }) => id === toId)?.place ?? null;
 }
+
+/** Night routes are numbered in the 300s. Most trips are by day, so they come last. */
+export function dayFirst(options: RideOption[]): RideOption[] {
+  const night = ({ routeId }: RideOption) => Number(/^3\d\d$/.test(routeId));
+  return [...options].sort((a, b) => night(a) - night(b));
+}
