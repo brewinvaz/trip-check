@@ -19,6 +19,13 @@ describe("plain", () => {
       "Delays between Mount Dennis and Forest Hill stations while the maintainer fixes a signal issue",
     );
   });
+  test("ends the sentence before the shuttle buses, once", () => {
+    const text =
+      "No service between Norfinch Oakdale and Driftwood stations due to a security incident";
+    const fixed = `${text}. Shuttle buses are on the way`;
+    expect(plain(`${text} Shuttle buses are on the way. Thank you for your patience.`)).toBe(fixed);
+    expect(plain(`${fixed}.`)).toBe(fixed);
+  });
   test("drops equipment codes and thanks", () => {
     expect(plain("Elevator 4B1L out of service. Thank you for your understanding.")).toBe(
       "Elevator out of service",

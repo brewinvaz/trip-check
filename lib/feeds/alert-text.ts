@@ -4,17 +4,20 @@ import type { AlertKind } from "@/lib/types";
 const ABOUT = /^(?:Line )?(\d+)[A-Z]?\b[^:.]{0,60}: */;
 /** What follows the thanks is about who owns the line. */
 const THANKS = /[\s.]*\bthank you for your (?:patience|understanding|cooperation)\b.*$/i;
+/** The TTC often forgets to end the sentence before this one. */
+const SHUTTLES = /(?<=[^\s.,;:!?]) (?=Shuttle buses (?:are|will)\b)/g;
 /** "Elevator 4B1L": riders don't know these codes. */
 const CODE = /\b(Elevator|Escalator) (?=[\w-]*\d)[\w-]+/g;
 const SLOW = /^Subway trains will move slower than usual (.+?) stations?\b.*$/i;
 
-/** One plain sentence, without the route in front or the thanks at the end. */
+/** What an alert says, without the route in front or the thanks at the end. */
 export function plain(text: string): string {
   const sentence = text
     .replace(/\s+/g, " ")
     .trim()
     .replace(ABOUT, "")
     .replace(THANKS, "")
+    .replace(SHUTTLES, ". ")
     .replace(CODE, "$1")
     .replace(SLOW, "Slower trains $1")
     .replace(/\.$/, "");
