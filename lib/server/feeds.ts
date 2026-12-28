@@ -1,4 +1,4 @@
-import type { FeedStatus, TrainsAnswer, VehicleDetail } from "@/lib/types";
+import type { FeedStatus, TrainsAnswer } from "@/lib/types";
 
 export { getAlerts, getLineStatuses } from "./feeds/alerts";
 export { getArrivals } from "./feeds/arrivals";
@@ -7,14 +7,9 @@ export { getTrainTimes } from "./feeds/next-trains";
 export { getOnTime } from "./feeds/on-time";
 export { getStationAnswer, getStopAnswer } from "./feeds/places";
 export { getRouteLive } from "./feeds/route-live";
+export { getVehicle } from "./feeds/vehicle";
 export { getVehicles } from "./feeds/vehicles";
 
 const down: FeedStatus = { state: "down", updatedAt: null };
 
-export const getVehicle = async (_id: string): Promise<VehicleDetail> => ({
-  feed: down,
-  vehicle: null,
-  towards: null,
-  next: [],
-});
 export const getTrains = async (): Promise<TrainsAnswer> => ({ feed: down, trains: [] });
