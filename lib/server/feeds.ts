@@ -1,6 +1,5 @@
 import type {
   Arrival,
-  Dock,
   FeedStatus,
   OnTime,
   RouteLive,
@@ -11,6 +10,7 @@ import type {
 } from "@/lib/types";
 
 export { getAlerts, getLineStatuses } from "./feeds/alerts";
+export { getDocks } from "./feeds/docks";
 export { getStationAnswer, getStopAnswer } from "./feeds/places";
 export { getVehicles } from "./feeds/vehicles";
 
@@ -40,8 +40,4 @@ export const getOnTime = async (): Promise<OnTime> => ({
   onTime: 0,
   late: 0,
   veryLate: 0,
-});
-export const getDocks = async (): Promise<{ feed: FeedStatus; docks: Dock[] }> => ({
-  feed: down,
-  docks: [],
 });
