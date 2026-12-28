@@ -33,6 +33,7 @@
   --bus: #d11f2f;
   --car: #1d5bd0;
   --on-route: #fff;
+  --dot-edge: #fff;
   --ok: #08734d;
   --slow: #8a5000;
   --bad: #bb1c30;
@@ -83,6 +84,7 @@
   --bus: #ff5d67;
   --car: #74a7ff;
   --on-route: #0b0f17;
+  --dot-edge: #131d30;
   --ok: #58e2a8;
   --slow: #ffc768;
   --bad: #ff8089;
