@@ -1,8 +1,7 @@
-import { getArrivals, getTrainTimes } from "@/lib/server/feeds";
 import { getLines, getRoutes, getStation, getStop, scheduledAt } from "@/lib/server/timetable";
 import type { StationAnswer, StopAnswer } from "@/lib/types";
-
-const isStop = <T>(value: T | null): value is T => value !== null;
+import { getTrainTimes } from "./next-trains";
+import { getArrivals } from "./predictions";
 
 /** Everything a stop's screen shows, or null when there is no such stop. */
 export async function getStopAnswer(id: string): Promise<StopAnswer | null> {
@@ -29,7 +28,7 @@ export async function getStationAnswer(id: string): Promise<StationAnswer | null
     Promise.all(station.stopIds.map(getStop)),
     getTrainTimes(station),
   ]);
-  const stops = found.filter(isStop);
+  const stops = found.filter((stop) => stop !== null);
   const here = new Set(stops.flatMap(({ routeIds }) => routeIds));
   return {
     station,
