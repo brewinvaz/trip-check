@@ -14,7 +14,7 @@ export function onTimeText(answer: OnTime | null) {
   if (answer?.feed.state !== "live" || !answer.measured) return null;
   return {
     percent: `${Math.round((answer.onTime / answer.measured) * 100)}%`,
-    of: `${count(answer.onTime)} of ${count(answer.measured)}`,
+    of: `${count(answer.onTime)} of ${count(answer.measured)} vehicles`,
     parts: PARTS.map(({ key, word, color }) => ({
       key,
       word,
