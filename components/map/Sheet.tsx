@@ -69,7 +69,7 @@ export function Sheet({
         type="button"
         aria-expanded={open}
         aria-label={open ? "Show less" : "Show more"}
-        className="absolute inset-x-14 top-0 z-10 grid h-7 touch-none place-items-center wide:hidden"
+        className="absolute inset-x-14 top-0 z-10 grid h-7 touch-none place-items-center after:absolute after:inset-x-0 after:-inset-y-2 wide:hidden"
         onClick={() => {
           // The browser also sends a click at the end of a drag.
           if (!dragged.current) setOpen(!open);
