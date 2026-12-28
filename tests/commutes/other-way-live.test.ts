@@ -128,3 +128,19 @@ it("finds nothing when the alerts aren't live", async () => {
   );
   expect(await ask([], stale)).toBeNull();
 });
+
+it("sees a disruption that starts while the search is kept", async () => {
+  buses(
+    trip("97", [
+      ["a", 5],
+      ["b", 9],
+      ["c", 20],
+    ]),
+  );
+  const state = running(train("1", "king", "osgoode"));
+  const answer = (active: Alert[]) => otherWayFor(state, { feed: live, active, upcoming: [] }, now);
+  expect((await answer([]))?.routeId).toBe("97");
+  buses();
+  expect((await answer([]))?.routeId).toBe("97");
+  expect(await answer([alert({ routeIds: ["97"] })])).toBeNull();
+});
