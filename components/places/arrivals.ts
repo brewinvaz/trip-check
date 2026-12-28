@@ -1,0 +1,56 @@
+import { clock, dayName, MINUTE, toronto } from "@/lib/time";
+import type { Arrival, Direction, Mode, Scheduled } from "@/lib/types";
+
+export interface ArrivalGroup {
+  key: string;
+  routeId: string;
+  mode: Mode;
+  directionId: Direction | null;
+  arrivals: Arrival[];
+}
+
+/** One group for each route and direction, the soonest first. */
+export function groupArrivals(arrivals: Arrival[], most = 3): ArrivalGroup[] {
+  const groups = new Map<string, ArrivalGroup>();
+  const inOrder = [...arrivals].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  for (const arrival of inOrder) {
+    const { routeId, mode, directionId } = arrival;
+    const key = `${routeId}:${directionId ?? arrival.towards}`;
+    const group = groups.get(key) ?? { key, routeId, mode, directionId, arrivals: [] };
+    if (group.arrivals.length < most) group.arrivals.push(arrival);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+/** An arrival that has gone by since the answer came. */
+export const stillComing = (arrivals: Arrival[], now: number) =>
+  arrivals.filter((arrival) => Date.parse(arrival.at) > now - MINUTE / 2);
+
+export type Quiet =
+  | { kind: "overnight"; first: { routeId: string; at: string } | null }
+  | { kind: "later"; first: { routeId: string; at: string } }
+  | { kind: "no-live"; first: { routeId: string; at: string } }
+  | { kind: "nothing"; first: null };
+
+/** Why nothing live is coming to a stop, from what the timetable says is next. */
+export function quietReason(scheduled: Scheduled[], now: number): Quiet {
+  const first = scheduled
+    .flatMap(({ routeId, times }) => times.map((at) => ({ routeId, at })))
+    .filter(({ at }) => Date.parse(at) > now)
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
+  const wait = first ? Date.parse(first.at) - now : Number.POSITIVE_INFINITY;
+  if (first && wait <= 30 * MINUTE) return { kind: "no-live", first };
+  if (isOvernight(now)) return { kind: "overnight", first: first ?? null };
+  return first ? { kind: "later", first } : { kind: "nothing", first: null };
+}
+
+/** Between the last trips of one day and the first of the next. */
+export function isOvernight(now: number): boolean {
+  const { minutes, weekday } = toronto(now);
+  return minutes >= 90 && minutes < (weekday === 7 ? 480 : 345);
+}
+
+/** "5:12 am", with the day when it is over 18 hours away. */
+export const clockOrDay = (at: string, now: number) =>
+  Date.parse(at) - now > 1080 * MINUTE ? `${dayName(at)}, ${clock(at)}` : clock(at);
