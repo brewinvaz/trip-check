@@ -14,6 +14,7 @@ export {
   dueAt,
   type FeedLookup,
   feedLookup,
+  gapsAround,
   nextScheduled,
   rideMinutes,
   routeHours,

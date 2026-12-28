@@ -17,6 +17,8 @@ const SOON = 5 * MINUTE;
 /** One due a moment ago is probably still at the stop. */
 const JUST_GONE = 30_000;
 
+type Wait = Omit<Gap, "usual">;
+
 interface Placed {
   id: string;
   at: number;
@@ -76,7 +78,7 @@ function bunchesOf(placed: Placed[], now: number): Bunch[] {
 }
 
 /** The wait behind each vehicle at its next stop, when it is 15 minutes or longer. */
-function longWaits(placed: Placed[], trips: SpacedTrip[]): Gap[] {
+function longWaits(placed: Placed[], trips: SpacedTrip[]): Wait[] {
   return placed.flatMap(({ id, stopId, calls }) => {
     const here = calls.get(stopId) ?? 0;
     const after = trips
@@ -94,7 +96,7 @@ export function spacingOf(
   path: Path & Pick<RoutePath, "directionId">,
   trips: SpacedTrip[],
   now: number,
-): Spacing & { bunches: Bunch[]; gaps: Gap[] } {
+): Omit<Spacing, "gaps"> & { bunches: Bunch[]; gaps: Wait[] } {
   const placed = place(path, trips, now);
   return {
     directionId: path.directionId,
@@ -102,6 +104,20 @@ export function spacingOf(
     bunches: bunchesOf(placed, now),
     gaps: longWaits(placed, trips),
   };
+}
+
+/** The usual one of these minutes between trips. */
+export function usualOf(minutes: number[]): number | null {
+  const middle = [...minutes].sort((a, b) => a - b)[Math.floor(minutes.length / 2)];
+  return middle === undefined ? null : Math.max(1, Math.round(middle));
+}
+
+/** Where branches join, trips can come 2 and then 9 minutes apart, and no one number is usual. */
+export function steadyGap(minutes: number[]): number | null {
+  const usual = usualOf(minutes);
+  if (usual === null) return null;
+  const near = minutes.filter((gap) => Math.abs(gap - usual) <= Math.max(2, usual / 4));
+  return near.length >= minutes.length * 0.7 ? usual : null;
 }
 
 /** A long wait is a gap only where people usually wait less than half as long. */

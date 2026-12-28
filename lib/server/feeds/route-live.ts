@@ -1,5 +1,5 @@
-import { isGap, type SpacedTrip, spacingOf } from "@/lib/feeds/spacing";
-import { getRoute, usualGap } from "@/lib/server/timetable";
+import { isGap, type SpacedTrip, spacingOf, steadyGap, usualOf } from "@/lib/feeds/spacing";
+import { gapsAround, getRoute } from "@/lib/server/timetable";
 import type { RouteLive, RoutePath, Spacing, Vehicle } from "@/lib/types";
 import { getPredictions } from "./predictions";
 import { getVehicles } from "./vehicles";
@@ -48,8 +48,11 @@ async function checked(
   routeId: string,
 ): Promise<Spacing> {
   const spacing = spacingOf(path, trips, now);
-  const usual = await Promise.all(
-    spacing.gaps.map(({ stopId }) => usualGap(routeId, path.directionId, stopId, new Date(now))),
+  const gaps = await Promise.all(
+    spacing.gaps.map(async (gap) => {
+      const around = await gapsAround(routeId, path.directionId, gap.stopId, new Date(now));
+      return isGap(gap, usualOf(around)) ? [{ ...gap, usual: steadyGap(around) }] : [];
+    }),
   );
-  return { ...spacing, gaps: spacing.gaps.filter((gap, i) => isGap(gap, usual[i] ?? null)) };
+  return { ...spacing, gaps: gaps.flat() };
 }

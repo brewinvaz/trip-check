@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isGap, type SpacedTrip, spacingOf } from "@/lib/feeds/spacing";
+import { isGap, type SpacedTrip, spacingOf, steadyGap } from "@/lib/feeds/spacing";
 
 const now = Date.parse("2026-12-28T21:00:00Z");
 const stopIds = ["a", "b", "c", "d", "e"];
@@ -94,5 +94,13 @@ describe("gaps", () => {
     expect(isGap({ minutes: 16 }, 8)).toBe(false);
     expect(isGap({ minutes: 14 }, 5)).toBe(false);
     expect(isGap({ minutes: 40 }, null)).toBe(false);
+  });
+
+  test("the usual wait is said only when most waits are close to it", () => {
+    expect(steadyGap([5, 5, 6, 4, 5, 5])).toBe(5);
+    expect(steadyGap([10, 10, 10, 10, 25])).toBe(10);
+    expect(steadyGap([2, 9, 2, 9, 2, 9])).toBeNull();
+    expect(steadyGap([16, 16, 16, 11, 12, 12, 12])).toBeNull();
+    expect(steadyGap([])).toBeNull();
   });
 });
