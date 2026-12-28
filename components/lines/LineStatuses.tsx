@@ -27,7 +27,7 @@ export function LineStatuses({
             <li key={id}>
               <Link
                 href={`/routes/${id}`}
-                className="grid min-h-16 content-center justify-items-center gap-1.5 rounded-2xl py-1.5 text-center text-ink text-xs no-underline"
+                className="grid min-h-16 content-center justify-items-center gap-1.5 rounded-2xl py-1.5 text-center text-[clamp(10.5px,3.1vw,12px)] text-ink no-underline"
               >
                 <LineDot id={id} />
                 {loading ? (
