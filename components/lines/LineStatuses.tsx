@@ -24,10 +24,10 @@ export function LineStatuses({
       <section aria-label="Subway lines" aria-busy={loading} className="glass px-1.5 py-2">
         <ul className="grid list-none grid-cols-5 gap-0.5 p-0">
           {lines.map(({ id, status }) => (
-            <li key={id}>
+            <li key={id} className="opens rounded-2xl">
               <Link
                 href={`/routes/${id}`}
-                className="grid min-h-16 content-center justify-items-center gap-1.5 rounded-2xl py-1.5 text-center text-[clamp(10.5px,3.1vw,12px)] text-ink no-underline"
+                className="opener grid min-h-16 content-center justify-items-center gap-1.5 py-1.5 text-center text-[clamp(10.5px,3.1vw,12px)] text-ink no-underline"
               >
                 <LineDot id={id} />
                 {loading ? (
@@ -54,8 +54,11 @@ export function LineStatuses({
         {lines.map(({ id, name, status }) => {
           const { word, tone, icon } = LINE_STATES[status.state];
           return (
-            <li key={id}>
-              <Link href={`/routes/${id}`} className="block px-3.5 py-1 text-ink no-underline">
+            <li key={id} className="opens">
+              <Link
+                href={`/routes/${id}`}
+                className="opener block px-3.5 py-1 text-ink no-underline"
+              >
                 <Row
                   start={<LineDot id={id} size={28} />}
                   title={name}
