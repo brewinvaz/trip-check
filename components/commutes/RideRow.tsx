@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mark, Status } from "@/components/ui";
-import { departures } from "@/lib/client/words";
+import { departures, shortTowards } from "@/lib/client/words";
 import type { RideReport, Verdict } from "@/lib/types";
 import { RideMark } from "./RideMark";
 
@@ -21,7 +21,7 @@ export function RideRow({ ride, verdict }: { ride: RideReport; verdict: Verdict 
           className="font-medium text-ink no-underline after:absolute after:inset-0"
         >
           {fromName}
-          {subway && `, towards ${towards}`}
+          {subway && `, towards ${shortTowards(towards)}`}
         </Link>
         <p className="text-[13.5px] text-mute">to {toName}</p>
         {trouble === "slower" && (

@@ -3,7 +3,7 @@
 import { Icon } from "@/components/Icon";
 import { TextButton } from "@/components/ui";
 import { isDone, type StepDraft } from "@/lib/client/builder";
-import { routeWord, walkText } from "@/lib/client/words";
+import { routeWord, shortTowards, walkText } from "@/lib/client/words";
 import { RideMark } from "./RideMark";
 import { useOption } from "./useRides";
 
@@ -43,7 +43,7 @@ export function StepRow({
           <>
             <p className="font-medium">
               {option.fromName}
-              {step.route?.mode === "subway" && `, towards ${option.towards}`}
+              {step.route?.mode === "subway" && `, towards ${shortTowards(option.towards)}`}
             </p>
             <p className="text-[13.5px] text-mute">to {to}</p>
           </>

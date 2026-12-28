@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { Card, RouteBadge, Status, VERDICTS } from "@/components/ui";
-import { clockOf, departures, scheduledText } from "@/lib/client/words";
+import { aboutClock, clockOf, departures, scheduledText } from "@/lib/client/words";
 import { clock, shortClock } from "@/lib/time";
 import type { CommuteAnswer, Verdict } from "@/lib/types";
 import { TripRibbon } from "./TripRibbon";
@@ -56,7 +56,7 @@ export function VerdictCard({
         <TripRibbon steps={commute.steps} rides={verdict.rides} />
         <Ends verdict={verdict} start={commute.start} />
       </div>
-      <Notes notes={verdict.notes} />
+      <Notes notes={verdict.notes} short={Boolean(href)} />
       {children}
     </Card>
   );
@@ -72,20 +72,20 @@ function Ends({ verdict: { arrival, active }, start }: { verdict: Verdict; start
       <span>
         {arrival ? shortClock(arrival.leaveAt) : active ? "Now" : clockOf(start).slice(0, -3)}
       </span>
-      <span>{arrival ? `about ${shortClock(arrival.arriveAt)}` : "Can't say when"}</span>
+      <span>{arrival ? aboutClock(arrival.arriveAt) : "Can't say when"}</span>
     </div>
   );
 }
 
 /** Slow zones and elevators. They sit under the answer because they don't change it. */
-function Notes({ notes }: { notes: string[] }) {
+function Notes({ notes, short }: { notes: string[]; short: boolean }) {
   if (notes.length === 0) return null;
   return (
     <ul className="mt-4 grid list-none gap-2 border-line border-t p-0 pt-3.5 text-[13.5px]">
       {notes.map((note) => (
         <li key={note} className="flex gap-2 text-mute">
           <Icon name="warning" size={15} className="mt-0.5 text-slow" />
-          <span className="min-w-0 text-pretty">{note}</span>
+          <span className={`min-w-0 text-pretty ${short ? "line-clamp-2" : ""}`}>{note}</span>
         </li>
       ))}
     </ul>

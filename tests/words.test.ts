@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aboutClock,
   clockOf,
   daysText,
   departures,
@@ -48,6 +49,10 @@ describe("the words around a commute", () => {
     expect(at("2026-12-31T13:00:00Z")).toBe("Thursday at 8:00 am");
   });
 
+  it("rounds when you'd arrive to the closest minute", () => {
+    expect(aboutClock("2026-12-28T13:46:40Z")).toBe("about 8:47");
+  });
+
   it("labels a scheduled time with its day", () => {
     const text = (at: string) =>
       scheduledText(verdict({ nextScheduled: { routeId: "504", at } }), now);
@@ -69,6 +74,11 @@ describe("departures", () => {
   it("says Due, and gives clock times after an hour", () => {
     expect(departures([0], from)).toEqual({ first: "Due", unit: "", later: null });
     expect(departures([20, 78], from)?.later).toBe("then 9:00");
+    expect(departures([20, 30, 78], from)?.later).toBe("then 30 min, 9:00");
+  });
+  it("doesn't list more that are due now", () => {
+    expect(departures([0, 0, 2, 7, 9], from)?.later).toBe("then 2, 7 min");
+    expect(departures([0, 0], from)?.later).toBeNull();
   });
   it("is null when nothing is coming", () => {
     expect(departures([], from)).toBeNull();

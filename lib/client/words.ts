@@ -77,23 +77,27 @@ export interface Departures {
   later: string | null;
 }
 
-/** Over an hour away is a clock time, because nobody counts to 75. */
+/** Over an hour away is a clock time, because nobody counts to 75. More that are due now add nothing. */
 export function departures(next: number[], from: string): Departures | null {
   const [first, ...rest] = next;
   if (first === undefined) return null;
   const far = (minutes: number) => shortClock(Date.parse(from) + minutes * MINUTE);
-  const two = rest.slice(0, 2);
+  const two = rest.filter((minutes) => minutes >= 1).slice(0, 2);
   const near = two.every((minutes) => minutes <= 60);
+  const each = two.map((minutes) => (minutes > 60 ? far(minutes) : `${minutes} min`));
   return {
     first: first < 1 ? "Due" : first > 60 ? far(first) : String(first),
     unit: first < 1 || first > 60 ? "" : "min",
-    later: two.length
-      ? near
-        ? `then ${two.join(", ")} min`
-        : `then ${two.map((minutes) => (minutes > 60 ? far(minutes) : `${minutes} min`)).join(", ")}`
-      : null,
+    later: two.length ? `then ${near ? `${two.join(", ")} min` : each.join(", ")}` : null,
   };
 }
+
+/** "Vaughan Metropolitan Centre" is how the timetable says it. People say "Vaughan". */
+export const shortTowards = (towards: string) => towards.replace(/ Metropolitan Centre$/, "");
+
+/** "about 8:47", rounded as the sentence about it is. */
+export const aboutClock = (at: string) =>
+  `about ${shortClock(Math.round(Date.parse(at) / MINUTE) * MINUTE)}`;
 
 /** "Walk 6 min to Office", or "from Home" when the trip starts with it. */
 export function walkText(walk: { minutes: number; place: string | null }, first: boolean): string {
