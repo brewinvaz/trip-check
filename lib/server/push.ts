@@ -1,6 +1,7 @@
 import { generateVAPIDKeys, sendNotification, WebPushError } from "web-push";
 import { query } from "./db";
 import { secret } from "./secrets";
+import { canStore } from "./text";
 
 const DEVICES_EACH = 10;
 /** Push services ask who is sending, in case something goes wrong. */
@@ -45,6 +46,7 @@ export function readDevice(body: Record<string, unknown>): Device | null {
     return null;
   const right =
     endpoint.length <= 1000 &&
+    [endpoint, p256dh, auth].every(canStore) &&
     isPushService(endpoint) &&
     Buffer.from(p256dh, "base64url").length === 65 &&
     Buffer.from(auth, "base64url").length === 16;
@@ -79,7 +81,7 @@ export async function saveDevice(userId: string, session: string | null, device:
 }
 
 export async function forgetDevice(endpoint: string): Promise<void> {
-  await query("delete from devices where endpoint = $1", [endpoint]);
+  if (canStore(endpoint)) await query("delete from devices where endpoint = $1", [endpoint]);
 }
 
 export const devicesOf = (userId: string): Promise<Device[]> =>
