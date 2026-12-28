@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useLive } from "@/lib/client/useLive";
 import type { Line, TrainsAnswer } from "@/lib/types";
+import { Arrow, Fold } from "../Arrow";
 import { Card } from "../ui";
 
 /** The trains of a line as links, for people who can't tap them on the map. */
@@ -15,8 +16,9 @@ export function LineTrains({ line }: { line: Line }) {
   return (
     <Card>
       <details className="-my-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
-        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-sm text-teal">
+        <summary className="opens -mx-2 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl px-2 font-semibold text-sm text-teal">
           Trains on this line now
+          <Fold />
         </summary>
         <p className="mt-2 text-mute text-sm">
           Where trains are is an estimate, from the times at each station.
@@ -32,10 +34,15 @@ export function LineTrains({ line }: { line: Line }) {
             <li key={id}>
               <Link
                 href={`/map?train=${encodeURIComponent(id)}`}
-                className="grid min-h-13 content-center text-ink no-underline"
+                className="opens -mx-2 flex min-h-13 items-center gap-3 rounded-xl px-2 text-ink no-underline"
               >
-                {nextStation ? `Next station ${nextStation}` : "At the end of the line"}
-                <span className="text-[13.5px] text-mute">Towards {line.towards[directionId]}</span>
+                <span className="min-w-0 flex-1">
+                  {nextStation ? `Next station ${nextStation}` : "At the end of the line"}
+                  <span className="block text-[13.5px] text-mute">
+                    Towards {line.towards[directionId]}
+                  </span>
+                </span>
+                <Arrow />
               </Link>
             </li>
           ))}
