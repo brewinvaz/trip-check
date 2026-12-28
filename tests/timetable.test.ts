@@ -55,7 +55,10 @@ beforeAll(async () => {
     Array.from({ length: (to - from) / gap + 1 }, (_, i) => (from + i * gap) * 60);
   const dates = new Set([MONDAY, TUESDAY, "2026-12-30"]);
   const files = {
-    routes: [{ id: "7", name: "Bathurst", mode: "bus", tags: [] }],
+    routes: [
+      { id: "7", name: "Bathurst", mode: "bus", tags: [] },
+      { id: "307", name: "Bathurst Night", mode: "bus", tags: ["night"] },
+    ],
     stops: [
       stop("100", "Bathurst St at King St West", 43.64, "king"),
       stop("200", "Bathurst St at Dundas St West", 43.65),
@@ -114,6 +117,16 @@ beforeAll(async () => {
         pattern: trains,
         dates,
       },
+      // A night is split between two days: 1:30 is late on Monday, and 4:45 is early on Tuesday.
+      ...[4.75, 25.5].map((hour, i) => ({
+        id: String(9000 + i),
+        routeId: "307",
+        directionId: 0 as const,
+        towards: "Steeles",
+        start: hour * 3600,
+        pattern,
+        dates,
+      })),
     ]),
   };
   for (const [name, data] of Object.entries(files)) {
@@ -170,6 +183,14 @@ describe("rides", () => {
     expect(north?.first && clock(north.first)).toBe("6:00 am");
     expect(north?.last).toBe(at(TUESDAY, 1).toISOString());
     expect(north?.every).toEqual([10, 10]);
+  });
+
+  it("gives the first and last trips of one night", async () => {
+    for (const now of [at(MONDAY, 9), at(MONDAY, 16), at(TUESDAY, 2)]) {
+      const [north] = await timetable.routeHours("307", now);
+      expect(north?.first).toBe(at(TUESDAY, 1, 30).toISOString());
+      expect(north?.last).toBe(at(TUESDAY, 4, 45).toISOString());
+    }
   });
 
   it("offers only later stops, and changes at the station", async () => {
