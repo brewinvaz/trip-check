@@ -38,6 +38,7 @@ It's for anyone whose day falls apart when one bus doesn't come. They don't need
 - **Trains on the map are estimates.** The TTC doesn't publish where trains are, so they come from next-train times, and some jump when new times arrive.
 - **Many subway trips at once.** The TTC's next-train service takes about 20 requests a minute. Past that, some trips say "We can't tell right now" for a moment.
 - **Tested only with made-up data:** a live feed that goes down, an alert that hasn't started, a cancelled trip, and another way around a closure. None of them came up on a commute during testing.
+- **Known bugs:** a missing stop, station or route shows a blank page when JavaScript is off, a long destination is cut off on a vehicle's card, and a commute's name on Home is a little faint at dusk.
 - **Not tested:** notifications on an iPhone, and the "time to leave" one on a real phone.
 
 ## Run it

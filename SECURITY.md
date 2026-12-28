@@ -10,7 +10,7 @@ Use [a private report on GitHub](https://github.com/brewinvaz/trip-check/securit
 | ------------------------------------------ | ---------------------------- | -------------------------------------------- |
 | Email address                              | To sign in                   | You delete the account                       |
 | Commutes                                   | To answer "is my trip okay?" | You delete them or the account               |
-| Which alerts you were told about           | So nobody is told twice      | You delete the account                       |
+| Which alerts you were told about           | So nobody is told twice      | 30 days after it ends, or with the account   |
 | Days you were told when to leave           | So nobody is told twice      | 30 days, or you delete the account           |
 | A device's notification address            | To reach it                  | You turn notifications off, or sign out      |
 | Sign-in codes and sessions, only as hashes | To check them                | 10 minutes for a code, 90 days for a session |
