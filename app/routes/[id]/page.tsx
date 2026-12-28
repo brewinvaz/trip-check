@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { directionIn } from "@/components/route/direction";
 import { dayParts } from "@/components/route/hours";
 import { LineScreen } from "@/components/route/LineScreen";
 import { RouteScreen } from "@/components/route/RouteScreen";
@@ -7,7 +8,6 @@ import { lineOf } from "@/lib/lines";
 import { getAlerts, getLineStatuses, getRouteLive } from "@/lib/server/feeds";
 import { first } from "@/lib/server/first";
 import { getLines, getRoute, getStations, routeHours } from "@/lib/server/timetable";
-import type { Direction } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 type Props = PageProps<"/routes/[id]">;
@@ -22,16 +22,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params, searchParams }: Props) {
   const [{ id }, { direction }] = await Promise.all([params, searchParams]);
-  const shared = {
-    direction: (direction === "1" ? 1 : 0) as Direction,
-    now: Date.now(),
-  };
-  return lineOf(id) ? <SubwayLine id={id} {...shared} /> : <SurfaceRoute id={id} {...shared} />;
+  const shared = { id, asked: direction, now: Date.now() };
+  return lineOf(id) ? <SubwayLine {...shared} /> : <SurfaceRoute {...shared} />;
 }
 
 interface Shared {
   id: string;
-  direction: Direction;
+  /** The direction in the address, as it was written. */
+  asked: string | string[] | undefined;
   now: number;
 }
 
@@ -48,7 +46,7 @@ async function hoursOf(id: string, now: number) {
   return { hours, day };
 }
 
-async function SurfaceRoute({ id, direction, now }: Shared) {
+async function SurfaceRoute({ id, asked, now }: Shared) {
   const [answer, live, alerts, hours] = await Promise.all([
     getRoute(id),
     first(getRouteLive(id)),
@@ -56,10 +54,11 @@ async function SurfaceRoute({ id, direction, now }: Shared) {
     hoursOf(id, now),
   ]);
   if (!answer) notFound();
+  const direction = directionIn(asked, answer.paths);
   return <RouteScreen key={id} {...{ answer, live, alerts, direction, now }} {...hours} />;
 }
 
-async function SubwayLine({ id, direction, now }: Shared) {
+async function SubwayLine({ id, asked, now }: Shared) {
   const [lines, all, statuses, alerts, hours] = await Promise.all([
     getLines(),
     getStations(),
@@ -69,6 +68,7 @@ async function SubwayLine({ id, direction, now }: Shared) {
   ]);
   const line = lines.find((one) => one.id === id);
   if (!line) notFound();
+  const direction = directionIn(asked, []);
   const stations = line.stationIds.flatMap((stationId) => {
     const station = all.find((one) => one.id === stationId);
     return station ? [{ id: station.id, name: station.name, lineIds: station.lineIds }] : [];
