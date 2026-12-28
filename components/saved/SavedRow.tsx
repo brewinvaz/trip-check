@@ -7,6 +7,7 @@ import { useLive } from "@/lib/client/useLive";
 import { lineOf } from "@/lib/lines";
 import { minutesUntil } from "@/lib/time";
 import type { AlertsAnswer, LineStatus, StationAnswer, StopAnswer } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { LINE_STATES } from "../lines/states";
 import { clockOrDay, firstScheduled, stillComing } from "../places/arrivals";
 import { leaving } from "../places/stations";
@@ -27,12 +28,15 @@ function Line({
   return (
     <Link
       href={`/${folder}/${encodeURIComponent(place.id)}`}
-      className="grid min-h-[68px] content-center gap-1 text-ink no-underline"
+      className="opens -mx-2 flex min-h-[68px] items-center gap-2 rounded-xl px-2 text-ink no-underline"
     >
-      <span className="truncate font-medium">{place.name}</span>
-      <span className="flex h-7 items-center gap-4 overflow-hidden whitespace-nowrap">
-        {busy ? <span className="shimmer h-4 w-40" /> : children}
+      <span className="grid min-w-0 flex-1 gap-1">
+        <span className="truncate font-medium">{place.name}</span>
+        <span className="flex h-7 items-center gap-4 overflow-hidden whitespace-nowrap">
+          {busy ? <span className="shimmer h-4 w-40" /> : children}
+        </span>
       </span>
+      <Arrow />
     </Link>
   );
 }

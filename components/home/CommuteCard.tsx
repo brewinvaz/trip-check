@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Arrow } from "@/components/Arrow";
 import { Card, Status, VERDICTS } from "@/components/ui";
 import { whenText } from "@/lib/client/words";
 import type { CommuteAnswer } from "@/lib/types";
@@ -25,7 +26,10 @@ export function CommuteCard({
           {verdict.reasons[0] ?? whenText(verdict, now)}
         </p>
       </div>
-      <Status tone={tone}>{word}</Status>
+      <span className="flex flex-none items-center gap-2.5">
+        <Status tone={tone}>{word}</Status>
+        <Arrow />
+      </span>
     </Card>
   );
 }

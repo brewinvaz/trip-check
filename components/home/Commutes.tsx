@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { NextUp, VerdictCard } from "@/components/commutes/VerdictCard";
+import { Icon } from "@/components/Icon";
 import { useMapFocus } from "@/components/map/focus";
 import { ButtonLink, Failed, Loading } from "@/components/ui";
 import { useMood } from "@/lib/client/mood";
@@ -43,6 +44,7 @@ export function Commutes({ initial, now }: { initial: CommuteAnswer[] | undefine
         <CommuteCard key={answer.commute.id} answer={answer} now={now} />
       ))}
       <ButtonLink href="/commutes/new" kind="quiet" className="w-full">
+        <Icon name="plus" size={19} />
         Add another commute
       </ButtonLink>
     </>
