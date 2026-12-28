@@ -45,7 +45,9 @@ export function StopScreen({
       </PageHeader>
       {data && <Times answer={data} now={now} />}
       {!data && error && <Failed error={error.message} onRetry={refresh} />}
-      {!data && !error && <Loading rows={5} />}
+      {!data && !error && (
+        <Loading rows={5} height={80 + Math.min(4, stop.routeIds.length) * 196} />
+      )}
       <PlaceAlerts
         answer={news.data}
         now={now}

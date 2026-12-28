@@ -64,7 +64,7 @@ export function RouteScreen({
       />
       <Disruptions alerts={alerts} now={time} />
       {error && <Failed error={error.message} onRetry={refresh} />}
-      {!data && !error && <Loading rows={5} />}
+      {!data && !error && <Loading rows={5} height={300} />}
       {!path && (
         <Card>
           <p>This route has no trips in the timetable right now. Check the alerts for why.</p>
