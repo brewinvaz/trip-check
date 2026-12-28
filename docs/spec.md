@@ -69,6 +69,11 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **Saved places** stay in the browser and need no account. A person can have 20.
 - **Location** is asked for after a tap, sent once and not kept. A walk is the straight line and a quarter more, at 80 m a minute.
 
+## When a page is missing or breaks
+
+- **404:** a wrong address, or a route, stop, station, board or commute that doesn't exist, shows a streetcar's sign saying "Not in service". The words name what is missing, and lead to search and Home.
+- **500:** a screen that crashes says "Out of service", with "Try again" and "Go to Home". If the whole app crashes, the same page comes with its own styles, in the saved theme.
+
 ## Left out, and why
 
 - **Offline mode:** old times could mislead people, and live times are the point. Without a connection, one plain screen says so, shows no times, and opens the page again when the connection is back.
