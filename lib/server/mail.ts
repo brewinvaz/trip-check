@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { codeEmail } from "./mail-code";
 
 /** Emails a sign-in code. False when it didn't go out. */
 export async function sendCode(email: string, code: string): Promise<boolean> {
@@ -13,12 +14,8 @@ export async function sendCode(email: string, code: string): Promise<boolean> {
     return true;
   }
   try {
-    const { error } = await new Resend(key).emails.send({
-      from,
-      to: email,
-      subject: `${code} is your Trip Check code`,
-      text: `Your Trip Check code is ${code}\n\nIt works once, for 10 minutes. If you didn't ask for it, you can ignore this email.`,
-    });
+    const message = { from, to: email, ...codeEmail(code) };
+    const { error } = await new Resend(key).emails.send(message);
     // The name of the error only: its message can repeat the address.
     if (error) console.error("mail:", error.name);
     return !error;
