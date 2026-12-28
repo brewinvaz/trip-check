@@ -16,7 +16,7 @@ export function RoadCard({ id }: { id: string }) {
     return <Note>We can't get the city's road closures right now. We'll keep trying.</Note>;
   if (!road) return <Note>This closure is over. The road should be open again.</Note>;
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <div className="flex min-h-8 items-center gap-2.5 pr-11">
         <Icon name="road" className="text-slow" />
         <h2 className="min-w-0 truncate font-semibold text-[17px]">{road.road}</h2>

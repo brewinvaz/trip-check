@@ -48,7 +48,7 @@ export function RouteCard({ id, initial, every }: Props<RouteAnswer>) {
   const { route, paths } = loaded.data;
   const line = lineOf(id);
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <Title
         start={
           line ? <LineDot id={id} size={30} /> : <RouteBadge id={route.id} mode={route.mode} />
@@ -81,7 +81,7 @@ export function StopCard({ id, initial, now, every }: Props<StopAnswer>) {
   if (!loaded.data) return <Waiting loaded={loaded} />;
   const { stop, feed, arrivals } = loaded.data;
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <Title>{stop.name}</Title>
       <FeedNote feed={feed} what="arrival times" />
       {feed.state === "live" && !arrivals.length && (
@@ -114,7 +114,7 @@ export function StationCard({ id, initial, every }: Props<StationAnswer>) {
   if (!loaded.data) return <Waiting loaded={loaded} />;
   const { station, trains } = loaded.data;
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <Title start={station.lineIds.map((line) => <LineDot key={line} id={line} size={30} />)}>
         {station.name}
       </Title>
