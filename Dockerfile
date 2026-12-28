@@ -27,6 +27,8 @@ COPY --from=timetable /data /data
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# The running app builds the next timetable with it.
+COPY scripts ./scripts
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
