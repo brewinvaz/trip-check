@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   aboutClock,
+  awayText,
   clockOf,
   daysText,
   departures,
@@ -99,5 +100,16 @@ describe("a trip in words", () => {
     expect(walkText({ minutes: 6, place: "Home" }, true)).toBe("Walk 6 min from Home");
     expect(walkText({ minutes: 6, place: "Office" }, false)).toBe("Walk 6 min to Office");
     expect(walkText({ minutes: 6, place: null }, false)).toBe("Walk 6 min");
+  });
+});
+
+describe("how far away", () => {
+  it("rounds to 10 m, and to a tenth of a km from 1 km", () => {
+    expect([52, 994, 996, 1144].map(awayText)).toEqual([
+      "50 m away",
+      "990 m away",
+      "1.0 km away",
+      "1.1 km away",
+    ]);
   });
 });

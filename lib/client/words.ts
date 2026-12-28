@@ -125,3 +125,9 @@ export function tripText(steps: Step[], rides: RideReport[]): string {
   });
   return `Your trip: ${parts.join(", then ")}`;
 }
+
+/** "50 m away" or "1.1 km away". A phone can't tell closer than about 10 m. */
+export function awayText(metres: number): string {
+  const tens = Math.round(metres / 10) * 10;
+  return tens < 1000 ? `${tens} m away` : `${(metres / 1000).toFixed(1)} km away`;
+}
