@@ -216,6 +216,38 @@
     border-radius: 16px;
     background: var(--inner);
   }
+  /* A card or row that opens one page. Its link covers all of it, and all of it shows the press. */
+  .opens {
+    position: relative;
+  }
+  .opens::after,
+  .opener::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .opens::after {
+    pointer-events: none;
+    background: var(--ink);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  @media (hover: hover) {
+    .opens:has(.opener:hover)::after {
+      opacity: 0.05;
+    }
+  }
+  .opens:has(.opener:active)::after {
+    opacity: 0.11;
+  }
+  .opens:has(.opener:focus-visible) {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .opener:focus-visible {
+    outline: none;
+  }
   /* Washes a card with the colour of its verdict. Set --tone on it. */
   .tint {
     background:
