@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { addRecent, readRecent, writeRecent } from "@/lib/client/recent";
 import type { SearchAnswer } from "@/lib/types";
@@ -27,11 +27,12 @@ export function SearchScreen({
   modes: Modes;
 }) {
   const router = useRouter();
-  const [text, setText] = useState(first);
+  // After Back, this screen is drawn again from its first visit, and only the address is up to date.
+  const [text, setText] = useState(useSearchParams().get("q") ?? first);
   const [at, setAt] = useState(-1);
   const field = useRef<HTMLInputElement>(null);
   const [eager, setEager] = useState(false);
-  const { answer, error, busy } = useSearch(text, { text: first, answer: initial });
+  const { answer, error, busy } = useSearch(text, { text: first.trim(), answer: initial });
   const results = answer ? resultsOf(answer, modes) : [];
   const chosen = results[at];
 
@@ -39,7 +40,7 @@ export function SearchScreen({
   useEffect(() => {
     const words = text.trim();
     const url = words ? `/search?q=${encodeURIComponent(words)}` : "/search";
-    if (url !== location.pathname + location.search) history.replaceState(history.state, "", url);
+    if (url !== location.pathname + location.search) history.replaceState(null, "", url);
   }, [text]);
 
   const remember = () => writeRecent(addRecent(readRecent(), text));
