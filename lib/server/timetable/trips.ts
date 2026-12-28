@@ -2,6 +2,7 @@ import { lineOf } from "@/lib/lines";
 import type { Direction } from "@/lib/types";
 import type { TripsFile } from "@/scripts/timetable/pack";
 import { dayStart, daysAround, servicesOn, stepOf } from "./days";
+import { bestRun, type Run } from "./runs";
 
 /** A trip leaving a stop. */
 export interface Departure {
@@ -35,6 +36,7 @@ export class TripTable {
   readonly #stopAt: Map<string, number>;
   readonly #ids: Uint32Array;
   readonly #byId: Uint32Array;
+  readonly #runs = new Map<string, Run[]>();
   readonly #running = new Map<string, Set<number>>();
 
   constructor({ stops, towards, running, patterns, groups, trips }: TripsFile) {
@@ -102,6 +104,44 @@ export class TripTable {
       towards: this.#file.towards[this.#towards[i] ?? 0] ?? "",
       lastStopId: this.#file.stops[this.#stop[end - 1] ?? 0] ?? "",
     };
+  }
+
+  /** Every list of stops that trips of a route make, busiest first. */
+  #runsOf(routeId: string): Run[] {
+    let runs = this.#runs.get(routeId);
+    if (runs) return runs;
+    const found = new Map<string, Run>();
+    for (const directionId of [0, 1] as const) {
+      const { from, to } = this.#groups.get(`${routeId} ${directionId}`) ?? { from: 0, to: 0 };
+      const oneTrip = new Map<number, number>();
+      for (let i = from; i < to; i++) oneTrip.set(this.#pattern[i] ?? 0, i);
+      for (const [pattern, i] of oneTrip) {
+        const stops = this.#stop.subarray(this.#from[pattern], this.#from[pattern + 1]);
+        const towards = this.#file.towards[this.#towards[i] ?? 0] ?? "";
+        const key = `${directionId} ${towards} ${stops}`;
+        const run = found.get(key) ?? { directionId, towards, stops, patterns: 0 };
+        run.patterns++;
+        found.set(key, run);
+      }
+    }
+    runs = [...found.values()].sort((a, b) => b.patterns - a.patterns);
+    this.#runs.set(routeId, runs);
+    return runs;
+  }
+
+  /**
+   * What a trip with an id from another timetable probably is, by the stops that it still has to make.
+   * The TTC changes every id when a new period starts, sometimes before it publishes the timetable.
+   */
+  guess(routeId: string, stopIds: string[], first?: number): TripSummary | null {
+    const run = bestRun(
+      this.#runsOf(routeId),
+      stopIds.map((id) => this.#stopAt.get(id) ?? -1),
+      first,
+    );
+    if (!run) return null;
+    const { directionId, towards, stops } = run;
+    return { routeId, directionId, towards, lastStopId: this.#file.stops[stops.at(-1) ?? 0] ?? "" };
   }
 
   /** When a trip is due at a stop: the visit, and the day, that is closest to `near`. */
