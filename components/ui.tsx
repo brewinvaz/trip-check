@@ -32,7 +32,7 @@ export function Card({
 
 const buttons = {
   main: "bg-teal text-on-teal shadow-[inset_0_1px_0_#ffffff70]",
-  quiet: "bg-inner text-ink border border-line",
+  quiet: "bg-quiet text-teal border border-teal/55 hover:border-teal",
   cancel: "text-bad border-[1.5px] border-bad",
   delete: "bg-[#c81e33] text-white",
 };
