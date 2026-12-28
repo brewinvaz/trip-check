@@ -42,11 +42,22 @@ const mean = (values: number[]) =>
 /** The subway and light rail lines. Their trips call at stations, not at platforms. */
 export async function readSubway(zip: Zip, stops: StopFile[]) {
   const tripRows = new Map(
-    (await zip.rows("trips.txt"))
-      .filter((row) => LINES.includes(row.route_id ?? ""))
-      .map((row) => [row.trip_id ?? "", row]),
+    (
+      await zip.rows(
+        "trips.txt",
+        ["trip_id", "route_id", "service_id", "direction_id", "shape_id"],
+        (row) => LINES.includes(row.route_id),
+      )
+    ).map((row) => [row.trip_id, row]),
   );
-  const platforms = new Map((await zip.rows("stops.txt")).map((row) => [row.stop_id ?? "", row]));
+  const platformRows = await zip.rows("stops.txt", [
+    "stop_id",
+    "stop_name",
+    "stop_lat",
+    "stop_lon",
+    "wheelchair_boarding",
+  ]);
+  const platforms = new Map(platformRows.map((row) => [row.stop_id, row]));
   const times = await readTimes(zip, tripRows, (id) => id);
   const dates = await readDates(zip);
   const nameOf = (code: string) => stationOf(platforms.get(code)?.stop_name ?? "");
@@ -73,7 +84,7 @@ export async function readSubway(zip: Zip, stops: StopFile[]) {
     const order = run.split(" ").map(nameOf);
     const towards: [string, string] = [order.at(-1) ?? "", order[0] ?? ""];
     const drawn = new Map<string, number>();
-    for (const { row } of full) count(drawn, row.shape_id ?? "");
+    for (const { row } of full) count(drawn, row.shape_id);
     shapeIds.set(lineId, commonest(drawn) ?? "");
     const minutes = order.map((_, i) =>
       Number((middle(full.map(({ pattern }) => pattern.seconds[i] ?? 0)) / 60).toFixed(1)),
@@ -96,7 +107,7 @@ export async function readSubway(zip: Zip, stops: StopFile[]) {
         routeId: lineId,
         directionId,
         towards: nameOf(codes.at(-1) ?? ""),
-        dates: dates.get(row.service_id ?? "") ?? new Set(),
+        dates: dates.get(row.service_id) ?? new Set(),
       });
     }
 

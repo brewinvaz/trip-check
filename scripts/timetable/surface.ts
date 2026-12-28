@@ -51,16 +51,28 @@ async function drawPaths(zip: Zip, drafts: { routeId: string; path: PathDraft }[
 /** Buses and streetcars. */
 export async function readSurface(zip: Zip) {
   // Routes 1 to 6 are buses that stand in for a subway line, and riders don't look them up.
-  const routeRows = (await zip.rows("routes.txt")).filter(
-    (row) => Number(row.route_id) > 6 && [STREETCAR, BUS].includes(row.route_type ?? ""),
+  const routeRows = await zip.rows(
+    "routes.txt",
+    ["route_id", "route_long_name", "route_type"],
+    (row) => Number(row.route_id) > 6 && [STREETCAR, BUS].includes(row.route_type),
   );
   const known = new Set(routeRows.map((row) => row.route_id));
   const tripRows = new Map(
-    (await zip.rows("trips.txt"))
-      .filter((row) => known.has(row.route_id) && row.trip_headsign !== "NOT IN SERVICE")
-      .map((row) => [row.trip_id ?? "", row]),
+    (
+      await zip.rows(
+        "trips.txt",
+        ["trip_id", "route_id", "service_id", "trip_headsign", "direction_id", "shape_id"],
+        (row) => known.has(row.route_id) && row.trip_headsign !== "NOT IN SERVICE",
+      )
+    ).map((row) => [row.trip_id, row]),
   );
-  const stopRows = await zip.rows("stops.txt");
+  const stopRows = await zip.rows("stops.txt", [
+    "stop_id",
+    "stop_code",
+    "stop_name",
+    "stop_lat",
+    "stop_lon",
+  ]);
   const poles = new Map(stopRows.map((row) => [row.stop_id, row.stop_code || row.stop_id]));
   const names = new Map(stopRows.map((row) => [row.stop_code || row.stop_id, row.stop_name]));
   const times = await readTimes(zip, tripRows, (id) => poles.get(id) ?? id);
@@ -69,7 +81,7 @@ export async function readSurface(zip: Zip) {
   const trips = [...times].map(([id, timed]): SurfaceTrip => {
     const row = tripRows.get(id);
     const sign = row?.trip_headsign ?? "";
-    const last = stopName(names.get(timed.pattern.stops.at(-1)) ?? "");
+    const last = stopName(names.get(timed.pattern.stops.at(-1) ?? "") ?? "");
     return {
       ...timed,
       id,
@@ -97,20 +109,20 @@ export async function readSurface(zip: Zip) {
     }
   }
   const stops = stopRows.flatMap((row): StopFile[] => {
-    const id = row.stop_code || (row.stop_id ?? "");
+    const id = row.stop_code || row.stop_id;
     const routeIds = [...(served.get(id) ?? [])].sort(byNumber);
     const at = { lat: round(Number(row.stop_lat)), lon: round(Number(row.stop_lon)) };
-    const name = stopName(row.stop_name ?? "");
+    const name = stopName(row.stop_name);
     return routeIds.length
-      ? [{ id, feedId: row.stop_id ?? "", name, ...at, routeIds, stationId: null }]
+      ? [{ id, feedId: row.stop_id, name, ...at, routeIds, stationId: null }]
       : [];
   });
   const routes = routeRows
-    .filter((row) => paths[row.route_id ?? ""])
+    .filter((row) => paths[row.route_id])
     .map(
       (row): RouteFile => ({
-        id: row.route_id ?? "",
-        name: calm(row.route_long_name ?? ""),
+        id: row.route_id,
+        name: calm(row.route_long_name),
         mode: row.route_type === STREETCAR ? "streetcar" : "bus",
         tags: tagsOf(Number(row.route_id)),
       }),
