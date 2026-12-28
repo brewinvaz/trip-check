@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Alert, Line } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Card, LineDot, Mark, type Tone } from "../ui";
 import type { LineStation } from "./LineScreen";
 import type { OurAlerts } from "./RouteAlerts";
@@ -25,7 +26,7 @@ export function StationList({
         {stations.map(({ id, name, lineIds }, n) => {
           const trouble = troubleAt(id, known);
           return (
-            <li key={id} className="flex min-h-11 gap-3">
+            <li key={id} className="opens -mx-2 flex min-h-11 gap-3 rounded-xl px-2">
               <Rail
                 mode="subway"
                 color={line.color}
@@ -34,7 +35,7 @@ export function StationList({
               />
               <Link
                 href={`/stations/${id}`}
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-ink no-underline"
+                className="opener flex min-h-11 min-w-0 flex-1 items-center gap-2 text-ink no-underline"
               >
                 <span className="min-w-0 flex-1">{name}</span>
                 {trouble && (
@@ -47,6 +48,7 @@ export function StationList({
                   .map((other) => (
                     <LineDot key={other} id={other} size={24} />
                   ))}
+                <Arrow />
               </Link>
             </li>
           );

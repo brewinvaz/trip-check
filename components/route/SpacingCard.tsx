@@ -1,4 +1,5 @@
 import type { FeedStatus, Mode, Spacing, Stop } from "@/lib/types";
+import { Fold } from "../Arrow";
 import { Icon } from "../Icon";
 import { Card, FeedNote, Source } from "../ui";
 import { type Sentence, type Strip, sentencesOf, streetsOf, stripOf, vehicleWord } from "./spacing";
@@ -119,8 +120,9 @@ function Sentences({ sentences }: { sentences: Sentence[] }) {
       <SentenceList sentences={sentences.slice(0, SHOWN)} />
       {more.length > 0 && (
         <details>
-          <summary className="flex min-h-11 cursor-pointer list-none items-center font-semibold text-teal [&::-webkit-details-marker]:hidden">
+          <summary className="opens -mx-2 flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-2 font-semibold text-teal [&::-webkit-details-marker]:hidden">
             {more.length} more
+            <Fold />
           </summary>
           <SentenceList sentences={more} />
         </details>

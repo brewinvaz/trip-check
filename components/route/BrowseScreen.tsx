@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import type { Route } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Icon } from "../Icon";
 import { Card, Chip, Empty, LineDot, PageHeader, RouteBadge } from "../ui";
 import { findRoutes, GROUPS, type GroupId } from "./groups";
@@ -38,7 +39,7 @@ export function BrowseScreen({ routes }: { routes: Route[] }) {
       {groups.length === 0 && (
         <Empty title="No route fits that">
           Try its number, or part of its name. For a stop or a station, use{" "}
-          <Link href="/search" className="font-semibold text-teal">
+          <Link href="/search" className="font-semibold text-teal underline underline-offset-4">
             Search
           </Link>
           .
@@ -53,7 +54,7 @@ export function BrowseScreen({ routes }: { routes: Route[] }) {
                 <Link
                   href={`/routes/${route.id}`}
                   prefetch={false}
-                  className="flex min-h-12 items-center gap-3 text-ink no-underline"
+                  className="opens -mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 text-ink no-underline"
                 >
                   <span className="flex w-[52px] flex-none">
                     {route.mode === "subway" ? (
@@ -63,7 +64,7 @@ export function BrowseScreen({ routes }: { routes: Route[] }) {
                     )}
                   </span>
                   <span className="min-w-0 flex-1">{route.name}</span>
-                  <Icon name="next" size={17} className="text-mute" />
+                  <Arrow />
                 </Link>
               </li>
             ))}
