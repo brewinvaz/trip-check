@@ -370,8 +370,10 @@ export interface RideOption {
   towards: string;
   fromId: string;
   fromName: string;
+  /** Latitude and longitude, to tell whether two rides join. */
+  fromAt?: [number, number];
   /** `place` is where the next ride would start: the station, when the stop is at one. */
-  to: { id: string; name: string; place: Place }[];
+  to: { id: string; name: string; place: Place; at?: [number, number] }[];
 }
 
 export type VerdictLevel = "disrupted" | "unknown" | "not_running" | "slower" | "ok";
