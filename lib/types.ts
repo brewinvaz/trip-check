@@ -110,6 +110,13 @@ export interface VehiclesAnswer {
   vehicles: Vehicle[];
 }
 
+/** How many are out. Zero unless the feed is live. */
+export interface VehicleCounts {
+  feed: FeedStatus;
+  buses: number;
+  streetcars: number;
+}
+
 /** Worked out from next-train times, and always labelled as an estimate. */
 export interface Train {
   id: string;
