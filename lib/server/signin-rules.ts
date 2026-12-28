@@ -1,4 +1,5 @@
 import { isIPv4, isIPv6 } from "node:net";
+import { canStore } from "./text";
 
 export const CODE_MINUTES = 10;
 export const MAX_TRIES = 5;
@@ -15,7 +16,7 @@ const EMAIL =
 export function readEmail(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const email = value.trim().toLowerCase();
-  return email.length <= 254 && EMAIL.test(email) ? email : null;
+  return email.length <= 254 && canStore(email) && EMAIL.test(email) ? email : null;
 }
 
 /** Six digits, also when they come as "123 456". */
