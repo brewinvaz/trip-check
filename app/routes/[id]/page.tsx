@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const line = lineOf(id);
   if (line) return { title: `Line ${id} ${line.name}` };
   const answer = await first(getRoute(id));
+  if (answer === null) return { title: "Route not found" };
   return { title: answer ? `${id} ${answer.route.name}` : "Route" };
 }
 
