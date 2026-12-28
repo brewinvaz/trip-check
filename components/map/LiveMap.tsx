@@ -97,7 +97,7 @@ export default function LiveMap() {
   const problem = vehicles.error ?? noNetwork;
   return (
     <div className="absolute inset-0 bg-ground">
-      <section ref={holder} aria-label="Live map" className="absolute inset-0" />
+      <section ref={holder} aria-label="Live map" className="size-full" />
       <div className="pointer-events-none absolute inset-x-4 top-[calc(max(20px,env(safe-area-inset-top))+118px)] mx-auto max-w-[440px] wide:top-[84px] wide:right-[84px] wide:left-[572px]">
         <div className="glass-map rounded-[18px]! empty:hidden">
           {broken ? (
