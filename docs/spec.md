@@ -52,6 +52,8 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **Bunches and gaps:** two vehicles of a route within 2 minutes of each other are a bunch. A wait over twice the usual one, and at least 15 minutes, is a gap. A strip shows the vehicles as dots along the route.
 - **Early or late:** the predicted time against the timetable. On time is 1 minute early to 5 late.
 - **How full:** seats, few seats or full, only when the feed says so.
+- **Step-free:** a station counts only when every platform has a step-free way in, the alerts are live and none of its elevators is out. When that can't be checked, it says "We don't know".
+- **Alerts:** the subway and the worst come first. Slow zones fold into one card, elevators have a screen of their own, and an alert that hasn't started is under "Coming up".
 - **Scheduled times:** only when nothing live is coming, always labelled "Scheduled".
 - **Trains on the map** are estimates from next-train times, and say so.
 - **Vehicles on the map** that would cover each other are drawn a little apart.
