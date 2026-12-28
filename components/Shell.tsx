@@ -83,7 +83,8 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <div className="fixed inset-0 -z-10">
+      {/* Its height never follows the browser's toolbar, or the skyline would slide as people scroll. */}
+      <div className="fixed inset-x-0 top-0 -z-10 h-[960px] min-h-lvh">
         <div className={`absolute inset-0 wide:hidden ${onMap ? "hidden" : ""}`}>
           <Sky sharp={path === "/"} id="phone" />
         </div>
