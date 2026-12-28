@@ -138,6 +138,14 @@ export interface TrainsAnswer {
   trains: Train[];
 }
 
+export interface TrainDetail {
+  feed: FeedStatus;
+  /** Null when it isn't on the line any more. */
+  train: Train | null;
+  towards: string | null;
+  next: { stationId: string; name: string; at: string }[];
+}
+
 export interface VehicleDetail {
   feed: FeedStatus;
   vehicle: Vehicle | null;
