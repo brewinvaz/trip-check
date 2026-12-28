@@ -41,10 +41,10 @@ export default function LiveMap() {
   const vehicles = useLive<VehiclesAnswer>("/api/vehicles", VEHICLES_EVERY);
 
   const pick = useEffectEvent((found: Pick | null) => {
-    if (path === "/map") {
-      // Only the address changes, so the sheet opens without waiting for the server.
-      window.history.pushState(null, "", found ? `/map?${found.kind}=${found.id}` : "/map");
-    } else if (found) router.push(`/map?${found.kind}=${found.id}`);
+    const address = found ? `/map?${found.kind}=${encodeURIComponent(found.id)}` : "/map";
+    // On the map only the address changes, so the sheet opens without waiting for the server.
+    if (path === "/map") window.history.pushState(null, "", address);
+    else if (found) router.push(address);
   });
 
   useEffect(() => {
@@ -111,10 +111,14 @@ export default function LiveMap() {
     );
   }, [scene, network, alerts]);
 
+  const asked = Boolean(vehicles.data ?? vehicles.error);
   useEffect(() => {
+    // Until the first answer, the counts that the server drew stay on the screen.
+    if (!asked) return;
     const buses = seen?.filter(({ mode }) => mode === "bus").length ?? 0;
     setCounts(seen && { buses, streetcars: seen.length - buses });
-  }, [seen]);
+  }, [asked, seen]);
+  useEffect(() => () => setCounts(undefined), []);
 
   useEffect(() => {
     scene?.setShown({ bus: options.buses, car: options.streetcars, line: options.subway });
