@@ -62,7 +62,7 @@ function About({ alert: { kind, routeIds, mode } }: { alert: Alert }) {
     return (
       <span className="flex min-w-0 items-center gap-2.5 font-semibold">
         <LineDot id={line.id} size={30} />
-        <span className="truncate">{line.name}</span>
+        <span className="leading-tight">{line.name}</span>
       </span>
     );
   if (routeIds.length > 1 && kind !== "access")
