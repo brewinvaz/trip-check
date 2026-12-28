@@ -326,6 +326,17 @@ export class Scene {
     this.map.easeTo({ ...view, padding, duration: this.still.matches ? 0 : 900 });
   }
 
+  /** Tells where the map is, now and each time it comes to rest. */
+  watchView(tell: (view: View) => void): () => void {
+    const rest = () => {
+      const { lng, lat } = this.map.getCenter();
+      tell({ center: [lng, lat], zoom: this.map.getZoom() });
+    };
+    rest();
+    this.map.on("moveend", rest);
+    return () => this.map.off("moveend", rest);
+  }
+
   /** Keeps the chosen vehicle in the middle until the person moves the map. */
   startFollowing(at: LonLat, padding: Padding): void {
     this.goTo(at, 15, padding);
