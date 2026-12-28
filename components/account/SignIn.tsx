@@ -22,6 +22,7 @@ export function SignIn({ next }: { next: string }) {
   const [pause, setPause] = useState({ until: 0, seconds: 0 });
   const now = useNow(1000);
   const field = useRef<HTMLInputElement>(null);
+  const address = useRef<HTMLInputElement>(null);
   const left = Math.ceil((pause.until - (now ?? pause.until)) / 1000);
   const wait = Math.min(pause.seconds, Math.max(0, left));
 
@@ -29,6 +30,13 @@ export function SignIn({ next }: { next: string }) {
   useEffect(() => {
     if (sentTo && !busy) field.current?.focus();
   }, [sentTo, busy]);
+
+  // The button that was pressed has gone, or the address needs fixing.
+  const changing = useRef(false);
+  useEffect(() => {
+    if (sentTo === null && (changing.current || error)) address.current?.focus();
+    changing.current = sentTo !== null;
+  }, [sentTo, error]);
 
   const pauseFor = (seconds: number) => setPause({ until: Date.now() + seconds * 1000, seconds });
 
@@ -87,6 +95,7 @@ export function SignIn({ next }: { next: string }) {
           <p>We'll email you a six-digit code. The first time, this makes your account.</p>
           <Field label="Email">
             <Input
+              ref={address}
               name="email"
               type="email"
               autoComplete="email"
