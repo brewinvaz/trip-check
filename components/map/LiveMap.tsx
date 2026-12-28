@@ -10,7 +10,7 @@ import { type Pick, Scene } from "@/lib/map/scene";
 import { routeShapes, stationShapes } from "@/lib/map/shapes";
 import { makeTrack } from "@/lib/map/track";
 import { paddingFor, startView } from "@/lib/map/view";
-import type { Network, VehiclesAnswer } from "@/lib/types";
+import type { Network, TrainsAnswer, VehiclesAnswer } from "@/lib/types";
 import { useFocus } from "./focus";
 import { setCounts, useMapOptions } from "./state";
 import { useCamera } from "./useCamera";
@@ -18,6 +18,7 @@ import { useChosen } from "./useChosen";
 
 /** A little less than the time between updates, so each glide ends before the next one starts. */
 const VEHICLES_EVERY = 15_000;
+const TRAINS_EVERY = 30_000;
 
 const themeNow = (): MapTheme =>
   document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -79,8 +80,21 @@ export default function LiveMap() {
     [seen, options.buses, options.streetcars],
   );
   useEffect(() => {
-    scene?.setRunners(runners, VEHICLES_EVERY - 1_000);
+    scene?.setRunners("vehicles", runners, VEHICLES_EVERY - 1_000);
   }, [scene, runners]);
+
+  const { data: trains } = useLive<TrainsAnswer>(
+    options.subway ? "/api/trains" : null,
+    TRAINS_EVERY,
+  );
+  useEffect(() => {
+    const live = trains?.feed.state === "live" ? trains.trains : [];
+    scene?.setRunners(
+      "trains",
+      live.map((train) => ({ ...train, mode: "subway" })),
+      TRAINS_EVERY - 1_000,
+    );
+  }, [scene, trains]);
 
   useEffect(() => {
     const buses = seen?.filter(({ mode }) => mode === "bus").length ?? 0;
