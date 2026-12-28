@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { paint, paintBar } from "@/lib/client/theme";
+import type { AlertCount as Alerts } from "@/lib/types";
+import { AlertCount } from "./alerts/AlertCount";
 import { Icon, type IconName } from "./Icon";
 import { MapFloats } from "./map/MapFloats";
 import { Sky } from "./Sky";
@@ -24,7 +26,7 @@ const TABS: { href: string; name: string; icon: IconName; also: string[] }[] = [
   { href: "/you", name: "You", icon: "person", also: ["/signin", "/sources", "/notifications"] },
 ];
 
-function Tabs({ path }: { path: string }) {
+function Tabs({ path, alerts }: { path: string; alerts?: Alerts }) {
   return TABS.map(({ href, name, icon, also }) => {
     const on =
       path === href ||
@@ -37,7 +39,10 @@ function Tabs({ path }: { path: string }) {
         aria-current={on ? "page" : undefined}
         className={`grid h-[54px] flex-1 place-content-center justify-items-center gap-0.5 rounded-[26px] font-medium text-[11.5px] no-underline wide:h-[62px] wide:flex-none wide:rounded-[21px] ${on ? "bg-teal/15 text-teal" : "text-mute"}`}
       >
-        <Icon name={icon} />
+        <span className="relative">
+          <Icon name={icon} />
+          {href === "/alerts" && <AlertCount initial={alerts} />}
+        </span>
         {name}
       </Link>
     );
@@ -61,7 +66,7 @@ function useWide(): boolean | null {
  * On a phone, screens scroll over the sky with a floating tab bar. In a wide window, a rail and a panel
  * float over the live map, which stays put while screens change.
  */
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children, alerts }: { children: ReactNode; alerts?: Alerts }) {
   const path = usePathname();
   const wide = useWide();
   const onMap = path === "/map" || path.startsWith("/vehicles/");
@@ -105,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="glass-map fixed inset-x-4 bottom-[max(18px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[460px] rounded-[32px] p-1.5 wide:inset-x-auto wide:top-[18px] wide:bottom-[18px] wide:left-[18px] wide:w-[84px] wide:flex-col wide:gap-1.5 wide:rounded-[30px] wide:px-2 wide:py-3"
       >
-        <Tabs path={path} />
+        <Tabs path={path} alerts={alerts} />
       </nav>
       {/* A phone's map screen draws its own controls, so only its cards can be touched. */}
       <div

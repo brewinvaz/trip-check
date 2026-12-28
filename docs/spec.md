@@ -54,6 +54,7 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **Early or late:** the predicted time at the next stop against the timetable, for the same trip and stop. On time is 1 minute early to 5 late. The TTC uses those limits only where a route starts, so its own figure is a different one. Our figure always says "on time at their next stop".
 - **How full:** seats, few seats or full, only when the feed says so.
 - **Step-free:** a station counts only when every platform has a step-free way in, the alerts are live and none of its elevators is out. When that can't be checked, it says "We don't know".
+- **The number on Alerts** in the toolbar is how many disruptions are on now. Slow zones and elevators are always there, so they are not counted, and there is no number when the alerts are not live.
 - **Alerts:** the subway and the worst come first. Slow zones fold into one card, elevators have a screen of their own, and an alert that hasn't started is under "Coming up".
 - **Scheduled times:** only when nothing live is coming, always labelled "Scheduled".
 - **The timetable** covers a few weeks. The app looks for a newer one every morning, and when it starts with one that is about to end, and changes to it without a restart. If the next one isn't out in time, scheduled times are those of a similar day, and a live vehicle is placed by its route and next stops, without saying how late it is.

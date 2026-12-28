@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/Shell";
 import { FIRST_PAINT } from "@/lib/client/theme-script";
+import { getAlertCount } from "@/lib/server/counts";
+import { first } from "@/lib/server/first";
 import "./globals.css";
 
 // Loaded with the page, with a fallback of the same width, so words don't move when it arrives.
@@ -26,7 +29,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function Layout({ children }: { children: ReactNode }) {
+export default async function Layout({ children }: { children: ReactNode }) {
+  await connection();
+  // The number floats over its icon, so a slow answer can come later without moving anything.
+  const alerts = await first(getAlertCount(), 400);
   return (
     <html lang="en-CA" className={geist.variable} suppressHydrationWarning>
       <head>
@@ -34,7 +40,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} />
       </head>
       <body>
-        <Shell>{children}</Shell>
+        <Shell alerts={alerts}>{children}</Shell>
       </body>
     </html>
   );
