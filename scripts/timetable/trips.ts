@@ -81,24 +81,35 @@ export async function readTimes(
   return trips;
 }
 
-const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const DAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+] as const;
 
 /** The dates each service runs on, such as "2026-12-28". */
 export async function readDates(zip: Zip): Promise<Map<string, Set<string>>> {
   const dates = new Map<string, Set<string>>();
-  const dashed = (day = "") => `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
-  for (const row of await zip.rows("calendar.txt")) {
+  const dashed = (day: string) => `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
+  const columns = ["service_id", "start_date", "end_date", ...DAYS] as const;
+  for (const row of await zip.rows("calendar.txt", columns)) {
     const runs = new Set<string>();
     const end = Date.parse(dashed(row.end_date));
     for (let day = Date.parse(dashed(row.start_date)); day <= end; day += 86_400_000) {
       const date = new Date(day);
-      if (row[DAYS[date.getUTCDay()] ?? ""] === "1") runs.add(date.toISOString().slice(0, 10));
+      if (row[DAYS[date.getUTCDay()] ?? "sunday"] === "1")
+        runs.add(date.toISOString().slice(0, 10));
     }
-    dates.set(row.service_id ?? "", runs);
+    dates.set(row.service_id, runs);
   }
-  for (const row of await zip.rows("calendar_dates.txt")) {
-    const runs = dates.get(row.service_id ?? "") ?? new Set();
-    dates.set(row.service_id ?? "", runs);
+  const changes = ["service_id", "date", "exception_type"] as const;
+  for (const row of await zip.rows("calendar_dates.txt", changes)) {
+    const runs = dates.get(row.service_id) ?? new Set();
+    dates.set(row.service_id, runs);
     if (row.exception_type === "1") runs.add(dashed(row.date));
     else runs.delete(dashed(row.date));
   }
