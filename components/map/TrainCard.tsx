@@ -43,7 +43,7 @@ export function TrainCard({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <div className="flex min-h-8 items-center gap-2.5 pr-11">
         <LineDot id={train.lineId} size={30} />
-        <h2 className="min-w-0 truncate font-semibold text-[17px]">{`Towards ${towards}`}</h2>
+        <h2 className="min-w-0 font-semibold text-[17px] leading-tight">{`Towards ${towards}`}</h2>
       </div>
       {soonest && (
         <p className="flex min-w-0 items-baseline gap-2">
