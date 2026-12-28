@@ -58,13 +58,17 @@ export async function followTrip(
     }
     if (steps[i - 1]?.kind === "ride") at += CHANGE;
     const there: number = at;
-    const next = step.coming.filter((minutes) => minutes >= there);
+    // In whole milliseconds, because parts of a minute don't add up exactly.
+    const waits = step.coming
+      .map((minutes) => Math.round((minutes - there) * MINUTE) / MINUTE)
+      .filter((wait) => wait >= 0);
     const every: number | null =
-      step.open && next.length === 0 ? await step.usualGap(moment(there)) : null;
+      step.open && waits.length === 0 ? await step.usualGap(moment(there)) : null;
     // Without a live time, half the usual gap is the wait to expect.
-    const boards: number | null = next[0] ?? (every === null ? null : there + every / 2);
+    const wait = waits[0] ?? (every === null ? null : every / 2);
+    const boards: number | null = wait === null ? null : there + wait;
     const minutes: number | null = await step.onBoard(moment(boards ?? there));
-    rides.push({ there, next: next.map((one) => Math.floor(one - there)), every, minutes });
+    rides.push({ there, next: waits.map(Math.floor), every, minutes });
     at = step.open && boards !== null && minutes !== null ? boards + minutes : null;
   }
   return { rides, arriveAt: at === null ? null : toMinute(moment(at)) };

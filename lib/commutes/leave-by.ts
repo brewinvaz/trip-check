@@ -29,7 +29,7 @@ export async function leaveBy(
   const rides = steps.filter((step) => step.kind === "ride");
   const [first] = rides;
   if (!arriveBy || !first || rides.some(({ open }) => !open)) return null;
-  const moment = (minutes: number) => new Date(now.getTime() + minutes * MINUTE);
+  const moment = (minutes: number) => new Date(now.getTime() + Math.round(minutes * MINUTE));
   const start = steps.indexOf(first);
   const walk = steps.slice(0, start).reduce((sum, step) => sum + minutesOn(step), 0);
 
