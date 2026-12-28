@@ -11,6 +11,7 @@ export {
 } from "./timetable/places";
 export { nearby, search } from "./timetable/search";
 export {
+  departuresFor,
   dueAt,
   type FeedLookup,
   feedLookup,

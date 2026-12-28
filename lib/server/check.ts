@@ -1,16 +1,17 @@
 import { arrivalText, followTrip, leavingFor, type TimedRide } from "@/lib/commutes/arrival";
 import { cancelledNotes } from "@/lib/commutes/cancelled";
 import { type Hit, hitOf, isActive, worstOf } from "@/lib/commutes/hits";
+import { leaveBy, leaveByText } from "@/lib/commutes/leave-by";
 import { withRoutes } from "@/lib/commutes/reason";
 import { decide, labelsOf, type RideState } from "@/lib/commutes/verdict";
 import { windowOf } from "@/lib/commutes/window";
-import { MINUTE } from "@/lib/time";
+import { MINUTE, minutesUntil } from "@/lib/time";
 import type { Alert, Commute, Ride, RideReport, Verdict } from "@/lib/types";
 import { getAlerts } from "./feeds";
 import { liveRide } from "./live-rides";
 import { outOfDate } from "./out-of-date";
 import { planRide } from "./plans";
-import { nextScheduled, rideMinutes, usualGap } from "./timetable";
+import { departuresFor, nextScheduled, rideMinutes, usualGap } from "./timetable";
 
 const ridesOf = ({ steps }: Commute): Ride[] => steps.filter((step) => step.kind === "ride");
 
@@ -29,12 +30,14 @@ export async function checkCommute(commute: Commute, now = new Date()): Promise<
   const { trouble, ...decision } = decide(known, alerts.active, alerts.feed, now);
   const times = await timesOf(commute, known, trouble, now);
   const { level } = decision;
+  const goes = level === "ok" || level === "slower";
   return {
     ...decision,
     ...when,
     notes: [...times.cancelled, ...decision.notes],
     rides: times.rides,
-    arrival: level === "ok" || level === "slower" ? times.arrival : null,
+    arrival: goes ? times.arrival : null,
+    leaveBy: goes ? times.leaveBy : null,
     nextScheduled: level === "not_running" ? await nextDue(known, now) : null,
   };
 }
@@ -45,7 +48,7 @@ async function timesOf(
   states: RideState[],
   trouble: (Hit | null)[],
   now: Date,
-): Promise<Pick<Verdict, "rides" | "arrival"> & { cancelled: string[] }> {
+): Promise<Pick<Verdict, "rides" | "arrival" | "leaveBy"> & { cancelled: string[] }> {
   const timed = states.map(
     ({ plan: { ride }, feed, coming }, i): TimedRide => ({
       kind: "ride",
@@ -77,8 +80,17 @@ async function timesOf(
       trouble: trouble[i] ?? null,
     };
   });
+  const { arriveBy } = leaving;
+  const latest =
+    arriveBy && (await leaveBy(steps, await dueUntil(states, now, arriveBy), arriveBy, now));
   return {
     rides: await Promise.all(rides),
+    leaveBy: latest && {
+      at: latest.at.toISOString(),
+      about: latest.about,
+      late: latest.late,
+      text: leaveByText(latest, arriveBy),
+    },
     cancelled: cancelledNotes(states, followed.rides, now),
     arrival: arriveAt && {
       leaveAt: leaving.leaveAt.toISOString(),
@@ -87,6 +99,18 @@ async function timesOf(
     },
   };
 }
+
+/** Minutes from now until the first ride's departures in the timetable, without the cancelled ones. */
+async function dueUntil([first]: RideState[], now: Date, until: Date): Promise<number[]> {
+  if (!first) return [];
+  const off = offTimes(first);
+  return (await departuresFor(first.plan.ride, now, until))
+    .filter((at) => !off.has(Date.parse(at)))
+    .map((at) => minutesUntil(at, now.getTime()));
+}
+
+/** The timetable still has the ones that were cancelled. */
+const offTimes = ({ cancelled }: RideState) => new Set(cancelled?.map((at) => Date.parse(at)));
 
 /** Some routes rest at weekends, so tomorrow isn't always far enough. */
 const DAYS_AHEAD = 6;
@@ -97,8 +121,7 @@ async function nextDue(states: RideState[], now: Date): Promise<Verdict["nextSch
   const state = states.find(({ coming }) => coming.length === 0);
   if (!state) return null;
   const { fromId, routeId, directionId } = state.plan.ride;
-  // The timetable still has the ones that were cancelled.
-  const cancelled = new Set(state.cancelled?.map((at) => Date.parse(at)));
+  const cancelled = offTimes(state);
   for (let day = 0; day < DAYS_AHEAD; day++) {
     const after = new Date(now.getTime() + day * DAY);
     const due = await nextScheduled(fromId, routeId, directionId, after, 1 + cancelled.size);

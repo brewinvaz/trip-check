@@ -86,6 +86,7 @@ beforeEach(() => {
   );
   vi.mocked(timetable.usualGap).mockResolvedValue(4);
   vi.mocked(timetable.nextScheduled).mockResolvedValue([inMinutes(45)]);
+  vi.mocked(timetable.departuresFor).mockResolvedValue([]);
   vi.mocked(feeds.getArrivals).mockResolvedValue({
     feed: live,
     arrivals: [arrival(4.5)],
@@ -172,6 +173,25 @@ describe("checking a commute", () => {
       arrival: null,
     });
     expect(timetable.nextScheduled).toHaveBeenCalledWith("w1", "504", 0, now, 1);
+  });
+
+  it("says the latest they can leave, from the timetable once live times run out", async () => {
+    // Boards at 8:24 for 12 minutes, 3 to change, 2 of waiting, 6 on the train and a walk of 5: 8:52.
+    vi.mocked(timetable.departuresFor).mockResolvedValue([14, 24, 34].map(inMinutes));
+    expect((await checkCommute(commute, now)).leaveBy).toEqual({
+      at: inMinutes(24),
+      about: true,
+      late: false,
+      text: "Leave by about 8:24 to arrive by 9:00",
+    });
+    vi.mocked(feeds.getArrivals).mockResolvedValue({
+      feed: live,
+      arrivals: [arrival(4.5)],
+      cancelled: [arrival(24)],
+    });
+    expect((await checkCommute(commute, now)).leaveBy).toMatchObject({ at: inMinutes(14) });
+    alerts([detour(["w1"])]);
+    expect(await checkCommute(commute, now)).toMatchObject({ level: "disrupted", leaveBy: null });
   });
 
   it("says that the one they would have taken is cancelled, and never counts it", async () => {

@@ -23,6 +23,7 @@ export async function outOfDate(rides: Ride[], states: (RideState | null)[]): Pr
     notes: [],
     rides: await Promise.all(reports),
     arrival: null,
+    leaveBy: null,
     nextScheduled: null,
   };
 }
