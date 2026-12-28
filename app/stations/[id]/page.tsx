@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StationScreen } from "@/components/places/StationScreen";
 import { stationName } from "@/components/places/stations";
-import { docksNear } from "@/lib/docks";
+import { docksNear } from "@/lib/server/docks";
 import { getAlerts, getDocks, getStationAnswer } from "@/lib/server/feeds";
 import { first } from "@/lib/server/first";
 import { getStation } from "@/lib/server/timetable";
@@ -27,7 +27,7 @@ export default async function Page({ params }: PageProps<"/stations/[id]">) {
     first(getDocks()),
   ]);
   if (!station) notFound();
-  const docks = bikes && { ...bikes, docks: docksNear(bikes.docks, station.lat, station.lon) };
+  const docks = bikes && { ...bikes, docks: docksNear(bikes.docks, station) };
   return (
     <StationScreen
       key={id}
