@@ -23,13 +23,13 @@ export function VerdictCard({
   const { tone, word } = VERDICTS[verdict.level];
   const later = scheduledText(verdict, now);
   return (
-    <Card tone={tone} className="p-[22px]">
+    <Card tone={tone} className={`p-[22px] ${href ? "opens" : ""}`}>
       <div className="flex items-center justify-between gap-3">
         <Status tone={tone}>{word}</Status>
         {href ? (
           <Link
             href={href}
-            className="flex min-w-0 items-center gap-0.5 text-[13.5px] text-mute no-underline after:absolute after:inset-0 after:rounded-[inherit]"
+            className="opener flex min-w-0 items-center gap-0.5 text-[13.5px] text-mute no-underline"
           >
             <span className="truncate">{commute.name}</span>
             <Icon name="next" size={14} />
