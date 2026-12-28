@@ -39,6 +39,7 @@ export function StationScreen({
     at: [station.lon, station.lat],
   });
 
+  const stepFree = <StepFreeToday station={station} alerts={news.data} />;
   return (
     <>
       <PageHeader title={name} back="/search">
@@ -67,6 +68,8 @@ export function StationScreen({
             now={now}
           />
         ))}
+      {/* Alerts that come late go under it, so that it stays where it is. */}
+      {!alerts && stepFree}
       <PlaceAlerts
         answer={news.data}
         now={now}
@@ -76,7 +79,7 @@ export function StationScreen({
           stationIds: [id],
         }}
       />
-      <StepFreeToday station={station} alerts={news.data} />
+      {alerts && stepFree}
       {data && <Connections routes={data.routes} stops={data.stops} />}
       {!data && !error && stopIds.length > 0 && <Loading />}
       <PlaceLinks kind="station" id={id} name={name} />
