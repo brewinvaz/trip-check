@@ -8,7 +8,7 @@ import {
   shortClock,
   toronto,
 } from "@/lib/time";
-import type { CommuteInput, Mode, RideReport, Step, Verdict } from "@/lib/types";
+import type { CommuteInput, Mode, OtherWay, RideReport, Step, Verdict } from "@/lib/types";
 
 export const WEEKDAYS = [1, 2, 3, 4, 5];
 
@@ -81,6 +81,17 @@ export function leaveLines(
   // "51 min early" is what the first line says already, and without it both fit on a phone.
   if (!leaveBy.late) return [leaveBy.text, arrival.text.split(",")[0] ?? ""];
   return [leaveBy.text, `It's too late to arrive by ${clockOf(end).slice(0, -3)}`];
+}
+
+/** How to go another way, in three short sentences. */
+export function otherWayText(way: OtherWay): { take: string; off: string; times: string } {
+  const { routeId, from, to, walkBefore, walkAfter, departs, arrives } = way;
+  const walk = (minutes: number) => (minutes ? `, ${minutes} min walk` : "");
+  return {
+    take: `Take the ${routeId} from ${from.name}${walk(walkBefore)}.`,
+    off: `Get off at ${to.name}${walk(walkAfter)}.`,
+    times: `Leaves ${shortClock(departs)}, there about ${shortClock(arrives)}`,
+  };
 }
 
 export interface Departures {

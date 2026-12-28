@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { OtherWayCard } from "@/components/commutes/OtherWayCard";
 import { NextUp, VerdictCard } from "@/components/commutes/VerdictCard";
 import { Icon } from "@/components/Icon";
 import { useMapFocus } from "@/components/map/focus";
@@ -40,6 +41,7 @@ export function Commutes({ initial, now }: { initial: CommuteAnswer[] | undefine
       <VerdictCard answer={first} now={now} href={`/commutes/${first.commute.id}`}>
         <NextUp verdict={first.verdict} />
       </VerdictCard>
+      <OtherWayCard verdict={first.verdict} />
       {others.map((answer) => (
         <CommuteCard key={answer.commute.id} answer={answer} now={now} />
       ))}
