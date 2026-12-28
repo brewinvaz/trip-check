@@ -27,7 +27,9 @@ export function stopRows({ arrivals, scheduled, routes }: StopAnswer, now: numbe
       ...{ key, id: routeId, mode, towards },
       ...{ minutes: [], scheduled: null, note: null },
     };
-    if (row.minutes.length < MOST_TIMES) row.minutes.push(minutesUntil(at, now));
+    const minutes = minutesUntil(at, now);
+    if (row.minutes.length < MOST_TIMES && !row.minutes.includes(minutes))
+      row.minutes.push(minutes);
     rows.set(key, row);
   }
   const later = scheduled.flatMap(({ routeId, towards, times }): (BoardRow & { at: string })[] => {
