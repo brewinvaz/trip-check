@@ -143,6 +143,8 @@
 @layer base {
   html {
     background: var(--ground);
+    /* A new screen is scrolled to its title, so leave the space above it. */
+    scroll-padding-top: max(20px, env(safe-area-inset-top));
     -webkit-tap-highlight-color: transparent;
     /* The tab bar covers the bottom of a phone's screen, so a control with the focus stops above it. */
     scroll-padding-bottom: 112px;
