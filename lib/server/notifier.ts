@@ -108,6 +108,8 @@ async function round(): Promise<void> {
       "select pg_try_advisory_xact_lock(7153) as mine",
     );
     if (!rows[0]?.mine) return;
+    // A device goes with its session, so nobody is told after 90 days without signing in again.
+    await client.query("delete from sessions where expires_at < now()");
     await client.query("delete from told where cleared_at < now() - interval '30 days'");
     const sent = await checkOnce();
     if (sent) console.log(`notifications sent: ${sent}`);
