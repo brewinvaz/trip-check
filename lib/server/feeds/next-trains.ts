@@ -6,7 +6,7 @@ import {
   serviceStatus,
   spend,
 } from "@/lib/feeds/next-trains";
-import { DOWN, VEHICLES_FRESH } from "@/lib/feeds/status";
+import { statusAt, VEHICLES_FRESH } from "@/lib/feeds/status";
 import type { FeedStatus, Platform, Station, TrainTimes } from "@/lib/types";
 import { download, report } from "./source";
 
@@ -72,9 +72,9 @@ export async function answerFor(code: string, asker: Asker): Promise<Answer | nu
 
 async function trainsAt(platform: Platform): Promise<TrainTimes> {
   const answer = await answerFor(platform.code, "people");
-  if (!answer) return { platform, feed: DOWN, minutes: [] };
-  const minutes = later(answer.minutes, Date.now() - answer.at);
-  return { platform, feed: liveAt(answer.at), minutes };
+  const now = Date.now();
+  const feed = statusAt(answeredAt(platform.code), VEHICLES_FRESH, now);
+  return { platform, feed, minutes: answer ? later(answer.minutes, now - answer.at) : [] };
 }
 
 export const liveAt = (at: number): FeedStatus => ({
