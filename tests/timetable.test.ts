@@ -58,6 +58,7 @@ beforeAll(async () => {
     routes: [
       { id: "7", name: "Bathurst", mode: "bus", tags: [] },
       { id: "307", name: "Bathurst Night", mode: "bus", tags: ["night"] },
+      { id: "73", name: "Royal York", mode: "bus", tags: [] },
     ],
     stops: [
       stop("100", "Bathurst St at King St West", 43.64, "king"),
@@ -255,9 +256,20 @@ describe("finding places", () => {
     const byWords = await timetable.search("dundas and bathurst");
     expect(byWords.stops.map(({ id }) => id)).toEqual(["200"]);
     expect((await timetable.search("300")).stops.map(({ id }) => id)).toEqual(["300"]);
-    expect((await timetable.search("7")).routes.map(({ id }) => id)).toEqual(["7"]);
+    expect((await timetable.search("7")).routes.map(({ id }) => id)).toEqual(["7", "73"]);
     expect((await timetable.search("king stn")).stations.map(({ id }) => id)).toEqual(["king"]);
     expect(await timetable.search("  ")).toEqual({ routes: [], stations: [], stops: [] });
+  });
+
+  it("finds a route by the number and letter on the front of a bus", async () => {
+    const routes = async (typed: string) =>
+      (await timetable.search(typed)).routes.map(({ id }) => id);
+    expect(await routes("7g")).toEqual(["7"]);
+    expect(await routes("7G")).toEqual(["7"]);
+    expect(await routes("7a bathurst")).toEqual(["7"]);
+    expect(await routes("8g")).toEqual([]);
+    expect(await routes("7gg")).toEqual([]);
+    expect(await routes("7g dundas")).toEqual([]);
   });
 
   it("lists what is close, closest first", async () => {
