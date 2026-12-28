@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, Card } from "@/components/ui";
 import { call, Refused } from "@/lib/client/api";
+import { useFocusBack } from "@/lib/client/useFocusBack";
 import type { Commute } from "@/lib/types";
 
 /** Edit and Delete. Deleting asks once more, in place. */
@@ -13,6 +14,7 @@ export function EditOrDelete({ commute }: { commute: Commute }) {
   const buttons = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
   const [asking, setAsking] = useState(false);
+  const opener = useFocusBack<HTMLButtonElement>(asking);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -42,14 +44,20 @@ export function EditOrDelete({ commute }: { commute: Commute }) {
         <ButtonLink href={`/commutes/${commute.id}/edit`} kind="quiet">
           Edit
         </ButtonLink>
-        <Button kind="delete" onClick={() => setAsking(true)}>
+        <Button ref={opener} kind="delete" onClick={() => setAsking(true)}>
           Delete
         </Button>
       </Pair>
     );
   return (
     <Card className="p-[18px]">
-      <div ref={question} tabIndex={-1} className="grid gap-3.5 outline-none">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape is a second way to press "Keep it" */}
+      <div
+        ref={question}
+        tabIndex={-1}
+        onKeyDown={(event) => event.key === "Escape" && !busy && setAsking(false)}
+        className="grid gap-3.5 outline-none"
+      >
         <p className="wrap-anywhere font-semibold">Delete {commute.name}? This can't be undone.</p>
         {problem && (
           <p role="alert" className="font-medium text-bad text-sm">

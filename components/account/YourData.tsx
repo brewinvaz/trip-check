@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Card } from "@/components/ui";
 import { call } from "@/lib/client/api";
+import { useFocusBack } from "@/lib/client/useFocusBack";
 
 /** Take the data, or leave. Deleting asks once more, with the words that say what goes. */
 export function YourData() {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
+  const opener = useFocusBack<HTMLButtonElement>(asking);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,6 +72,7 @@ export function YourData() {
         </div>
       ) : (
         <button
+          ref={opener}
           type="button"
           onClick={() => setAsking(true)}
           className="-my-1.5 flex min-h-11 items-center font-semibold text-bad text-sm"
