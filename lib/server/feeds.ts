@@ -7,6 +7,6 @@ export { getStationAnswer, getStopAnswer } from "./feeds/places";
 export { getRoads } from "./feeds/roads";
 export { getRouteLive } from "./feeds/route-live";
 export { getSources } from "./feeds/sources";
-export { getTrains } from "./feeds/trains";
+export { getTrain, getTrains } from "./feeds/trains";
 export { getVehicle } from "./feeds/vehicle";
 export { getVehicles } from "./feeds/vehicles";
