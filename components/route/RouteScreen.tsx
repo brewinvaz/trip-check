@@ -3,11 +3,20 @@
 import { useState } from "react";
 import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
-import type { AlertsAnswer, Direction, RouteAnswer, RouteLive, Vehicle } from "@/lib/types";
+import type {
+  AlertsAnswer,
+  Direction,
+  RouteAnswer,
+  RouteHours,
+  RouteLive,
+  Vehicle,
+} from "@/lib/types";
 import { useMapFocus } from "../map/focus";
 import { SaveButton } from "../saved/SaveButton";
 import { ButtonLink, Card, Failed, Loading, PageHeader } from "../ui";
 import { DirectionSwitch } from "./DirectionSwitch";
+import { HoursCard } from "./HoursCard";
+import type { DayPart } from "./hours";
 import { Disruptions, OtherAlerts, useRouteAlerts } from "./RouteAlerts";
 import { SpacingCard } from "./SpacingCard";
 import { StopList } from "./StopList";
@@ -16,11 +25,15 @@ export function RouteScreen({
   answer,
   live,
   alerts: firstAlerts,
+  hours,
+  day,
   direction: firstDirection,
   now,
 }: {
   answer: RouteAnswer;
   live?: RouteLive;
+  hours: RouteHours[] | null;
+  day: DayPart[];
   alerts?: AlertsAnswer;
   direction: Direction;
   now: number;
@@ -66,6 +79,7 @@ export function RouteScreen({
           now={time}
         />
       )}
+      {path && <HoursCard hours={hours} day={day} direction={path.directionId} />}
       <ButtonLink kind="quiet" href={`/map?route=${route.id}`} className="wide:hidden">
         See it on the map
       </ButtonLink>
