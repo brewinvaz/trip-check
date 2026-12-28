@@ -68,7 +68,7 @@ describe("the words around a commute", () => {
       arrives: "2026-12-28T13:28:10Z",
     };
     expect(otherWayText(way)).toEqual({
-      take: "Take the 501 from Richmond St West at York St, 8 min walk.",
+      take: "Take the 501 from Richmond St West at York St, 8\u00a0min\u00a0walk.",
       off: "Get off at Queen St West at Triller Ave.",
       times: "Leaves 8:01, there about 8:28",
     });

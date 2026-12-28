@@ -86,7 +86,7 @@ export function leaveLines(
 /** How to go another way, in three short sentences. */
 export function otherWayText(way: OtherWay): { take: string; off: string; times: string } {
   const { routeId, from, to, walkBefore, walkAfter, departs, arrives } = way;
-  const walk = (minutes: number) => (minutes ? `, ${minutes} min walk` : "");
+  const walk = (minutes: number) => (minutes ? `, ${minutes}\u00a0min\u00a0walk` : "");
   return {
     take: `Take the ${routeId} from ${from.name}${walk(walkBefore)}.`,
     off: `Get off at ${to.name}${walk(walkAfter)}.`,
