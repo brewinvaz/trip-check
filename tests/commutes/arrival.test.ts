@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arrivalText, followTrip, leavingFor, type TimedRide } from "@/lib/commutes/arrival";
-import { atToronto, MINUTE, minutesOf, shortClock } from "@/lib/time";
+import { atToronto, minutesOf, shortClock } from "@/lib/time";
 import type { Walk } from "@/lib/types";
 
 const at = (time: string, date = "2026-12-28") => atToronto(date, minutesOf(time));
@@ -31,9 +31,9 @@ describe("a trip from the door to the office", () => {
 
   it("adds up the waits, the rides, the changes and the walk", async () => {
     // On the bus 8:02 to 8:13. At Line 2 at 8:16, on it 8:18 to 8:27. At Line 1 at 8:30, where one
-    // comes every 5 minutes, so on it 8:32:30 to 8:40:30. Then the walk.
+    // comes every 5 minutes, so on it 8:32:30 to 8:40:30. Then the walk, until 8:46:30.
     const { arriveAt } = await followTrip(trip, eight, eight);
-    expect(arriveAt).toEqual(new Date(at("08:46").getTime() + MINUTE / 2));
+    expect(arriveAt).toEqual(at("08:47"));
   });
 
   it("says it in one sentence", async () => {
