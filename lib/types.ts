@@ -354,6 +354,8 @@ export interface RideReport {
   minutes: number | null;
   /** Minutes until the next departures: from now for the first ride, from when you'd be there for later ones. */
   next: number[];
+  /** Later rides only: the usual minutes between trips, when live times don't reach that far. */
+  every?: number | null;
   trouble: "disrupted" | "slower" | null;
 }
 
