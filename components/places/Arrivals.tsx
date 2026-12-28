@@ -67,7 +67,7 @@ export function Arrivals({
   const only = groups.length === 1;
   return (
     <Card className="grid gap-2.5 py-2">
-      <h2 className="sr-only">Next arrivals</h2>
+      <h2 className="sr-only">{arrivals.length > 0 ? "Next arrivals" : "Cancelled trips"}</h2>
       {groups.map((group) => {
         const route = routes.find(({ id }) => id === group.routeId);
         return (
