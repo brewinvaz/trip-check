@@ -352,6 +352,8 @@ export interface CommuteInput {
   end: string;
   /** 1 to 4 rides, and never two walks in a row. */
   steps: Step[];
+  /** Send a notification when it is nearly time to leave. */
+  remind: boolean;
 }
 
 export interface Commute extends CommuteInput {

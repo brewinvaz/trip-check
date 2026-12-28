@@ -16,6 +16,7 @@ import {
 import type { CommuteInput, RideOption } from "@/lib/types";
 
 const commute: CommuteInput = {
+  remind: false,
   name: "Work",
   days: [1, 2, 3, 4, 5],
   start: "08:00",

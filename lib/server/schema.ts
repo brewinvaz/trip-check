@@ -35,6 +35,13 @@ create table if not exists commutes (
   updated_at timestamptz not null default now()
 );
 create index if not exists commutes_user on commutes (user_id, created_at);
+alter table commutes add column if not exists remind boolean not null default false;
+create table if not exists reminded (
+  commute_id uuid not null references commutes on delete cascade,
+  day text not null,
+  sent_at timestamptz not null default now(),
+  primary key (commute_id, day)
+);
 create table if not exists devices (
   endpoint text primary key,
   user_id uuid not null references users on delete cascade,

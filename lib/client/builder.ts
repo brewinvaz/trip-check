@@ -61,11 +61,13 @@ export const emptyDraft = (): CommuteDraft => ({
   start: "08:00",
   end: "09:00",
   steps: [rideFrom([])],
+  remind: false,
 });
 
 /** A saved commute, or the way back from one. A stop that had no match is empty, so it is asked again. */
-export function draftOf({ name, days, start, end, steps }: CommuteInput): CommuteDraft {
+export function draftOf({ name, days, start, end, steps, remind }: CommuteInput): CommuteDraft {
   return {
+    remind,
     name,
     days,
     start,
@@ -97,6 +99,8 @@ export function toInput(draft: CommuteDraft): CommuteInput {
     days: [...draft.days].sort((a, b) => a - b),
     start: draft.start,
     end: draft.end,
+    // A draft that was kept in the browser can be older than this choice.
+    remind: draft.remind === true,
     steps: draft.steps.flatMap((step): Step[] => {
       if (step.kind === "walk")
         return [{ kind: "walk", minutes: Number(step.minutes), place: step.place.trim() || null }];
