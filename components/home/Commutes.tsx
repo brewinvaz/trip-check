@@ -32,7 +32,7 @@ export function Commutes({ initial, now }: { initial: CommuteAnswer[] | undefine
   }, [signedOut, router]);
 
   if (error) return <Failed error={error.message} onRetry={refresh} />;
-  if (!data) return <Loading rows={7} />;
+  if (!data) return <Loading rows={7} height={448} />;
   if (!first) return <FirstCommute />;
   return (
     <>

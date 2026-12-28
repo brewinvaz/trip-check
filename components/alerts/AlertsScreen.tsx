@@ -60,7 +60,7 @@ export function AlertsScreen({
         ))}
       </fieldset>
       {error && <Failed error={error.message} onRetry={refresh} />}
-      {!data && !error && [0, 1, 2].map((n) => <Loading key={n} />)}
+      {!data && !error && [0, 1, 2, 3, 4, 5].map((n) => <Loading key={n} />)}
       {data && !live && <FeedNote feed={data.feed} what="alerts" />}
       {data && live && <Alerts answer={data} filter={filter} names={names} now={time} />}
       <Card>

@@ -50,7 +50,12 @@ export function CommuteScreen({
     <>
       <PageHeader title={data?.commute.name ?? commute.name} back="/" />
       {error && <Failed error={error.message} onRetry={refresh} />}
-      {!data && !error && <Loading rows={7} />}
+      {!data && !error && (
+        <>
+          <Loading rows={7} height={370} />
+          <Loading rows={3} height={52 + commute.steps.length * 78} />
+        </>
+      )}
       {data && (
         <>
           <VerdictCard answer={data} now={now} />

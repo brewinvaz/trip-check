@@ -445,9 +445,10 @@ export function Failed({ error, onRetry }: { error: string; onRetry?: () => void
   );
 }
 
-export function Loading({ rows = 3 }: { rows?: number }) {
+/** `height` is about how tall the answer will be, so that what is under it stays put. */
+export function Loading({ rows = 3, height }: { rows?: number; height?: number }) {
   return (
-    <Card className="grid gap-3 p-5">
+    <section className="glass grid content-start gap-3 p-5" style={{ minHeight: height }}>
       <span role="status" className="sr-only">
         Loading
       </span>
@@ -455,7 +456,7 @@ export function Loading({ rows = 3 }: { rows?: number }) {
         // biome-ignore lint/suspicious/noArrayIndexKey: the rows are all the same
         <span key={n} className="shimmer h-6" style={{ width: `${92 - n * 14}%` }} />
       ))}
-    </Card>
+    </section>
   );
 }
 
