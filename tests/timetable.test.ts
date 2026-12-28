@@ -165,6 +165,31 @@ describe("scheduled times", () => {
   });
 });
 
+describe("going another way", () => {
+  const king = () => timetable.pointOf({ kind: "station", id: "king" }) ?? { lat: 0, lon: 0 };
+  const bloor = () => timetable.pointOf({ kind: "stop", id: "300" }) ?? { lat: 0, lon: 0 };
+
+  it("finds a route from near one place to near another, with the walks", () => {
+    expect(timetable.directWays(king(), bloor(), "1")).toEqual([
+      {
+        routeId: "7",
+        mode: "bus",
+        directionId: 0,
+        from: { id: "100", name: "Bathurst St at King St West" },
+        to: { id: "300", name: "Bathurst St at Bloor St West" },
+        walkBefore: 2,
+        walkAfter: 0,
+      },
+    ]);
+  });
+
+  it("finds nothing the wrong way round, too far away, or on the route that is hit", () => {
+    expect(timetable.directWays(bloor(), king(), "1")).toEqual([]);
+    expect(timetable.directWays(king(), { ...bloor(), lat: 43.67 }, "1")).toEqual([]);
+    expect(timetable.directWays(king(), bloor(), "7")).toEqual([]);
+  });
+});
+
 describe("rides", () => {
   it("times a ride, and nothing the wrong way round", async () => {
     expect(await timetable.rideMinutes(ride, at(MONDAY, 12))).toBe(11);
