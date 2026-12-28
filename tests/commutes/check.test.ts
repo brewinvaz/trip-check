@@ -141,7 +141,7 @@ describe("checking a commute", () => {
     vi.mocked(feeds.getArrivals).mockResolvedValue({ feed: live, arrivals: [] });
     expect(await checkCommute(commute, now)).toMatchObject({
       level: "not_running",
-      reasons: ["504: Nothing is coming to King St at Parliament St right now."],
+      reasons: ["504: Nothing is coming to King St at Parliament St right now"],
       nextScheduled: { routeId: "504", at: inMinutes(45) },
       arrival: null,
     });
@@ -165,7 +165,7 @@ describe("checking a commute", () => {
     const verdict = await checkCommute(commute, now);
     expect(verdict).toMatchObject({
       level: "unknown",
-      reasons: ["Line 1: We can't get live times right now."],
+      reasons: ["Line 1: We can't get live times right now"],
       arrival: null,
     });
     expect(verdict.rides[1]?.next).toEqual([]);
@@ -177,7 +177,7 @@ describe("checking a commute", () => {
     expect(verdict).toMatchObject({
       level: "unknown",
       headline: "We can't tell right now",
-      reasons: ["504: This ride isn't in the timetable any more. Edit the commute to fix it."],
+      reasons: ["504: This ride isn't in the timetable any more, so edit the commute"],
       arrival: null,
     });
     expect(verdict.rides).toHaveLength(2);

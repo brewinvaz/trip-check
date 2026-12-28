@@ -18,7 +18,7 @@ export async function outOfDate(rides: Ride[], states: (RideState | null)[]): Pr
     headline: HEADLINES.unknown,
     reasons: gone.map(
       (ride) =>
-        `${rideLabel(ride)}: This ride isn't in the timetable any more. Edit the commute to fix it.`,
+        `${rideLabel(ride)}: This ride isn't in the timetable any more, so edit the commute`,
     ),
     notes: [],
     rides: await Promise.all(reports),
