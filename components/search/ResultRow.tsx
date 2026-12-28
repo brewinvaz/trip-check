@@ -21,6 +21,7 @@ export function ResultRow({ result, end }: { result: Result; end?: ReactNode }) 
       <span className="flex min-h-14 items-center gap-3 py-2">
         {route && <Badge {...route} />}
         <span className="min-w-0 flex-1 font-medium">{name}</span>
+        {detail && <span className="flex-none text-[13.5px] text-mute">{detail}</span>}
         {end}
       </span>
     );

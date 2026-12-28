@@ -15,7 +15,15 @@ describe("search results", () => {
   it("lists routes, stations, then stops, with each route's colour", () => {
     const results = resultsOf(answer, { "504": "streetcar", "19": "bus" });
     expect(results.map(({ href }) => href)).toEqual(["/routes/504", "/stations/king", "/stops/12"]);
+    expect(results[0]?.detail).toBeNull();
     expect(results[2]?.routes.map(({ mode }) => mode)).toEqual(["streetcar", "bus"]);
+  });
+
+  it("tells a night route from the day one with the same name", () => {
+    const [king] = answer.routes;
+    const night = king && { ...king, id: "304", tags: ["night" as const] };
+    const [result] = resultsOf({ routes: night ? [night] : [], stations: [], stops: [] }, {});
+    expect(result?.detail).toBe("Night streetcar");
   });
 
   it("moves through the list and back to the box", () => {

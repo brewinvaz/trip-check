@@ -20,12 +20,12 @@ export const withModes = (ids: string[], modes: Modes) =>
 export function resultsOf(answer: SearchAnswer, modes: Modes): Result[] {
   return [
     ...answer.routes.map(
-      ({ id, name, mode }): Result => ({
+      ({ id, name, mode, tags }): Result => ({
         kind: "route",
         id,
         href: `/routes/${encodeURIComponent(id)}`,
         name,
-        detail: null,
+        detail: tags.includes("night") ? `Night ${mode}` : null,
         routes: [{ id, mode }],
       }),
     ),
