@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { alertsHere } from "@/components/places/alerts";
 import {
   clockOrDay,
+  firstScheduled,
   groupArrivals,
   isOvernight,
   quietReason,
@@ -77,6 +78,15 @@ describe("why nothing is coming", () => {
     expect(isOvernight(noon)).toBe(false);
     expect(quietReason(at(150, night), night).kind).toBe("overnight");
     expect(quietReason(at(10, night), night).kind).toBe("no-live");
+  });
+
+  it("finds the first departure of any route, after now", () => {
+    const paper = [
+      { routeId: "72", towards: "", times: [inMinutes(-3), inMinutes(40)] },
+      { routeId: "81", towards: "", times: [inMinutes(25)] },
+    ];
+    expect(firstScheduled(paper, noon)?.routeId).toBe("81");
+    expect(firstScheduled([], noon)).toBeUndefined();
   });
 
   it("adds the day to a time that is far off", () => {

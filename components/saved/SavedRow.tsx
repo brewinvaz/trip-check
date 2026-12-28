@@ -8,7 +8,7 @@ import { lineOf } from "@/lib/lines";
 import { minutesUntil } from "@/lib/time";
 import type { AlertsAnswer, LineStatus, StationAnswer, StopAnswer } from "@/lib/types";
 import { LINE_STATES } from "../lines/states";
-import { stillComing } from "../places/arrivals";
+import { clockOrDay, firstScheduled, stillComing } from "../places/arrivals";
 import { leaving } from "../places/stations";
 import { LineDot, Mark, RouteBadge } from "../ui";
 import { nextTrains, routeStatus } from "./next";
@@ -59,6 +59,7 @@ function SavedStop({ place, now }: { place: SavedPlace; now: number }) {
     30_000,
   );
   const next = stillComing(data?.arrivals ?? [], now).slice(0, 2);
+  const later = firstScheduled(data?.scheduled ?? [], now);
   return (
     <Line place={place} busy={loading}>
       {next.map(({ tripId, routeId, mode, at }) => (
@@ -68,7 +69,12 @@ function SavedStop({ place, now }: { place: SavedPlace; now: number }) {
           minutes={minutesUntil(at, now)}
         />
       ))}
-      {next.length === 0 && (
+      {next.length === 0 && later && (
+        <Mark icon="clock">
+          Scheduled, {later.routeId} at {clockOrDay(later.at, now)}
+        </Mark>
+      )}
+      {next.length === 0 && !later && (
         <Quiet>{data?.feed.state === "live" ? "Nothing coming right now" : "No live times"}</Quiet>
       )}
     </Line>
