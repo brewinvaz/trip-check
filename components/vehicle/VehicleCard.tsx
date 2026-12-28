@@ -114,7 +114,8 @@ export function VehicleCard({
   );
 }
 
-function Soon({ at, now }: { at: string; now: number }) {
+/** "4 min to", in large type. */
+export function Soon({ at, now }: { at: string; now: number }) {
   const minutes = minutesUntil(at, now);
   return (
     <>

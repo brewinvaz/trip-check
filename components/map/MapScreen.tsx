@@ -18,9 +18,11 @@ import { RouteCard, StationCard, StopCard } from "./PlaceCards";
 import { RoadCard } from "./RoadCard";
 import { Sheet } from "./Sheet";
 import type { Counts } from "./state";
+import { TrainCard } from "./TrainCard";
 
 const NAMES = {
   vehicle: "Vehicle",
+  train: "Train",
   route: "Route",
   stop: "Stop",
   station: "Station",
@@ -128,6 +130,8 @@ function Chosen({
     return (
       <VehicleCard {...rest} follow initial={known?.kind === kind ? known.answer : undefined} />
     );
+  if (kind === "train")
+    return <TrainCard {...rest} initial={known?.kind === kind ? known.answer : undefined} />;
   if (kind === "route")
     return <RouteCard {...rest} initial={known?.kind === kind ? known.answer : undefined} />;
   if (kind === "stop")

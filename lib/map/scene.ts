@@ -33,7 +33,7 @@ type SourceName = (typeof SOURCES)[number];
 type Group = "vehicles" | "trains";
 
 export interface Pick {
-  kind: "vehicle" | "station" | "stop" | "route" | "dock" | "road";
+  kind: "vehicle" | "train" | "station" | "stop" | "route" | "dock" | "road";
   id: string;
 }
 
@@ -295,8 +295,8 @@ export class Scene {
       };
       const nearest = found.sort((a, b) => away(a) - away(b))[0];
       if (!nearest) continue;
-      const { id, train, route } = nearest.properties;
-      return train ? { kind: "route", id: String(route) } : { kind, id: String(id) };
+      const { id, train } = nearest.properties;
+      return { kind: train ? "train" : kind, id: String(id) };
     }
     return null;
   }

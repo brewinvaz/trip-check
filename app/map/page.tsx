@@ -6,6 +6,7 @@ import {
   getOnTime,
   getStationAnswer,
   getStopAnswer,
+  getTrain,
   getVehicle,
   getVehicles,
 } from "@/lib/server/feeds";
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Live map" };
 
 async function answerFor({ kind, id }: Choice): Promise<FirstAnswer> {
   if (kind === "vehicle") return { kind, id, answer: await first(getVehicle(id)) };
+  if (kind === "train") return { kind, id, answer: await first(getTrain(id)) };
   if (kind === "route") return { kind, id, answer: await first(getRoute(id)) };
   if (kind === "stop") return { kind, id, answer: await first(getStopAnswer(id)) };
   if (kind === "station") return { kind, id, answer: await first(getStationAnswer(id)) };
