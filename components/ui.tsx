@@ -89,12 +89,19 @@ export function ButtonLink({
   );
 }
 
-const textClass =
-  "inline-flex min-h-11 items-center gap-1 font-semibold text-sm text-teal no-underline";
+const textClass = "inline-flex min-h-11 items-center gap-1 font-semibold text-sm text-teal";
+/** Words to tap inside a card. */
 export function TextButton({ className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" {...rest} className={join(textClass, className)} />;
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={join(textClass, "underline decoration-teal/50 underline-offset-4", className)}
+    />
+  );
 }
-export function TextLink({
+/** Where a card leads. All of the card can be tapped. */
+export function CardLink({
   href,
   className,
   children,
@@ -104,8 +111,9 @@ export function TextLink({
   children: ReactNode;
 }) {
   return (
-    <Link href={href} className={join(textClass, className)}>
+    <Link href={href} className={join(textClass, "opener no-underline", className)}>
       {children}
+      <Icon name="next" size={17} />
     </Link>
   );
 }

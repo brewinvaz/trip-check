@@ -4,7 +4,7 @@ import { InstallCard } from "@/components/account/InstallCard";
 import { Look } from "@/components/account/Look";
 import { SignedIn } from "@/components/account/SignedIn";
 import { YourData } from "@/components/account/YourData";
-import { ButtonLink, Card, PageHeader, TextLink } from "@/components/ui";
+import { ButtonLink, Card, CardLink, PageHeader } from "@/components/ui";
 import { pageUser } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "You" };
@@ -30,12 +30,12 @@ export default async function Page() {
       )}
       {user && <DeviceCard />}
       <Look />
-      <Card className="flex items-center gap-3">
+      <Card className="opens flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">Where the answers come from</h2>
           <p className="text-mute text-sm">Each source, and how fresh it is</p>
         </div>
-        <TextLink href="/sources">See sources</TextLink>
+        <CardLink href="/sources">See sources</CardLink>
       </Card>
       {user && <YourData />}
       <InstallCard />

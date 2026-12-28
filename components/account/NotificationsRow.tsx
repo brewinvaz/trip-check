@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, TextLink } from "@/components/ui";
+import { Card, CardLink } from "@/components/ui";
 import { usePush } from "@/lib/client/usePush";
 import { LEAD_MINUTES } from "@/lib/commutes/window";
 import { atToronto, clock, minutesOf, shortClock, toronto } from "@/lib/time";
@@ -18,7 +18,7 @@ export function NotificationsRow({ start, end }: { start?: string; end?: string 
   const { state } = usePush();
   const on = state === "on";
   return (
-    <Card className="flex items-center gap-3">
+    <Card className="opens flex items-center gap-3">
       <div className="min-w-0 flex-1">
         <h2 className="font-medium">
           {state === null ? "Notifications" : `Notifications are ${on ? "on" : "off"}`}
@@ -29,7 +29,7 @@ export function NotificationsRow({ start, end }: { start?: string; end?: string 
             : "Each disruption on this commute, once"}
         </p>
       </div>
-      <TextLink href="/notifications">{on || state === null ? "Change" : "Turn on"}</TextLink>
+      <CardLink href="/notifications">{on || state === null ? "Change" : "Turn on"}</CardLink>
     </Card>
   );
 }

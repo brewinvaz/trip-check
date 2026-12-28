@@ -7,6 +7,7 @@ import { MINUTE } from "@/lib/time";
 import type { Alert, AlertsAnswer, Mode } from "@/lib/types";
 import {
   Card,
+  CardLink,
   Chip,
   Empty,
   Failed,
@@ -15,7 +16,6 @@ import {
   PageHeader,
   Row,
   Status,
-  TextLink,
 } from "../ui";
 import { AlertCard } from "./AlertCard";
 import { SlowZones } from "./SlowZones";
@@ -68,9 +68,9 @@ export function AlertsScreen({
           title="Elevators and step-free stations"
           detail="Which stations work without stairs today"
           end={
-            <TextLink href="/access" className="opener min-w-11 justify-end">
+            <CardLink href="/access" className="min-w-11 justify-end">
               Open
-            </TextLink>
+            </CardLink>
           }
         />
       </Card>
