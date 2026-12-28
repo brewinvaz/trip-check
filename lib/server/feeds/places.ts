@@ -1,7 +1,7 @@
 import { getLines, getRoutes, getStation, getStop, scheduledAt } from "@/lib/server/timetable";
 import type { StationAnswer, StopAnswer } from "@/lib/types";
+import { getArrivals } from "./arrivals";
 import { getTrainTimes } from "./next-trains";
-import { getArrivals } from "./predictions";
 
 /** Everything a stop's screen shows, or null when there is no such stop. */
 export async function getStopAnswer(id: string): Promise<StopAnswer | null> {

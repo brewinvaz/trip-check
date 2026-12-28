@@ -1,14 +1,18 @@
 import { transit_realtime } from "gtfs-realtime-bindings";
 import { expect, test } from "vitest";
 import { decode, type Entity } from "@/lib/feeds/gtfs";
-import { readVehicles } from "@/lib/feeds/vehicles";
+import { crowdingOf, readVehicles } from "@/lib/feeds/vehicles";
 
 const now = Date.parse("2026-12-28T21:00:00Z");
-const routes = new Map([
-  ["504", { mode: "streetcar" as const }],
-  ["29", { mode: "bus" as const }],
-  ["1", { mode: "subway" as const }],
-]);
+const direction = { routeId: "504", directionId: 1 as const, towards: "", lastStopId: "" };
+const data = {
+  trip: (id: string) => (id === "t1" ? direction : null),
+  lateness: new Map([["t1", 90]]),
+  routes: new Map([
+    ["504", { mode: "streetcar" as const }],
+    ["1", { mode: "subway" as const }],
+  ]),
+};
 
 function vehicle(change: Partial<NonNullable<Entity["vehicle"]>> = {}): Entity {
   return {
@@ -18,13 +22,14 @@ function vehicle(change: Partial<NonNullable<Entity["vehicle"]>> = {}): Entity {
       vehicle: { id: "4507" },
       position: { latitude: 43.659511, longitude: -79.324943, bearing: 257 },
       timestamp: now / 1000 - 20,
+      occupancyStatus: 2,
       ...change,
     },
   };
 }
 
 test("reads where a vehicle on a trip is", () => {
-  expect(readVehicles([vehicle()], routes, now)).toEqual([
+  expect(readVehicles([vehicle()], data, now)).toEqual([
     {
       id: "4507",
       routeId: "504",
@@ -33,9 +38,9 @@ test("reads where a vehicle on a trip is", () => {
       lon: -79.32494,
       bearing: 257,
       tripId: "t1",
-      directionId: null,
-      crowding: null,
-      lateness: null,
+      directionId: 1,
+      crowding: "few",
+      lateness: 90,
       reportedAt: "2026-12-28T20:59:40.000Z",
     },
   ]);
@@ -50,7 +55,7 @@ test("leaves out vehicles that aren't in service, are lost or have gone quiet", 
     vehicle({ timestamp: now / 1000 - 301 }),
     vehicle({ timestamp: undefined }),
   ];
-  expect(readVehicles(entities, routes, now)).toEqual([]);
+  expect(readVehicles(entities, data, now)).toEqual([]);
 });
 
 test("a decoded feed keeps when it was made and what it doesn't say", () => {
@@ -68,4 +73,23 @@ test("a decoded feed keeps when it was made and what it doesn't say", () => {
   expect(madeAt).toBe(now);
   expect(entities).toHaveLength(1);
   expect(entities[0]?.vehicle?.occupancyStatus).toBeUndefined();
+});
+
+test("says how full it is only when the feed does", () => {
+  expect([0, 1, 2, 3, 4, 5, 6].map(crowdingOf)).toEqual([
+    "seats",
+    "seats",
+    "few",
+    "few",
+    "full",
+    "full",
+    "full",
+  ]);
+  expect(crowdingOf(undefined)).toBeNull();
+  expect(crowdingOf(7)).toBeNull();
+});
+
+test("a trip that isn't in the timetable has no direction and no lateness", () => {
+  const [extra] = readVehicles([vehicle({ trip: { tripId: "x", routeId: "504" } })], data, now);
+  expect(extra).toMatchObject({ directionId: null, lateness: null });
 });

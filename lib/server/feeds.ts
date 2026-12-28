@@ -1,10 +1,10 @@
 import type { FeedStatus, OnTime, RouteLive, TrainsAnswer, VehicleDetail } from "@/lib/types";
 
 export { getAlerts, getLineStatuses } from "./feeds/alerts";
+export { getArrivals } from "./feeds/arrivals";
 export { getDocks } from "./feeds/docks";
 export { getTrainTimes } from "./feeds/next-trains";
 export { getStationAnswer, getStopAnswer } from "./feeds/places";
-export { getArrivals } from "./feeds/predictions";
 export { getVehicles } from "./feeds/vehicles";
 
 const down: FeedStatus = { state: "down", updatedAt: null };
