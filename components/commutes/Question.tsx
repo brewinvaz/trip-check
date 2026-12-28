@@ -9,6 +9,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { Arrow } from "@/components/Arrow";
 
 /** True once someone has answered something, so that opening the form doesn't move them down the page. */
 export const Answering = createContext<RefObject<boolean> | null>(null);
@@ -37,13 +38,20 @@ export function Question({ text, children }: { text: string; children: ReactNode
 }
 
 /** One row to choose, easy to tap. */
-export function Choice({ className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Choice({
+  className = "",
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
       {...rest}
-      className={`inner flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left font-medium focus-visible:-outline-offset-2 ${className}`}
-    />
+      className={`inner opens flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left font-medium focus-visible:-outline-offset-2 ${className}`}
+    >
+      {children}
+      <Arrow />
+    </button>
   );
 }
 
