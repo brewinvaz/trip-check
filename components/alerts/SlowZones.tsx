@@ -6,10 +6,12 @@ export function SlowZones({
   alerts,
   now,
   names,
+  here,
 }: {
   alerts: Alert[];
   now: number;
   names?: Record<string, string>;
+  here?: string;
 }) {
   if (!alerts.length) return null;
   return (
@@ -28,7 +30,7 @@ export function SlowZones({
       </summary>
       <div className="mt-3 grid gap-3">
         {alerts.map((alert) => (
-          <AlertCard key={alert.id} alert={alert} now={now} names={names} />
+          <AlertCard key={alert.id} alert={alert} now={now} names={names} here={here} />
         ))}
       </div>
     </details>

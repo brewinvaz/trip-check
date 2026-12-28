@@ -44,6 +44,7 @@ export function RouteScreen({
   const path = paths.find(({ directionId }) => directionId === direction) ?? paths[0];
   const { data, error, refresh } = useLive<RouteLive>(`/api/routes/${route.id}/live`, 15_000, live);
   const alerts = useRouteAlerts(route.id, firstAlerts);
+  const here = `/routes/${route.id}`;
   const time = useNow(5000, now);
   useMapFocus({ routes: [{ id: route.id, mode: route.mode }] });
 
@@ -62,7 +63,7 @@ export function RouteScreen({
         value={path?.directionId ?? direction}
         onChange={setDirection}
       />
-      <Disruptions alerts={alerts} now={time} />
+      <Disruptions alerts={alerts} now={time} here={here} />
       {error && <Failed error={error.message} onRetry={refresh} />}
       {!data && !error && <Loading rows={5} height={230} />}
       {!path && (
@@ -91,7 +92,7 @@ export function RouteScreen({
           vehiclesAt={vehiclesByStop(data, path.directionId)}
         />
       )}
-      <OtherAlerts alerts={alerts} now={time} />
+      <OtherAlerts alerts={alerts} now={time} here={here} />
     </>
   );
 }
