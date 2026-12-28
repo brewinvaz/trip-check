@@ -49,10 +49,7 @@ export function BrowseScreen({ routes }: { routes: Route[] }) {
           <h2 className="font-semibold text-base">{group.name}</h2>
           <ul className="mt-1 list-none divide-y divide-line p-0">
             {group.routes.map((route) => (
-              <li
-                key={route.id}
-                className="[content-visibility:auto] [contain-intrinsic-height:48px]"
-              >
+              <li key={route.id}>
                 <Link
                   href={`/routes/${route.id}`}
                   prefetch={false}
