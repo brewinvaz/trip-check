@@ -8,7 +8,7 @@ export const STEP_FREE: Record<StepFree, { word: string; tone: Tone; why: string
     tone: "ok",
     why: "Every platform has a step-free way in. No elevator is out.",
   },
-  no: { word: "Has stairs", tone: "mute", why: "At least one platform has only stairs." },
+  no: { word: "Not step-free", tone: "mute", why: "At least one platform has only stairs." },
   elevator_out: {
     word: "Elevator out",
     tone: "bad",
