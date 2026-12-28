@@ -47,7 +47,21 @@ export async function rideMinutes(ride: Ride, at: Date): Promise<number | null> 
     const seconds = median(near.map((trip) => trip.ride));
     if (seconds !== null) return Math.max(1, Math.round(seconds / 60));
   }
-  return null;
+  return usualRide(ride);
+}
+
+/** For a ride that nothing makes that day. */
+function usualRide({ routeId, directionId, fromId, toId }: Ride): number | null {
+  const { lines, paths } = timetable();
+  const line = lines.get(routeId);
+  const path = line
+    ? { stopIds: line.stationIds, minutes: line.minutes }
+    : paths.get(routeId)?.find((way) => way.directionId === directionId);
+  const from = path?.minutes[path.stopIds.indexOf(fromId)];
+  const to = path?.minutes[path.stopIds.indexOf(toId)];
+  if (from === undefined || to === undefined) return null;
+  const minutes = line && directionId === 1 ? from - to : to - from;
+  return minutes > 0 ? Math.max(1, Math.round(minutes)) : null;
 }
 
 const gapsOf = (times: number[]) => times.slice(1).map((at, i) => (at - (times[i] ?? at)) / MINUTE);
