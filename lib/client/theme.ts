@@ -27,6 +27,8 @@ export function paint(): void {
 /** The phone's own bar follows the device, so it has to be told about a choice made here. */
 export function paintBar(): void {
   const color = getComputedStyle(document.documentElement).getPropertyValue("--ground").trim();
-  for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
-    meta.setAttribute("content", color);
+  const bar = document.querySelector('meta[name="theme-color"]') ?? document.createElement("meta");
+  bar.setAttribute("name", "theme-color");
+  bar.setAttribute("content", color);
+  document.head.append(bar);
 }
