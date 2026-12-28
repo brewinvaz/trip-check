@@ -90,5 +90,5 @@ it("packs trips by route, soonest first", () => {
     { key: "7 1", from: 2 },
   ]);
   expect(packed.patterns).toEqual({ length: [2], stop: [0, 1], seconds: [0, 60] });
-  expect(packed.dates).toEqual({ "2026-12-28": [0] });
+  expect(packed.running).toEqual([{ "2026-12-28": [0] }]);
 });

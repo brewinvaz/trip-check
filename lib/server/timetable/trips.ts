@@ -21,7 +21,7 @@ export interface TripSummary {
 
 /** About 190,000 trips in typed arrays: some 10 MB, where objects would take ten times that. */
 export class TripTable {
-  readonly #file: Pick<TripsFile, "stops" | "towards" | "dates">;
+  readonly #file: Pick<TripsFile, "stops" | "towards" | "running">;
   readonly #groups = new Map<string, { from: number; to: number }>();
   readonly #keys: string[];
   readonly #group: Uint16Array;
@@ -37,8 +37,8 @@ export class TripTable {
   readonly #byId: Uint32Array;
   readonly #running = new Map<string, Set<number>>();
 
-  constructor({ stops, towards, dates, patterns, groups, trips }: TripsFile) {
-    this.#file = { stops, towards, dates };
+  constructor({ stops, towards, running, patterns, groups, trips }: TripsFile) {
+    this.#file = { stops, towards, running };
     this.#start = Int32Array.from(trips.start);
     this.#towards = Uint16Array.from(trips.towards);
     this.#service = Uint16Array.from(trips.service);
@@ -122,7 +122,7 @@ export class TripTable {
     let services = this.#running.get(date);
     if (!services) {
       if (this.#running.size > 100) this.#running.clear();
-      services = new Set(servicesOn(this.#file.dates, date));
+      services = new Set(this.#file.running.flatMap((dates) => servicesOn(dates, date)));
       this.#running.set(date, services);
     }
     return services;
