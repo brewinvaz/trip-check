@@ -56,7 +56,7 @@ export function RouteCard({ id, initial, every }: Props<RouteAnswer>) {
       >
         {route.name}
       </Title>
-      <ul className="list-none divide-y divide-line p-0">
+      <ul className="list-none divide-y divide-line p-0 empty:hidden">
         {paths.map((path, n) => (
           <li key={`${path.directionId} ${path.towards}`} className={rest(!every && n > 1)}>
             <Row title={`Towards ${path.towards}`} detail={path.name} />
@@ -118,7 +118,7 @@ export function StationCard({ id, initial, every }: Props<StationAnswer>) {
       <Title start={station.lineIds.map((line) => <LineDot key={line} id={line} size={30} />)}>
         {station.name}
       </Title>
-      <ul className="list-none divide-y divide-line p-0">
+      <ul className="list-none divide-y divide-line p-0 empty:hidden">
         {trains.map(({ platform, feed, minutes }, n) => (
           <li key={platform.code} className={rest(!every && n > 1)}>
             <Row
