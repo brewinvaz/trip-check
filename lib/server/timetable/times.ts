@@ -146,11 +146,15 @@ function busyStop(routeId: string, directionId: Direction): string {
 }
 
 export async function routeHours(routeId: string, at: Date): Promise<RouteHours[]> {
-  if (!timetable().routes.has(routeId)) return [];
+  const route = timetable().routes.get(routeId);
+  if (!route) return [];
   const table = await trips();
   const now = at.getTime();
+  const night = route.tags.includes("night");
+  // From 7 in the morning, people ask about the night that comes.
+  const day = serviceDay(night ? new Date(now - 3 * HOUR) : at);
   return ([0, 1] as const).map((directionId) => {
-    const hours = table.hours(routeId, directionId, serviceDay(at));
+    const hours = table.hours(routeId, directionId, day, night);
     const stopId = busyStop(routeId, directionId);
     const near = table.departures({ routeId, directionId, stopId }, now - HOUR, now + HOUR);
     const gaps = gapsOf(near.map((trip) => trip.at)).sort((a, b) => a - b);
