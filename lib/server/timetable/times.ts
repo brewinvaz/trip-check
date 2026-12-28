@@ -98,6 +98,15 @@ export async function usualGap(...where: Parameters<typeof gapsAround>): Promise
   return usualOf(await gapsAround(...where));
 }
 
+/** When the timetable has trips that make this ride, soonest first. */
+export async function departuresFor(ride: Ride, after: Date, until: Date): Promise<string[]> {
+  const { routeId, directionId, fromId: stopId, toId } = ride;
+  const table = await trips();
+  return table
+    .departures({ routeId, directionId, stopId, toId }, after.getTime(), until.getTime())
+    .map(({ at }) => new Date(at).toISOString());
+}
+
 /** The next departures from the timetable, soonest first. */
 export async function nextScheduled(
   stopId: string,

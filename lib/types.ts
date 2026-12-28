@@ -395,6 +395,8 @@ export interface Verdict {
   rides: RideReport[];
   /** Always shown as "about". */
   arrival: { leaveAt: string; arriveAt: string; text: string } | null;
+  /** The latest time to leave, for a trip that is today. `at` is now when it is already too `late`. */
+  leaveBy: { at: string; about: boolean; late: boolean; text: string } | null;
   /** Only when nothing is running. */
   nextScheduled: { routeId: string; at: string } | null;
   /** The one that is on now, or on soonest, comes first. */
