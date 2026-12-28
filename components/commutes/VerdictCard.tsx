@@ -106,7 +106,7 @@ export function NextUp({ verdict }: { verdict: Verdict }) {
   const { step, fromName, next, trouble } = ride;
   const times = departures(next, verdict.checkedAt);
   return (
-    <div className="mt-4 flex items-center gap-3.5 border-line border-t pt-4 tabular-nums">
+    <div className="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-2 border-line border-t pt-4 tabular-nums">
       <RouteBadge id={step.routeId} mode={step.mode} />
       {times ? (
         <span
@@ -120,7 +120,9 @@ export function NextUp({ verdict }: { verdict: Verdict }) {
           {verdict.level === "not_running" ? "Nothing coming" : "No live times"}
         </span>
       )}
-      <span className="ml-auto min-w-0 truncate text-[13.5px] text-mute">{fromName}</span>
+      <span className="line-clamp-2 min-w-0 flex-1 basis-[100px] text-right text-[13.5px] text-mute leading-snug">
+        {fromName}
+      </span>
     </div>
   );
 }
