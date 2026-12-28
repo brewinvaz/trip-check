@@ -29,10 +29,10 @@ export function VerdictCard({
         {href ? (
           <Link
             href={href}
-            className="opener flex min-w-0 items-center gap-0.5 text-[13.5px] text-mute no-underline"
+            className="opener flex min-w-0 items-center gap-0.5 font-semibold text-sm text-teal no-underline"
           >
             <span className="truncate">{commute.name}</span>
-            <Icon name="next" size={14} />
+            <Icon name="next" size={17} />
           </Link>
         ) : (
           <span className="text-[13.5px] text-mute">Checked {clock(verdict.checkedAt)}</span>

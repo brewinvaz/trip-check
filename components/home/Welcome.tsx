@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Arrow } from "@/components/Arrow";
 import { Icon } from "@/components/Icon";
 import { ButtonLink, Card } from "@/components/ui";
 
@@ -21,15 +22,12 @@ export function SignedOut() {
           We email you a code. There is no password.
         </p>
       </Card>
-      <Card className="flex min-h-[58px] items-center gap-3 px-[18px] py-3">
+      <Card className="opens flex min-h-[58px] items-center gap-3 px-[18px] py-3">
         <Icon name="search" />
-        <Link
-          href="/search"
-          className="flex-1 text-mute no-underline after:absolute after:inset-0 after:rounded-[inherit]"
-        >
+        <Link href="/search" className="opener flex-1 text-mute no-underline">
           Where are you going from?
         </Link>
-        <Icon name="next" size={16} className="text-mute" />
+        <Arrow />
       </Card>
     </>
   );

@@ -1,17 +1,23 @@
+import Link from "next/link";
+import { Arrow } from "@/components/Arrow";
 import type { VehicleCounts } from "@/lib/types";
 
 const some = (count: number, one: string, many: string) =>
   `${count.toLocaleString("en-CA")} ${count === 1 ? one : many}`;
 
-/** One quiet line at the bottom of Home. It keeps its height when there is nothing to say. */
+/** The way to the map at the bottom of Home. It keeps its height when there is nothing to say. */
 export function LiveCounts({ counts }: { counts: VehicleCounts | null }) {
   return (
-    <p className="min-h-8 text-center text-[13px] text-mute tabular-nums">
+    <p className="min-h-11 text-center text-[13.5px] tabular-nums">
       {counts?.feed.state === "live" && (
-        <span className="glass inline-block px-4 py-1.5">
+        <Link
+          href="/map"
+          className="glass opens inline-flex min-h-11 items-center gap-2 px-4 text-ink no-underline"
+        >
           {some(counts.buses, "bus", "buses")} and{" "}
           {some(counts.streetcars, "streetcar", "streetcars")} out now
-        </span>
+          <Arrow />
+        </Link>
       )}
     </p>
   );

@@ -5,6 +5,7 @@ import { useLive } from "@/lib/client/useLive";
 import { LINES } from "@/lib/lines";
 import { MINUTE } from "@/lib/time";
 import type { LineStatus } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { LineDot, Mark, Row } from "../ui";
 import { LINE_STATES, statusOf } from "./states";
 
@@ -21,10 +22,10 @@ export function LineStatuses({
 
   if (layout === "row")
     return (
-      <section aria-label="Subway lines" aria-busy={loading} className="glass px-1.5 py-2">
-        <ul className="grid list-none grid-cols-5 gap-0.5 p-0">
+      <section aria-label="Subway lines" aria-busy={loading} className="glass p-1.5">
+        <ul className="grid list-none grid-cols-5 gap-1 p-0">
           {lines.map(({ id, status }) => (
-            <li key={id} className="opens rounded-2xl">
+            <li key={id} className="opens rounded-[20px] border border-line bg-inner">
               <Link
                 href={`/routes/${id}`}
                 className="opener grid min-h-16 content-center justify-items-center gap-1.5 py-1.5 text-center text-[clamp(10.5px,3.1vw,12px)] text-ink no-underline"
@@ -64,13 +65,16 @@ export function LineStatuses({
                   title={name}
                   detail={status.reason}
                   end={
-                    loading ? (
-                      <Waiting />
-                    ) : (
-                      <Mark icon={icon} tone={tone}>
-                        {word}
-                      </Mark>
-                    )
+                    <span className="flex flex-none items-center gap-2">
+                      {loading ? (
+                        <Waiting />
+                      ) : (
+                        <Mark icon={icon} tone={tone}>
+                          {word}
+                        </Mark>
+                      )}
+                      <Arrow />
+                    </span>
                   }
                 />
               </Link>
