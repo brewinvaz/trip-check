@@ -3,8 +3,8 @@ import type { Vehicle } from "@/lib/types";
 
 export const nounFor = (mode: Vehicle["mode"]) => (mode === "streetcar" ? "streetcar" : "bus");
 
-/** Older than this, a speed says little about now. */
-const FRESH = MINUTE;
+/** Older than this, a speed says little about now. Positions are often a minute old when they come. */
+const FRESH = 1.5 * MINUTE;
 /** A standing vehicle's GPS still drifts a little. */
 const MOVING = 3;
 
