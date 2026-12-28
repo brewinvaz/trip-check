@@ -9,7 +9,7 @@ import { report } from "./source";
 
 /**
  * How many platforms are asked on each line, each way. A platform lists about three trains, so the
- * busy lines need more. Together they fit in what the map may ask in a minute and a half.
+ * busy lines need more. The map may ask 12 times a minute, so it gets round all 22 in two minutes.
  */
 const POSTS: Record<string, number> = { "1": 4, "2": 3, "4": 1, "5": 2, "6": 1 };
 const HOUR = 3_600_000;

@@ -1,9 +1,12 @@
 import type { FeedStatus } from "@/lib/types";
 import { statusAt } from "./status";
 
-/** The next-train service allows about 20 requests a minute, and trains on the map may use 15 of them. */
+/**
+ * The next-train service allows about 20 requests a minute. A wide window always has the map open, so
+ * the map leaves enough of them to look at two big stations in a minute.
+ */
 const LIMIT = 20;
-const MAP_LIMIT = 15;
+const MAP_LIMIT = 12;
 const MINUTE = 60_000;
 
 /** "people" is for someone at a station's screen or on a commute, who comes before the map. */

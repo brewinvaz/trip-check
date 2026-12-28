@@ -12,7 +12,7 @@ import { download, report } from "./source";
 
 /** How long an answer is used again, and how old it may be when there are no requests left. */
 const REUSE = { people: 30_000, map: 60_000 };
-const OLDEST = { people: VEHICLES_FRESH, map: 120_000 };
+const OLDEST = { people: VEHICLES_FRESH, map: 150_000 };
 /** After a failure, a platform waits, so that it doesn't use up everyone's requests. */
 const RETRY = 10_000;
 
