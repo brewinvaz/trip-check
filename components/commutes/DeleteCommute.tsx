@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, Card } from "@/components/ui";
 import { call, Refused } from "@/lib/client/api";
 import type { Commute } from "@/lib/types";
@@ -10,12 +10,17 @@ import type { Commute } from "@/lib/types";
 export function EditOrDelete({ commute }: { commute: Commute }) {
   const router = useRouter();
   const question = useRef<HTMLDivElement>(null);
+  const buttons = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  // The buttons and the question replace each other, so focus moves along with them.
   useEffect(() => {
     if (asking) question.current?.focus();
+    else if (asked.current) buttons.current?.querySelector("button")?.focus();
+    asked.current = asking;
   }, [asking]);
 
   async function remove() {
@@ -33,7 +38,7 @@ export function EditOrDelete({ commute }: { commute: Commute }) {
 
   if (!asking)
     return (
-      <Pair>
+      <Pair ref={buttons}>
         <ButtonLink href={`/commutes/${commute.id}/edit`} kind="quiet">
           Edit
         </ButtonLink>
@@ -64,6 +69,8 @@ export function EditOrDelete({ commute }: { commute: Commute }) {
   );
 }
 
-const Pair = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-2 gap-2.5">{children}</div>
+const Pair = ({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivElement> }) => (
+  <div ref={ref} className="grid grid-cols-2 gap-2.5">
+    {children}
+  </div>
 );
