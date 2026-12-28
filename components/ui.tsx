@@ -154,7 +154,7 @@ export function Segments<T extends string | number>({
           onClick={() => onChange(option.value)}
           className={join(
             "min-h-11 min-w-0 flex-1 truncate rounded-[11px] px-2.5 text-sm",
-            option.value === value ? "bg-teal/15 font-semibold text-teal" : "font-medium",
+            option.value === value ? "bg-teal/10 font-semibold text-teal" : "font-medium",
           )}
         >
           {option.label}
