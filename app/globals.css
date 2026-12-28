@@ -335,6 +335,7 @@
     --glass-map: #f6f9fd;
     --panel: #f6f9fd;
     --inner: #fff;
+    --picked: color-mix(in srgb, var(--teal) 13%, #f6f9fd);
   }
   :root[data-theme="dark"],
   .always-dark {
@@ -342,6 +343,7 @@
     --glass-map: #121b2c;
     --panel: #121b2c;
     --inner: #1b2639;
+    --picked: color-mix(in srgb, var(--teal) 15%, #121b2c);
   }
   .glass-map,
   .glass-panel {
@@ -352,10 +354,12 @@
 @supports not (backdrop-filter: blur(1px)) {
   :root {
     --glass-map: #f6f9fd;
+    --picked: color-mix(in srgb, var(--teal) 13%, #f6f9fd);
     --panel: #f6f9fd;
   }
   :root[data-theme="dark"] {
     --glass-map: #121b2c;
+    --picked: color-mix(in srgb, var(--teal) 15%, #121b2c);
     --panel: #121b2c;
   }
 }
