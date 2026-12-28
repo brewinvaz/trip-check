@@ -6,7 +6,7 @@ import { useNow } from "@/lib/client/useNow";
 import { ago, clock, MINUTE, minutesUntil } from "@/lib/time";
 import type { VehicleDetail } from "@/lib/types";
 import { ButtonLink, Crowding, Failed, FeedNote, Lateness, Minutes, Note, RouteBadge } from "../ui";
-import { nounFor } from "./words";
+import { nounFor, speedWords } from "./words";
 
 /** Vehicles report about every 20 seconds, so this long without one means that it has moved on. */
 const QUIET = 2 * MINUTE;
@@ -55,6 +55,7 @@ export function VehicleCard({
 
   const noun = nounFor(vehicle.mode);
   const quiet = clockNow - Date.parse(vehicle.reportedAt) > QUIET;
+  const speed = speedWords(vehicle, clockNow);
   const [soonest] = next;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -81,13 +82,19 @@ export function VehicleCard({
           {`This ${noun} last said where it was ${ago(vehicle.reportedAt, clockNow)}, so it may have moved on.`}
         </Note>
       )}
-      <div className="flex flex-wrap justify-between gap-x-5 gap-y-2">
+      {/* Two by two, so that the card keeps its height when the speed gets too old to show. */}
+      <div className="grid grid-cols-2 gap-x-5 gap-y-2.5">
         <Fact name="On board">
           {vehicle.crowding ? <Crowding level={vehicle.crowding} /> : "Not known"}
         </Fact>
         <Fact name="Timing">
           {vehicle.lateness === null ? "Not known" : <Lateness seconds={vehicle.lateness} />}
         </Fact>
+        {speed && (
+          <Fact name="Speed">
+            <span className="tabular-nums">{speed}</span>
+          </Fact>
+        )}
         <Fact name="Position">
           <span className="tabular-nums">{ago(vehicle.reportedAt, clockNow)}</span>
         </Fact>
