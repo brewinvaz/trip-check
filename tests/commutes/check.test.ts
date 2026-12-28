@@ -80,6 +80,7 @@ beforeEach(() => {
       }) as Station,
   );
   vi.mocked(timetable.getStop).mockResolvedValue(null);
+  vi.mocked(timetable.dueAt).mockResolvedValue(null);
   vi.mocked(timetable.rideMinutes).mockImplementation(async ({ mode }) =>
     mode === "subway" ? 6 : 12,
   );
@@ -125,6 +126,25 @@ describe("checking a commute", () => {
       ],
     });
     expect((await checkCommute(commute, now)).rides[0]?.next).toEqual([3]);
+  });
+
+  it("leaves out a vehicle that turns off before the stop where the ride ends", async () => {
+    const due: Record<string, string[]> = { short: ["w1", "w2"], long: ["w1", "w4"] };
+    vi.mocked(timetable.dueAt).mockImplementation(async (tripId, stopId, near) =>
+      due[tripId]?.includes(stopId) ? near : null,
+    );
+    vi.mocked(feeds.getArrivals).mockResolvedValue({
+      feed: live,
+      arrivals: [
+        arrival(2, { tripId: "short", towards: "Distillery" }),
+        arrival(5, { tripId: "long", towards: "Dundas West Station" }),
+        arrival(9, { tripId: "not in the timetable" }),
+      ],
+    });
+    expect((await checkCommute(commute, now)).rides[0]).toMatchObject({
+      next: [5, 9],
+      towards: "Dundas West Station",
+    });
   });
 
   it("has no arrival time, and no times after the ride that is disrupted", async () => {

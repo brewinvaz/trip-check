@@ -1,19 +1,23 @@
 import type { RideState } from "@/lib/commutes/verdict";
 import { minutesUntil } from "@/lib/time";
-import type { FeedStatus, Ride } from "@/lib/types";
+import type { Arrival, FeedStatus, Ride } from "@/lib/types";
 import { getArrivals, getTrainTimes } from "./feeds";
 import { planRide } from "./plans";
-import { getStation } from "./timetable";
+import { dueAt, getStation, getStop } from "./timetable";
 
 /** One ride with its live times, or null when the timetable no longer has it. */
 export async function liveRide(ride: Ride, now: Date): Promise<RideState | null> {
   const plan = await planRide(ride);
   if (!plan) return null;
   const live = await (plan.ride.mode === "subway" ? trains(plan.ride) : vehicles(plan.ride, now));
-  return { plan, feed: live.feed, coming: live.feed.state === "live" ? live.coming : [] };
+  const { feed, coming, towards = plan.towards } = live;
+  return { plan: { ...plan, towards }, feed, coming: feed.state === "live" ? coming : [] };
 }
 
-type Live = Pick<RideState, "feed" | "coming">;
+interface Live extends Pick<RideState, "feed" | "coming"> {
+  /** Where the next one goes, which on a route with branches is more than the route can say. */
+  towards?: string;
+}
 const DOWN: FeedStatus = { state: "down", updatedAt: null };
 
 async function trains({ routeId, directionId, fromId }: Ride): Promise<Live> {
@@ -26,12 +30,29 @@ async function trains({ routeId, directionId, fromId }: Ride): Promise<Live> {
   return times ? { feed: times.feed, coming: times.minutes } : { feed: DOWN, coming: [] };
 }
 
-async function vehicles({ routeId, directionId, fromId }: Ride, now: Date): Promise<Live> {
-  const { feed, arrivals } = await getArrivals(fromId);
-  const coming = arrivals
-    .filter((one) => one.routeId === routeId)
+async function vehicles(ride: Ride, now: Date): Promise<Live> {
+  const { feed, arrivals } = await getArrivals(ride.fromId);
+  const ours = arrivals
+    .filter((one) => one.routeId === ride.routeId)
     // Some don't say which way they go. Leaving them out could hide the only one that is coming.
-    .filter((one) => one.directionId === null || one.directionId === directionId)
-    .map((one) => minutesUntil(one.at, now.getTime()));
-  return { feed, coming };
+    .filter((one) => one.directionId === null || one.directionId === ride.directionId);
+  const goesThere = await Promise.all(ours.map((one) => reaches(one, ride)));
+  const going = ours.filter((_, i) => goesThere[i]);
+  return {
+    feed,
+    coming: going.map(({ at }) => minutesUntil(at, now.getTime())),
+    towards: going[0]?.towards,
+  };
+}
+
+/** Where a route has branches, some vehicles turn off before the stop where this ride ends. */
+async function reaches({ tripId, at }: Arrival, { fromId, toId }: Ride): Promise<boolean> {
+  const near = new Date(at);
+  // The timetable doesn't know every trip. One that it can't place may well go there.
+  if (!(await dueAt(tripId, fromId, near))) return true;
+  const stationId = (await getStop(toId))?.stationId;
+  const station = stationId ? await getStation(stationId) : null;
+  // Another branch can use another bay of the same station.
+  const ends = [toId, ...(station?.stopIds ?? [])];
+  return (await Promise.all(ends.map((id) => dueAt(tripId, id, near)))).some((due) => due !== null);
 }
