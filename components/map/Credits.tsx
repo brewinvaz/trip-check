@@ -1,4 +1,4 @@
-const link = "text-inherit underline-offset-2 hover:underline";
+const link = "whitespace-nowrap text-inherit underline-offset-2 hover:underline";
 
 /** The pill it sits in on a phone, where it has no card of its own. */
 export const CREDITS_PILL = "glass-map w-fit rounded-xl! px-2.5 py-0.5 shadow-none!";
