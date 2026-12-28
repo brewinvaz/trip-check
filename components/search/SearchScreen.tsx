@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { addRecent, readRecent, writeRecent } from "@/lib/client/recent";
 import type { SearchAnswer } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Icon } from "../Icon";
 import { Card, Empty, Failed, Input, Loading, PageHeader, TextButton } from "../ui";
 import { ResultRow } from "./ResultRow";
@@ -151,7 +152,7 @@ function Results({ results, at, onOpen }: { results: Result[]; at: number; onOpe
                   aria-selected={index === at}
                   href={result.href}
                   onClick={onOpen}
-                  className={`block rounded-xl px-2 text-ink no-underline ${index === at ? "picked" : ""}`}
+                  className={`opens block rounded-xl px-2 text-ink no-underline ${index === at ? "picked" : ""}`}
                 >
                   <ResultRow result={result} />
                 </Link>
@@ -194,10 +195,11 @@ function Recent({ onPick }: { onPick: (text: string) => void }) {
                 <button
                   type="button"
                   onClick={() => onPick(text)}
-                  className="flex min-h-12 w-full items-center gap-3 text-left"
+                  className="opens -mx-2 flex min-h-12 w-[calc(100%+16px)] items-center gap-3 rounded-xl px-2 text-left"
                 >
                   <Icon name="clock" size={18} className="text-mute" />
-                  <span className="min-w-0 truncate">{text}</span>
+                  <span className="min-w-0 flex-1 truncate">{text}</span>
+                  <Arrow />
                 </button>
               </li>
             ))}
