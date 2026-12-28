@@ -49,12 +49,7 @@ export function AlertsScreen({
       </PageHeader>
       <fieldset aria-label="Show" className="m-0 flex flex-wrap gap-2 p-0">
         {FILTERS.map(({ value, label }) => (
-          <Chip
-            key={value}
-            on={filter === value}
-            className="min-h-11"
-            onClick={() => setFilter(value)}
-          >
+          <Chip key={value} on={filter === value} onClick={() => setFilter(value)}>
             {label}
           </Chip>
         ))}
