@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DeviceCard } from "@/components/account/DeviceCard";
+import { InstallCard } from "@/components/account/InstallCard";
 import { Look } from "@/components/account/Look";
 import { SignedIn } from "@/components/account/SignedIn";
 import { YourData } from "@/components/account/YourData";
@@ -37,6 +38,7 @@ export default async function Page() {
         <TextLink href="/sources">See sources</TextLink>
       </Card>
       {user && <YourData />}
+      <InstallCard />
     </>
   );
 }
