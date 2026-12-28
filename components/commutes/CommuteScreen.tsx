@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { NotificationsRow } from "@/components/account/NotificationsRow";
 import { AlertCard } from "@/components/alerts/AlertCard";
+import { Icon } from "@/components/Icon";
 import { useMapFocus } from "@/components/map/focus";
+import { pill } from "@/components/places/pill";
 import { ButtonLink, Failed, FeedNote, Loading, PageHeader } from "@/components/ui";
 import { useMood } from "@/lib/client/mood";
 import { useLive } from "@/lib/client/useLive";
@@ -50,7 +53,12 @@ export function CommuteScreen({
 
   return (
     <>
-      <PageHeader title={data?.commute.name ?? commute.name} back="/" />
+      <PageHeader title={data?.commute.name ?? commute.name} back="/">
+        <Link href={`/commutes/${commute.id}/edit`} className={`${pill} no-underline`}>
+          <Icon name="edit" size={17} />
+          Edit
+        </Link>
+      </PageHeader>
       {error && <Failed error={error.message} onRetry={refresh} />}
       {!data && !error && (
         <>
