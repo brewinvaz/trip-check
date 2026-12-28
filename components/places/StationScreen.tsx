@@ -10,6 +10,7 @@ import { Connections } from "./Connections";
 import { Docks, type DocksAnswer } from "./Docks";
 import { PlaceAlerts } from "./PlaceAlerts";
 import { PlaceLinks } from "./PlaceLinks";
+import { leaving, stationName } from "./stations";
 import { Trains } from "./Trains";
 
 export function StationScreen({
@@ -25,7 +26,8 @@ export function StationScreen({
   docks?: DocksAnswer;
   drawnAt: number;
 }) {
-  const { id, name, lineIds, stopIds } = station;
+  const { id, lineIds, stopIds } = station;
+  const name = stationName(station.name);
   const path = `/api/stations/${encodeURIComponent(id)}`;
   const { data, error, refresh } = useLive<StationAnswer>(path, 15_000, initial);
   const news = useLive<AlertsAnswer>("/api/alerts", 60_000, alerts);
@@ -48,7 +50,9 @@ export function StationScreen({
           <Trains
             key={line}
             lineId={line}
-            trains={data.trains.filter(({ platform }) => platform.lineId === line)}
+            trains={leaving(data.trains, station).filter(
+              ({ platform }) => platform.lineId === line,
+            )}
             now={now}
           />
         ))}

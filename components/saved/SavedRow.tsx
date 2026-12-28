@@ -9,6 +9,7 @@ import { minutesUntil } from "@/lib/time";
 import type { AlertsAnswer, LineStatus, StationAnswer, StopAnswer } from "@/lib/types";
 import { LINE_STATES } from "../lines/states";
 import { stillComing } from "../places/arrivals";
+import { leaving } from "../places/stations";
 import { LineDot, Mark, RouteBadge } from "../ui";
 import { nextTrains, routeStatus } from "./next";
 
@@ -79,7 +80,7 @@ function SavedStation({ place }: { place: SavedPlace }) {
     `/api/stations/${encodeURIComponent(place.id)}`,
     30_000,
   );
-  const next = nextTrains(data?.trains ?? []);
+  const next = nextTrains(data ? leaving(data.trains, data.station) : []);
   const live = data?.trains.some(({ feed }) => feed.state === "live");
   return (
     <Line place={place} busy={loading}>

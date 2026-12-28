@@ -1,4 +1,5 @@
 import type { Mode, SearchAnswer } from "@/lib/types";
+import { stationName } from "../places/stations";
 
 export interface Result {
   kind: "route" | "station" | "stop";
@@ -33,8 +34,8 @@ export function resultsOf(answer: SearchAnswer, modes: Modes): Result[] {
         kind: "station",
         id,
         href: `/stations/${encodeURIComponent(id)}`,
-        name,
-        detail: "Station",
+        name: stationName(name),
+        detail: null,
         routes: lineIds.map((line) => ({ id: line, mode: "subway" })),
       }),
     ),
