@@ -1,3 +1,4 @@
+import { isWatched } from "@/lib/commutes/window";
 import { MINUTE } from "@/lib/time";
 import type { Alert, Commute } from "@/lib/types";
 import { disruptionsFor } from "./check";
@@ -8,7 +9,6 @@ import {
   disruptionMessage,
   endings,
   type Hit,
-  isWatched,
   newHits,
   type Told,
 } from "./notifier-rules";
@@ -77,7 +77,7 @@ async function sendClears(told: Told[], alerts: Alert[], commutes: Owned[], now:
 async function sendDisruptions(told: Told[], alerts: Alert[], commutes: Owned[], now: Date) {
   const hits: Hit[] = [];
   for (const commute of commutes.filter((one) => isWatched(one, now)))
-    for (const alert of await disruptionsFor(commute, alerts))
+    for (const alert of await disruptionsFor(commute, alerts, now))
       hits.push({ userId: commute.userId, commute, alert });
   let sent = 0;
   for (const hit of newHits(hits, told)) {

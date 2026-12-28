@@ -1,30 +1,13 @@
-import { withRoutes } from "@/lib/commutes/reason";
-import { addDays, atToronto, MINUTE, minutesOf, toronto, weekdayOf } from "@/lib/time";
-import type { Alert, AlertKind, Commute } from "@/lib/types";
+import type { Alert, Commute } from "@/lib/types";
+import type { Disruption } from "./check";
 import type { Message } from "./push";
 
-const LEAD = 60;
 export const GOOD_CHECKS = 3;
-
-/** From an hour before it starts until it ends, on its days. A day is the one the commute starts on. */
-export function isWatched(commute: Pick<Commute, "days" | "start" | "end">, now: Date): boolean {
-  const start = minutesOf(commute.start);
-  const end = minutesOf(commute.end) + (minutesOf(commute.end) <= start ? 1440 : 0);
-  // Yesterday's can still be on after midnight, and tomorrow's can start before it.
-  return [-1, 0, 1].some((days) => {
-    const date = addDays(toronto(now).date, days);
-    return (
-      commute.days.includes(weekdayOf(date)) &&
-      +now >= +atToronto(date, start) - LEAD * MINUTE &&
-      +now < +atToronto(date, end)
-    );
-  });
-}
 
 export interface Hit {
   userId: string;
   commute: Commute;
-  alert: Alert;
+  alert: Disruption;
 }
 
 /** An alert someone was told about. It has a key for each name it went by. */
@@ -70,24 +53,12 @@ export function endings(
   });
 }
 
-const WORDS: Partial<Record<AlertKind, string>> = {
-  closure: "no service",
-  bypass: "trains pass a station",
-  detour: "detour",
-  delay: "delay",
-};
-
-export function disruptionMessage({ commute, alert }: Hit): Message {
-  const rides = commute.steps.filter((step) => step.kind === "ride");
-  const hit = rides.filter(({ routeId }) => alert.routeIds.includes(routeId));
-  const labels = hit.map(({ mode, routeId }) => (mode === "subway" ? `Line ${routeId}` : routeId));
-  return {
-    title: `${commute.name}: ${WORDS[alert.kind] ?? "disrupted"}`,
-    body: withRoutes(alert.title, [...new Set(labels)]),
-    path: `/commutes/${commute.id}`,
-    tag: alert.id,
-  };
-}
+export const disruptionMessage = ({ commute, alert }: Hit): Message => ({
+  title: `${commute.name}: ${alert.effect === "disrupted" ? "disrupted" : "may be slower"}`,
+  body: alert.reason,
+  path: `/commutes/${commute.id}`,
+  tag: alert.id,
+});
 
 /** It takes the place of the message about the disruption. */
 export const clearMessage = (told: Told, commuteName: string): Message => ({
