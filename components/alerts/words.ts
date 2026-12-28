@@ -14,11 +14,14 @@ export const ALERT_KINDS: Record<AlertKind, { word: string; tone: Tone }> = {
 
 const DAY = 86_400_000;
 
-/** "7:12 am" today, "Tuesday at 7:12 am" within a week, and "Dec 9" further away. */
+/** "7:12 am" today, "Tuesday at 7:12 am" within a week, then "Dec 9", and "Dec 9, 2022" in another year. */
 function moment(at: string, now: number): string {
-  if (toronto(at).date === toronto(now).date) return clock(at);
+  const { date } = toronto(at);
+  const today = toronto(now).date;
+  if (date === today) return clock(at);
   if (Math.abs(Date.parse(at) - now) < 6 * DAY) return `${dayName(at)} at ${clock(at)}`;
-  return dayAndMonth(at);
+  const year = date.slice(0, 4);
+  return year === today.slice(0, 4) ? dayAndMonth(at) : `${dayAndMonth(at)}, ${year}`;
 }
 
 /** "Since 7:12 am, until 10:00 pm". Null when neither end is known. */

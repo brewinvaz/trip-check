@@ -13,6 +13,11 @@ describe("when an alert applies", () => {
     expect(whenOf(alert, now)).toBe("Since Dec 9, until Tuesday at 10:00 pm");
   });
 
+  it("gives the year when it isn't this one", () => {
+    const museum = { startsAt: "2022-12-09T12:30:00Z", endsAt: null };
+    expect(whenOf(museum, now)).toBe("Since Dec 9, 2022");
+  });
+
   it("says when one starts", () => {
     expect(whenOf({ startsAt: "2026-12-29T04:00:00Z", endsAt: null }, now)).toBe("Starts 11:00 pm");
   });
