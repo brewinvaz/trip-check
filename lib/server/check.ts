@@ -3,6 +3,7 @@ import { type Hit, hitOf, isActive, worstOf } from "@/lib/commutes/hits";
 import { withRoutes } from "@/lib/commutes/reason";
 import { decide, labelsOf, type RideState } from "@/lib/commutes/verdict";
 import { windowOf } from "@/lib/commutes/window";
+import { MINUTE } from "@/lib/time";
 import type { Alert, Commute, Ride, RideReport, Verdict } from "@/lib/types";
 import { getAlerts } from "./feeds";
 import { liveRide } from "./live-rides";
@@ -84,12 +85,21 @@ async function timesOf(
   };
 }
 
-/** When the first ride with nothing coming is next due. The timetable has no such times for trains. */
+/** Some routes rest at weekends, so tomorrow isn't always far enough. */
+const DAYS_AHEAD = 6;
+const DAY = 24 * 60 * MINUTE;
+
+/** When the first ride with nothing coming is next due. */
 async function nextDue(states: RideState[], now: Date): Promise<Verdict["nextScheduled"]> {
   const ride = states.find(({ coming }) => coming.length === 0)?.plan.ride;
-  if (!ride || ride.mode === "subway") return null;
-  const [at] = await nextScheduled(ride.fromId, ride.routeId, ride.directionId, now, 1);
-  return at ? { routeId: ride.routeId, at } : null;
+  if (!ride) return null;
+  const { fromId, routeId, directionId } = ride;
+  for (let day = 0; day < DAYS_AHEAD; day++) {
+    const after = new Date(now.getTime() + day * DAY);
+    const [at] = await nextScheduled(fromId, routeId, directionId, after, 1);
+    if (at) return { routeId, at };
+  }
+  return null;
 }
 
 export interface Disruption extends Alert {
