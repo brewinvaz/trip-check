@@ -23,7 +23,7 @@ It's for anyone whose day falls apart when one bus doesn't come. They don't need
 
 ## What works
 
-- **Commutes.** Build a trip from rides, walks and changes on buses, streetcars and all five lines. Home says whether it's okay, slower, disrupted or not running, why, the latest you can leave, and about when you'd arrive. When the live data is missing, it says it can't tell. The way back is one tap.
+- **Commutes.** Build a trip from rides, walks and changes on buses, streetcars and all five lines. Home says whether it's okay, slower, disrupted or not running, why, the latest you can leave, and about when you'd arrive. When the live data is missing, it says it can't tell. When a trip is disrupted, it suggests another direct bus or streetcar, if one is running. The way back is one tap.
 - **Notifications.** A disruption on a commute reaches your phone once, and an "all clear" follows. A commute can also tell you when it's time to leave. A test notification has arrived on a real Android phone.
 - **Live map.** Every bus and streetcar, coloured by type, lateness or how full it is, with subway trains as estimates. Tap a vehicle or a train to see its next stops, and show Bike Share docks and road closures.
 - **Stops, stations and routes.** Next arrivals, cancelled trips, bunches and long gaps, first and last trips, step-free access, and a departure board for a big screen.
@@ -37,7 +37,7 @@ It's for anyone whose day falls apart when one bus doesn't come. They don't need
 - **Offline mode and a 3D ride-along** aren't built. With no connection, the app says so and shows no old times. More ideas are on the project board for later.
 - **Trains on the map are estimates.** The TTC doesn't publish where trains are, so they come from next-train times, and some jump when new times arrive.
 - **Many subway trips at once.** The TTC's next-train service takes about 20 requests a minute. Past that, some trips say "We can't tell right now" for a moment.
-- **Tested only with made-up data:** a live feed that goes down, an alert that hasn't started, and a cancelled trip. None of them happened during testing.
+- **Tested only with made-up data:** a live feed that goes down, an alert that hasn't started, a cancelled trip, and another way around a closure. None of them came up on a commute during testing.
 - **Not tested:** notifications on an iPhone, and the "time to leave" one on a real phone.
 
 ## Run it
