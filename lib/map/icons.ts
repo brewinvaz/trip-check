@@ -8,7 +8,7 @@ const RADIUS = 11;
 /** Where the point leaves the disc. */
 const SHOULDER = 0.905;
 
-function canvas(): CanvasRenderingContext2D {
+export function canvas(): CanvasRenderingContext2D {
   const element = document.createElement("canvas");
   element.width = SIZE * SCALE;
   element.height = SIZE * SCALE;
@@ -19,7 +19,7 @@ function canvas(): CanvasRenderingContext2D {
   return pen;
 }
 
-const picture = (pen: CanvasRenderingContext2D) =>
+export const picture = (pen: CanvasRenderingContext2D) =>
   pen.getImageData(0, 0, SIZE * SCALE, SIZE * SCALE);
 
 /** A disc, with a point on top when we know which way it is going. */
