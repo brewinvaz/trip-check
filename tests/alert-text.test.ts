@@ -12,6 +12,13 @@ describe("plain", () => {
       "Subway trains will move slower than usual northbound from St Andrew to Osgoode stations while we work on track issues Thank you for your patience.";
     expect(plain(text)).toBe("Slower trains northbound from St Andrew to Osgoode");
   });
+  test("ends before the thanks, whatever comes after them", () => {
+    const text =
+      "Delays between Mount Dennis and Forest Hill stations while the maintainer fixes a signal issue Thank you for your patience. Line 5 is owned by Metrolinx.";
+    expect(plain(text)).toBe(
+      "Delays between Mount Dennis and Forest Hill stations while the maintainer fixes a signal issue",
+    );
+  });
   test("drops equipment codes and thanks", () => {
     expect(plain("Elevator 4B1L out of service. Thank you for your understanding.")).toBe(
       "Elevator out of service",
