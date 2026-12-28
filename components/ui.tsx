@@ -117,8 +117,8 @@ export function Chip({
       aria-pressed={on}
       {...rest}
       className={join(
-        "inline-flex min-h-10 flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] border border-line bg-inner px-3.5 text-sm",
-        on ? "picked font-semibold" : "font-medium",
+        "inline-flex min-h-11 flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] border px-3.5 text-sm",
+        on ? "picked font-semibold" : "border-line bg-inner font-medium",
         className,
       )}
     >
@@ -148,7 +148,7 @@ export function Segments<T extends string | number>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={join(
-            "min-h-10 min-w-0 flex-1 truncate rounded-[11px] px-2.5 text-sm",
+            "min-h-11 min-w-0 flex-1 truncate rounded-[11px] px-2.5 text-sm",
             option.value === value ? "bg-teal/15 font-semibold text-teal" : "font-medium",
           )}
         >
