@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Route, RoutePath, Stop, Vehicle } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Card, Crowding, Lateness, RouteBadge, TextButton } from "../ui";
 import { streetsOf, vehicleWord } from "./spacing";
 
@@ -38,7 +39,7 @@ export function StopList({
           const branch = (path.minutes[n] ?? 0) + 1 < (path.minutes[n - 1] ?? 0);
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: a loop passes the same stop twice
-            <li key={`${id}-${n}`} className="relative flex min-h-11 gap-3">
+            <li key={`${id}-${n}`} className="opens -mx-2 flex min-h-11 gap-3 rounded-xl px-2">
               <Rail
                 mode={route.mode}
                 first={n === 0}
@@ -47,7 +48,7 @@ export function StopList({
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
                 <Link
                   href={`/stops/${id}`}
-                  className="flex min-h-11 min-w-0 grow flex-col justify-center text-ink no-underline"
+                  className="opener flex min-h-11 min-w-0 grow flex-col justify-center text-ink no-underline"
                 >
                   {parts.cross}
                   {turned && <span className="text-[13px] text-mute">on {parts.street}</span>}
@@ -57,12 +58,13 @@ export function StopList({
                     </span>
                   )}
                 </Link>
-                <span className="ml-auto grid justify-items-end">
+                <span className="relative z-10 ml-auto grid justify-items-end gap-1 empty:hidden">
                   {vehiclesAt.get(id)?.map((vehicle) => (
                     <VehicleLink key={vehicle.id} vehicle={vehicle} />
                   ))}
                 </span>
               </div>
+              <Arrow className="self-center" />
             </li>
           );
         })}
@@ -82,7 +84,7 @@ function VehicleLink({ vehicle }: { vehicle: Vehicle }) {
   return (
     <Link
       href={`/vehicles/${vehicle.id}`}
-      className="flex min-h-11 items-center gap-2.5 no-underline"
+      className="opens my-0.5 flex min-h-11 items-center gap-2 rounded-[14px] border border-line bg-inner px-2 no-underline"
     >
       <span className="sr-only">Vehicle {vehicle.id}</span>
       <Crowding level={vehicle.crowding} />

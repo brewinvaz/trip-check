@@ -1,4 +1,5 @@
 import type { Direction, RouteHours } from "@/lib/types";
+import { Fold } from "../Arrow";
 import { Card, Mark } from "../ui";
 import { type DayPart, dayText, hoursText } from "./hours";
 
@@ -25,9 +26,12 @@ export function HoursCard({
       </dl>
       {parts.length > 0 && (
         <details className="mt-1 -mb-3">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm [&::-webkit-details-marker]:hidden">
+          <summary className="opens -mx-2 flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-2 text-sm [&::-webkit-details-marker]:hidden">
             <span className="font-semibold text-teal">Through the day</span>
-            {scheduled}
+            <span className="flex items-center gap-2">
+              {scheduled}
+              <Fold />
+            </span>
           </summary>
           <dl className="grid gap-1.5 pb-3 text-sm">
             {parts.map(({ name, every }) => (
