@@ -2,7 +2,8 @@ import type { AlertKind } from "@/lib/types";
 
 /** The feeds put "501 Queen:" or "Line 1 Yonge-University:" before what they say. */
 const ABOUT = /^(?:Line )?(\d+)[A-Z]?\b[^:.]{0,60}: */;
-const THANKS = /[\s.]*\bthank you for your (?:patience|understanding|cooperation)\W*$/i;
+/** What follows the thanks is about who owns the line. */
+const THANKS = /[\s.]*\bthank you for your (?:patience|understanding|cooperation)\b.*$/i;
 /** "Elevator 4B1L": riders don't know these codes. */
 const CODE = /\b(Elevator|Escalator) (?=[\w-]*\d)[\w-]+/g;
 const SLOW = /^Subway trains will move slower than usual (.+?) stations?\b.*$/i;
