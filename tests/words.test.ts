@@ -7,6 +7,7 @@ import {
   departures,
   greeting,
   isOvernight,
+  leaveLines,
   scheduledText,
   tripText,
   walkText,
@@ -60,6 +61,27 @@ describe("the words around a commute", () => {
     expect(text("2026-12-28T14:12:00Z")).toBe("The next 504 is scheduled for 9:12 am.");
     expect(text("2026-12-29T10:12:00Z")).toBe("The next 504 is scheduled for 5:12 am tomorrow.");
     expect(scheduledText(verdict({ nextScheduled: null }), now)).toBeNull();
+  });
+});
+
+describe("when to leave", () => {
+  const arrival = { leaveAt: "", arriveAt: "", text: "Leave now and you'd arrive about 8:20" };
+  const leaveBy = (at: string, late = false) => ({ at, about: false, late, text: "Leave by" });
+  const lines = (part: Partial<Verdict>) => leaveLines(verdict(part), { end: "09:00" }, now);
+
+  it("puts the latest time first, and says so when it is too late", () => {
+    const soon = "2026-12-28T12:50:00Z";
+    expect(lines({ arrival, leaveBy: leaveBy(soon) })).toEqual(["Leave by", arrival.text]);
+    expect(lines({ arrival, leaveBy: leaveBy("2026-12-28T12:42:00Z", true) })).toEqual([
+      "Leave by",
+      "It's too late to arrive by 9:00",
+    ]);
+  });
+
+  it("holds nobody back with a time that is unknown or has gone by", () => {
+    expect(lines({ arrival, leaveBy: null })).toEqual([arrival.text]);
+    expect(lines({ arrival, leaveBy: leaveBy("2026-12-28T12:41:00Z") })).toEqual([arrival.text]);
+    expect(lines({ arrival: null, leaveBy: null })).toEqual([]);
   });
 });
 

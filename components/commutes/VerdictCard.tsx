@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { Card, RouteBadge, Status, VERDICTS } from "@/components/ui";
-import { aboutClock, clockOf, departures, scheduledText } from "@/lib/client/words";
+import { aboutClock, clockOf, departures, leaveLines, scheduledText } from "@/lib/client/words";
 import { clock, shortClock } from "@/lib/time";
 import type { CommuteAnswer, Verdict } from "@/lib/types";
 import { TripRibbon } from "./TripRibbon";
@@ -22,6 +22,7 @@ export function VerdictCard({
 }) {
   const { tone, word } = VERDICTS[verdict.level];
   const later = scheduledText(verdict, now);
+  const [leave, then] = leaveLines(verdict, commute, now);
   return (
     <Card tone={tone} className={`p-[22px] ${href ? "opens" : ""}`}>
       <div className="flex items-center justify-between gap-3">
@@ -49,7 +50,8 @@ export function VerdictCard({
             </p>
           ))}
           {later && <p>{later}</p>}
-          {verdict.arrival && <p>{keepTogether(verdict.arrival.text)}</p>}
+          {leave && <p className={then ? "font-medium" : ""}>{keepTogether(leave)}</p>}
+          {then && <p className="text-mute">{keepTogether(then)}</p>}
         </div>
       </div>
       <div className="mt-5">

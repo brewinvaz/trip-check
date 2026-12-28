@@ -69,6 +69,19 @@ export function scheduledText({ nextScheduled }: Verdict, now: number): string |
   return `The next ${routeId} is scheduled for ${clock(at)}${day === "today" ? "" : ` ${day}`}.`;
 }
 
+/** The latest time to leave, then when they'd arrive if they left now. Two lines, late or not. */
+export function leaveLines(
+  { arrival, leaveBy }: Verdict,
+  { end }: Pick<CommuteInput, "end">,
+  now: number,
+): string[] {
+  if (!arrival) return [];
+  // An answer that is no longer fresh, such as on a phone without a connection, can't hold anyone back.
+  if (!leaveBy || Date.parse(leaveBy.at) + MINUTE <= now) return [arrival.text];
+  if (!leaveBy.late) return [leaveBy.text, arrival.text];
+  return [leaveBy.text, `It's too late to arrive by ${clockOf(end).slice(0, -3)}`];
+}
+
 export interface Departures {
   first: string;
   /** "min", unless the first one says it all by itself. */
