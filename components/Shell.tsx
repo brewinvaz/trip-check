@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { paint, paintBar } from "@/lib/client/theme";
 import { Icon, type IconName } from "./Icon";
 import { MapFloats } from "./map/MapFloats";
@@ -65,6 +65,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const wide = useWide();
   const onMap = path === "/map" || path.startsWith("/vehicles/");
+
+  // The browser draws the page itself when an address has nothing behind it, and skips the script in <head>.
+  useLayoutEffect(() => {
+    if (!document.documentElement.dataset.theme) paint();
+  }, []);
 
   useEffect(() => {
     paintBar();
