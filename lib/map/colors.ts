@@ -112,7 +112,7 @@ export const PALETTES: Record<MapTheme, Palette> = {
 
 const FULLNESS = { seats: "good", few: "late", full: "bad" } as const;
 
-/** On time is 1 minute early to 5 late, and very late is over 15. */
+/** On time is 1 minute early to 5 late, and very late is over 10. */
 export function toneOf(vehicle: Vehicle, by: ColourBy): Tone {
   if (by === "full") return vehicle.crowding ? FULLNESS[vehicle.crowding] : "unsure";
   if (by === "late") {
@@ -120,7 +120,7 @@ export function toneOf(vehicle: Vehicle, by: ColourBy): Tone {
     if (late === null) return "unsure";
     if (late < -60) return "early";
     if (late <= 300) return "good";
-    return late <= 900 ? "late" : "bad";
+    return late <= 600 ? "late" : "bad";
   }
   return vehicle.mode === "streetcar" ? "car" : "bus";
 }
