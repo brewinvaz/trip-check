@@ -105,6 +105,9 @@ export const dayName = (at: Date | string | number) => longDay.format(new Date(a
 export const dayAndMonth = (at: Date | string | number) =>
   dateFormat.format(new Date(at)).replace(".", "");
 
+/** With its part of a minute, for adding up. Whole minutes are only for showing. */
+export const exactMinutesUntil = (at: string, now: number) => (Date.parse(at) - now) / MINUTE;
+
 /** Whole minutes from now, never below 0. */
 export const minutesUntil = (at: string, now = Date.now()) =>
   Math.max(0, Math.floor((Date.parse(at) - now) / MINUTE));

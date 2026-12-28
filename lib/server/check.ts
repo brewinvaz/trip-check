@@ -5,7 +5,7 @@ import { leaveBy, leaveByText } from "@/lib/commutes/leave-by";
 import { withRoutes } from "@/lib/commutes/reason";
 import { decide, labelsOf, type RideState } from "@/lib/commutes/verdict";
 import { windowOf } from "@/lib/commutes/window";
-import { MINUTE, minutesUntil } from "@/lib/time";
+import { exactMinutesUntil, MINUTE } from "@/lib/time";
 import type { Alert, Commute, Ride, RideReport, Verdict } from "@/lib/types";
 import { getAlerts } from "./feeds";
 import { liveRide } from "./live-rides";
@@ -75,7 +75,7 @@ async function timesOf(
       toName: plan.toName,
       towards: plan.towards,
       minutes: minutes === null ? null : Math.round(minutes),
-      next: i === 0 ? coming : (times?.next ?? []),
+      next: i === 0 ? coming.map(Math.floor) : (times?.next ?? []),
       every: i === 0 ? null : (times?.every ?? null),
       trouble: trouble[i] ?? null,
     };
@@ -106,7 +106,7 @@ async function dueUntil([first]: RideState[], now: Date, until: Date): Promise<n
   const off = offTimes(first);
   return (await departuresFor(first.plan.ride, now, until))
     .filter((at) => !off.has(Date.parse(at)))
-    .map((at) => minutesUntil(at, now.getTime()));
+    .map((at) => exactMinutesUntil(at, now.getTime()));
 }
 
 /** The timetable still has the ones that were cancelled. */

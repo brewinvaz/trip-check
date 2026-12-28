@@ -18,6 +18,7 @@ export interface RideState {
   plan: RidePlan;
   feed: FeedStatus;
   /** Minutes from now until the next departures, soonest first. */
+  /** Not rounded, so that the same departure always adds up to the same time. */
   coming: number[];
   /** When the ones that were cancelled were due, soonest first. */
   cancelled?: string[];
@@ -69,7 +70,7 @@ export function decide(
 
 /** Only the first wait counts: nobody is waiting for a later ride yet. */
 function longWait(first: RideState | undefined): string | null {
-  const wait = first?.feed.state === "live" ? first.coming[0] : undefined;
+  const wait = first?.feed.state === "live" ? first.coming.map(Math.floor)[0] : undefined;
   if (!first || wait === undefined || wait <= LONG_WAIT) return null;
   return `${first.plan.label}: The next one from ${first.plan.fromName} is ${wait} min away`;
 }

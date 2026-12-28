@@ -1,5 +1,5 @@
 import type { RideState } from "@/lib/commutes/verdict";
-import { minutesUntil } from "@/lib/time";
+import { exactMinutesUntil } from "@/lib/time";
 import type { Arrival, FeedStatus, Ride } from "@/lib/types";
 import { getArrivals, getTrainTimes } from "./feeds";
 import { planRide } from "./plans";
@@ -42,7 +42,7 @@ async function vehicles(ride: Ride, now: Date): Promise<Live> {
   return {
     feed,
     cancelled: off.map(({ at }) => at),
-    coming: going.map(({ at }) => minutesUntil(at, now.getTime())),
+    coming: going.map(({ at }) => Math.max(0, exactMinutesUntil(at, now.getTime()))),
     towards: going[0]?.towards,
   };
 }

@@ -99,14 +99,14 @@ beforeEach(() => {
 
 describe("checking a commute", () => {
   it("brings the live times, the timetable and the rules together", async () => {
-    // The 504 at 8:04 takes 12 minutes. With 3 for the change that is 8:19, for the train at 8:21.
+    // The 504 at 8:04:30 takes 12 minutes. With 3 for the change that is 8:19:30, for the train at 8:21.
     expect(await checkCommute(commute, now)).toMatchObject({
       level: "ok",
       headline: "Yes, your trip looks okay",
       reasons: [],
       rides: [
         { fromName: "King St at Parliament St", next: [4], minutes: 12, every: null },
-        { fromName: "King", toName: "Osgoode", towards: "Vaughan", next: [2, 6], minutes: 6 },
+        { fromName: "King", toName: "Osgoode", towards: "Vaughan", next: [1, 5], minutes: 6 },
       ],
       arrival: { text: "Leave now and you'd arrive about 8:32, 28 min early" },
       nextScheduled: null,

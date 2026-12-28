@@ -89,6 +89,18 @@ describe("the latest you can leave", () => {
     expect(found?.at).toEqual(at("08:05"));
   });
 
+  it("is the same for the same departure, whenever it is checked", async () => {
+    for (const leaves of ["08:20:00", "08:20:30", "08:20:59"]) {
+      const departure = Date.parse(`2026-12-28T${leaves}-05:00`);
+      for (let second = 0; second < 600; second += 7) {
+        const now = new Date(eight.getTime() + second * 1000 + 123);
+        const trip = [walk(4), ride([(departure - now.getTime()) / 60_000], 15)];
+        const found = await by(trip, "08:45", [], now);
+        expect(found).toMatchObject({ at: at("08:16"), about: false, late: false });
+      }
+    }
+  });
+
   it("is the same as trying every minute", async () => {
     let seed = 7;
     const upTo = (most: number) => {

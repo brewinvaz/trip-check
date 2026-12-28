@@ -1,4 +1,4 @@
-import { clock, MINUTE } from "@/lib/time";
+import { clock, exactMinutesUntil } from "@/lib/time";
 import type { RideTimes } from "./arrival";
 import type { RideState } from "./verdict";
 
@@ -16,7 +16,7 @@ export function cancelledNotes(rides: RideState[], times: (RideTimes | null)[], 
     if (there === undefined) return [];
     const next = coming.find((minutes) => minutes >= there) ?? there + SOON;
     const missed = cancelled.find((at) => {
-      const minutes = (Date.parse(at) - now.getTime()) / MINUTE;
+      const minutes = exactMinutesUntil(at, now.getTime());
       return minutes >= there && minutes < Math.min(next, there + SOON);
     });
     return missed ? [`${plan.label}: the ${clock(missed)} is cancelled`] : [];
