@@ -127,7 +127,10 @@ export function StationCard({ id, initial, every }: Props<StationAnswer>) {
               end={
                 <span className="font-semibold tabular-nums">
                   {feed.state === "live" && minutes.length
-                    ? `${minutes.slice(0, 3).join(", ")} min`
+                    ? `${minutes
+                        .slice(0, 3)
+                        .map((minute) => (minute < 1 ? "Due" : minute))
+                        .join(", ")} min`
                     : "No live times"}
                 </span>
               }
