@@ -72,7 +72,7 @@ export function LineScreen({
           </div>
         </Card>
       )}
-      <Disruptions {...shared} />
+      {alerts?.feed.state === "live" && <Disruptions {...shared} />}
       <DirectionSwitch
         options={([0, 1] as const).map((id) => ({ id, label: `To ${line.towards[id]}` }))}
         value={direction}
