@@ -1,6 +1,7 @@
 import type {
   AlertsAnswer,
   Arrival,
+  Dock,
   FeedStatus,
   LineStatus,
   OnTime,
@@ -11,6 +12,7 @@ import type {
   VehicleDetail,
 } from "@/lib/types";
 
+export { getStationAnswer, getStopAnswer } from "./feeds/places";
 export { getVehicles } from "./feeds/vehicles";
 
 const down: FeedStatus = { state: "down", updatedAt: null };
@@ -46,4 +48,8 @@ export const getOnTime = async (): Promise<OnTime> => ({
   onTime: 0,
   late: 0,
   veryLate: 0,
+});
+export const getDocks = async (): Promise<{ feed: FeedStatus; docks: Dock[] }> => ({
+  feed: down,
+  docks: [],
 });
