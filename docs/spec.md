@@ -61,7 +61,7 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **Closed parts** of a subway line are grey and dashed. **Bike Share docks and road closures** are off until switched on.
 - **Lines:** 1, 2, 4, 5 and 6 are each normal, slow zones, disrupted, or "can't tell" when the feed isn't live.
 - **Saved places** stay in the browser and need no account.
-- **Location** is asked for after a tap, sent once and not kept.
+- **Location** is asked for after a tap, sent once and not kept. A walk is the straight line and a quarter more, at 80 m a minute.
 
 ## Left out, and why
 
