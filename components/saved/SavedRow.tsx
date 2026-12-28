@@ -11,7 +11,7 @@ import { Arrow } from "../Arrow";
 import { LINE_STATES } from "../lines/states";
 import { clockOrDay, firstScheduled, stillComing } from "../places/arrivals";
 import { leaving } from "../places/stations";
-import { LineDot, Mark, RouteBadge } from "../ui";
+import { LineDot, Mark, Next, RouteBadge } from "../ui";
 import { nextTrains, routeStatus } from "./next";
 
 /** The second line keeps its height while it loads, so the list never moves. */
@@ -50,7 +50,7 @@ function Soon({ badge, minutes }: { badge: ReactNode; minutes: number }) {
     <span className="inline-flex items-center gap-2">
       {badge}
       <b className="font-semibold text-[17px] tabular-nums">
-        {minutes < 1 ? "Due" : minutes}
+        <Next value={minutes} />
         {minutes >= 1 && <span className="font-normal text-mute text-sm"> min</span>}
       </b>
     </span>

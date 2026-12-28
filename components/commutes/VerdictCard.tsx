@@ -5,6 +5,7 @@ import { Card, RouteBadge, Status, VERDICTS } from "@/components/ui";
 import { aboutClock, clockOf, departures, leaveLines, scheduledText } from "@/lib/client/words";
 import { clock, shortClock } from "@/lib/time";
 import type { CommuteAnswer, Verdict } from "@/lib/types";
+import { Next } from "../ui";
 import { TripRibbon } from "./TripRibbon";
 
 /** The answer, large enough to read at arm's length, then why, then the trip. */
@@ -114,7 +115,9 @@ export function NextUp({ verdict }: { verdict: Verdict }) {
         <span
           className={`flex min-w-0 flex-none items-baseline gap-3 ${trouble === "disrupted" ? "text-mute" : ""}`}
         >
-          <b className="font-semibold text-[30px] leading-none tracking-[-.04em]">{times.first}</b>
+          <b className="font-semibold text-[30px] leading-none tracking-[-.04em]">
+            <Next value={times.first} />
+          </b>
           <span className="text-mute">{times.later ?? times.unit}</span>
         </span>
       ) : (

@@ -5,7 +5,17 @@ import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import { ago, clock, MINUTE, minutesUntil } from "@/lib/time";
 import type { VehicleDetail } from "@/lib/types";
-import { ButtonLink, Crowding, Failed, FeedNote, Lateness, Minutes, Note, RouteBadge } from "../ui";
+import {
+  ButtonLink,
+  Crowding,
+  Failed,
+  FeedNote,
+  Lateness,
+  Minutes,
+  Next,
+  Note,
+  RouteBadge,
+} from "../ui";
 import { nounFor, speedWords } from "./words";
 
 /** Vehicles report about every 20 seconds, so this long without one means that it has moved on. */
@@ -127,7 +137,7 @@ export function Soon({ at, now }: { at: string; now: number }) {
   return (
     <>
       <b className="font-semibold text-[44px] tabular-nums leading-none tracking-[-.04em]">
-        {minutes < 1 ? "Due" : minutes}
+        <Next value={minutes} />
       </b>
       <span className="flex-none">{minutes < 1 ? "at" : "min to"}</span>
     </>
