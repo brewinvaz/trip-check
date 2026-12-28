@@ -1,4 +1,11 @@
-import { type Asker, later, type Request, readNextTrains, spend } from "@/lib/feeds/next-trains";
+import {
+  type Asker,
+  later,
+  type Request,
+  readNextTrains,
+  serviceStatus,
+  spend,
+} from "@/lib/feeds/next-trains";
 import { DOWN, VEHICLES_FRESH } from "@/lib/feeds/status";
 import type { FeedStatus, Platform, Station, TrainTimes } from "@/lib/types";
 import { download, report } from "./source";
@@ -74,6 +81,13 @@ export const liveAt = (at: number): FeedStatus => ({
   state: "live",
   updatedAt: new Date(at).toISOString(),
 });
+
+/** Told from what riders asked for. It never asks for anything itself. */
+export function getNextTrainStatus(): FeedStatus {
+  const answered = Math.max(0, ...[...state.answers.values()].map(({ at }) => at));
+  const failed = Math.max(0, ...state.failed.values());
+  return serviceStatus(answered, failed, VEHICLES_FRESH, Date.now());
+}
 
 /** One entry for each platform that people can leave from. At the end of a line, trains only arrive. */
 export const getTrainTimes = (station: Station): Promise<TrainTimes[]> =>

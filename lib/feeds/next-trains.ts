@@ -1,3 +1,6 @@
+import type { FeedStatus } from "@/lib/types";
+import { statusAt } from "./status";
+
 /** The next-train service allows about 20 requests a minute, and trains on the map may use 15 of them. */
 const LIMIT = 20;
 const MAP_LIMIT = 15;
@@ -35,3 +38,18 @@ export function readNextTrains(body: unknown): number[] {
 /** The same trains `age` milliseconds later. Those that must have left are gone. */
 export const later = (minutes: number[], age: number): number[] =>
   minutes.map((minute) => Math.round(minute - age / MINUTE)).filter((minute) => minute >= 0);
+
+/**
+ * How the service is doing, by when it last answered and last failed (0 for never). Nobody may have
+ * asked for a while, and then its answers are just old.
+ */
+export function serviceStatus(
+  answered: number,
+  failed: number,
+  maxAge: number,
+  now: number,
+): FeedStatus {
+  const status = statusAt(answered, maxAge, now);
+  if (failed > answered) return { ...status, state: "down" };
+  return answered ? status : { state: "stale", updatedAt: null };
+}

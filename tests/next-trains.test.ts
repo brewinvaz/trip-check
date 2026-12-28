@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { type Asker, later, type Request, readNextTrains, spend } from "@/lib/feeds/next-trains";
+import {
+  type Asker,
+  later,
+  type Request,
+  readNextTrains,
+  serviceStatus,
+  spend,
+} from "@/lib/feeds/next-trains";
 
 const now = Date.parse("2026-12-28T21:00:00Z");
 
@@ -36,4 +43,13 @@ test("no trains is an answer, but something else than a list isn't", () => {
 test("an answer that is used again counts down", () => {
   expect(later([0, 2, 5], 0)).toEqual([0, 2, 5]);
   expect(later([0, 2, 5], 61_000)).toEqual([1, 4]);
+});
+
+test("the service is as fresh as what riders last asked for", () => {
+  const status = (answered: number, failed: number) =>
+    serviceStatus(answered, failed, 90_000, now).state;
+  expect(status(now - 10_000, 0)).toBe("live");
+  expect(status(now - 10_000, now - 5_000)).toBe("down");
+  expect(status(now - 91_000, 0)).toBe("stale");
+  expect(serviceStatus(0, 0, 90_000, now)).toEqual({ state: "stale", updatedAt: null });
 });
