@@ -1,0 +1,51 @@
+import type { LonLat } from "@/lib/types";
+
+export interface Padding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface View {
+  center: LonLat;
+  zoom: number;
+}
+
+/** The app's wide layout starts here (64rem). */
+const WIDE = 1024;
+
+/** Room for what floats over the map: the rail and panel, or a phone's search and sheet. */
+export function paddingFor(width: number, height: number, sheet: boolean): Padding {
+  if (width >= WIDE) return { top: 84, right: 84, bottom: 40, left: 572 };
+  const bottom = Math.min(sheet ? 420 : 200, height * 0.48);
+  return { top: Math.min(170, height * 0.2), right: 24, bottom, left: 24 };
+}
+
+/** Downtown, where most of it happens. */
+export const startView = (width: number): View =>
+  width >= WIDE
+    ? { center: [-79.392, 43.6605], zoom: 12.55 }
+    : { center: [-79.389, 43.6625], zoom: 12.35 };
+
+export type Box = [LonLat, LonLat];
+
+export function boxAround(shapes: LonLat[][]): Box | null {
+  const points = shapes.flat();
+  if (!points.length) return null;
+  const box: Box = [
+    [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY],
+    [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY],
+  ];
+  for (const [lon, lat] of points) {
+    box[0] = [Math.min(box[0][0], lon), Math.min(box[0][1], lat)];
+    box[1] = [Math.max(box[1][0], lon), Math.max(box[1][1], lat)];
+  }
+  return box;
+}
+
+/** Toronto and what is just outside it. */
+export const LIMITS: Box = [
+  [-80.05, 43.35],
+  [-78.75, 44.1],
+];

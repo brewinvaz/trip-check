@@ -9,6 +9,8 @@ export interface Focus {
   stopId?: string;
   stationId?: string;
   vehicleId?: string;
+  /** Keep the vehicle in the middle as it moves. */
+  follow?: boolean;
   /** Longitude, latitude. The map moves here when nothing else says where to look. */
   at?: [number, number];
 }
