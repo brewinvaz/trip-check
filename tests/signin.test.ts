@@ -48,6 +48,10 @@ describe("the network a request came from", () => {
     expect(from("::ffff:203.0.113.9")).toBe("203.0.113.9");
     expect(from()).toBe("unknown");
   });
+  test("the visitor's own address comes first, so visitors never share one limit", () => {
+    const headers = new Headers({ "x-real-ip": "198.51.100.7", "x-forwarded-for": "203.0.113.9" });
+    expect(networkOf(headers)).toBe("198.51.100.7");
+  });
   test("one IPv6 home is one network", () => {
     expect(from("2001:db8:0:7::1")).toBe("2001:db8:0:7");
     expect(from("2001:0DB8::7:a:b:c:d")).toBe("2001:db8:0:7");
