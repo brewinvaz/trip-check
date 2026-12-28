@@ -7,6 +7,14 @@
 
 Trip Check is unofficial. The TTC doesn't make or endorse it.
 
+![Home in a wide window, in the dark theme, beside the live map](docs/images/wide.webp)
+
+<p>
+  <img src="docs/images/home.webp" width="32%" alt="Home on a phone: yes, your trip looks okay, and when to leave" />
+  <img src="docs/images/stop.webp" width="32%" alt="A stop on a phone, with the next streetcars and how full they are" />
+  <img src="docs/images/map.webp" width="32%" alt="The live map on a phone, with buses in red and streetcars in blue" />
+</p>
+
 ## Why this matters to me
 
 > My wife takes transit to work and to pick up our kids from school. When there's a delay or a closure, our kids are the ones left waiting. I made this so we know before we leave.
@@ -15,10 +23,10 @@ It's for anyone whose day falls apart when one bus doesn't come. They don't need
 
 ## What works
 
-- **Commutes.** Build a trip from rides, walks and changes on buses, streetcars and all five lines. Home says whether it's okay, slower, disrupted or not running, why, and about when you'd arrive. When the live data is missing, it says it can't tell. The way back is one tap.
-- **Notifications.** A disruption on a commute reaches your phone once, and an "all clear" follows. A test notification has arrived on a real Android phone.
-- **Live map.** Every bus and streetcar, coloured by type, lateness or how full it is, with subway trains as estimates. Follow one vehicle, and show Bike Share docks and road closures.
-- **Stops, stations and routes.** Next arrivals, bunches and long gaps, first and last trips, step-free access, and a departure board for a big screen.
+- **Commutes.** Build a trip from rides, walks and changes on buses, streetcars and all five lines. Home says whether it's okay, slower, disrupted or not running, why, the latest you can leave, and about when you'd arrive. When the live data is missing, it says it can't tell. The way back is one tap.
+- **Notifications.** A disruption on a commute reaches your phone once, and an "all clear" follows. A commute can also tell you when it's time to leave. A test notification has arrived on a real Android phone.
+- **Live map.** Every bus and streetcar, coloured by type, lateness or how full it is, with subway trains as estimates. Tap a vehicle or a train to see its next stops, and show Bike Share docks and road closures.
+- **Stops, stations and routes.** Next arrivals, cancelled trips, bunches and long gaps, first and last trips, step-free access, and a departure board for a big screen.
 - **Alerts.** The status of each line, detours, slow zones, and elevators that are out.
 - **Search, places near you, and saved places.** None of these need an account.
 - **Accounts.** Sign in with a code by email. Download or delete everything you've saved.
@@ -26,11 +34,11 @@ It's for anyone whose day falls apart when one bus doesn't come. They don't need
 
 ## What's incomplete
 
-- **Offline mode and a 3D ride-along** aren't built. They're on the project board for later.
+- **Offline mode and a 3D ride-along** aren't built. With no connection, the app says so and shows no old times. More ideas are on the project board for later.
 - **Trains on the map are estimates.** The TTC doesn't publish where trains are, so they come from next-train times, and some jump when new times arrive.
 - **Many subway trips at once.** The TTC's next-train service takes about 20 requests a minute. Past that, some trips say "We can't tell right now" for a moment.
-- **Tested only with made-up data:** a live feed that goes down, and an alert that hasn't started. Neither happened during testing.
-- **Not tested:** notifications on an iPhone.
+- **Tested only with made-up data:** a live feed that goes down, an alert that hasn't started, and a cancelled trip. None of them happened during testing.
+- **Not tested:** notifications on an iPhone, and the "time to leave" one on a real phone.
 
 ## Run it
 
