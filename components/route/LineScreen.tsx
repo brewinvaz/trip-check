@@ -12,6 +12,7 @@ import { Card, LineDot, PageHeader, Status } from "../ui";
 import { DirectionSwitch } from "./DirectionSwitch";
 import { HoursCard } from "./HoursCard";
 import type { DayPart } from "./hours";
+import { LineTrains } from "./LineTrains";
 import { Disruptions, OtherAlerts, useRouteAlerts } from "./RouteAlerts";
 import { RouteLinks } from "./RouteLinks";
 import { StationList } from "./StationList";
@@ -80,6 +81,7 @@ export function LineScreen({
       />
       <HoursCard hours={hours} day={day} direction={direction} />
       <RouteLinks id={line.id} name={title} />
+      <LineTrains line={line} />
       <StationList
         line={line}
         towards={line.towards[direction]}
