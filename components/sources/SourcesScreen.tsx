@@ -25,7 +25,7 @@ export function SourcesScreen({ initial, now }: { initial?: SourceRow[]; now: nu
         <Card className="py-1.5!">
           <ul className="list-none divide-y divide-line p-0">
             {data.map(({ id, name, what, feed }) => {
-              const { word, tone, updated } = sourceText(feed, time);
+              const { word, tone, updated } = sourceText(id, feed, time);
               return (
                 <li key={id} className="grid gap-0.5 py-3">
                   <div className="flex items-center justify-between gap-3">
