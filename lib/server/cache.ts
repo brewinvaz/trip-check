@@ -4,7 +4,10 @@ interface Entry {
   loading?: Promise<unknown>;
 }
 
-const entries = new Map<string, Entry>();
+// Pages and API routes are built apart, and a plain variable would give each its own copy.
+const store = globalThis as { tripAnswers?: Map<string, Entry> };
+store.tripAnswers ??= new Map();
+const entries = store.tripAnswers;
 
 /** Loads something once for everyone who asks within `ttl` milliseconds. A failed load isn't kept. */
 export function shared<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
