@@ -1,23 +1,60 @@
 "use client";
 
-import { Icon } from "../Icon";
-import { tellMap } from "./state";
+import { useState } from "react";
+import { Icon, type IconName } from "../Icon";
+import { OptionsPanel } from "./OptionsPanel";
+import { tellMap, useWhere } from "./state";
 
-const button = "grid size-[46px] place-items-center text-ink";
-
-/** The buttons stacked at the side of the map. */
-export function Controls() {
+function Control({
+  icon,
+  label,
+  className = "",
+  busy,
+  onClick,
+}: {
+  icon: IconName;
+  label: string;
+  className?: string;
+  busy?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <div className="glass-map grid w-fit divide-y divide-line overflow-hidden rounded-[18px]!">
-      <button
-        type="button"
-        className={button}
-        aria-label="Fit the map"
-        title="Fit the map"
-        onClick={() => tellMap("fit")}
-      >
-        <Icon name="fit" />
-      </button>
+    <button
+      type="button"
+      aria-label={label}
+      aria-busy={busy}
+      title={label}
+      onClick={onClick}
+      className={`grid size-[46px] place-items-center text-ink aria-busy:animate-pulse ${className}`}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+}
+
+/** The buttons stacked at the side of the map, and the options that the first one opens. */
+export function Controls() {
+  const [open, setOpen] = useState(false);
+  const where = useWhere();
+  return (
+    <div className="relative grid justify-items-end">
+      <div className="glass-map grid w-fit divide-y divide-line overflow-hidden rounded-[18px]!">
+        <Control
+          icon="layers"
+          label="Map options"
+          className="wide:hidden"
+          onClick={() => setOpen(true)}
+        />
+        <Control
+          icon="locate"
+          label="Show where I am"
+          busy={where === "asking"}
+          className={where === "shown" ? "text-teal" : ""}
+          onClick={() => tellMap("locate")}
+        />
+        <Control icon="fit" label="Fit the map" onClick={() => tellMap("fit")} />
+      </div>
+      {open && <OptionsPanel onClose={() => setOpen(false)} />}
     </div>
   );
 }

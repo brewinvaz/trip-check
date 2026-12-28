@@ -80,7 +80,9 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
           <section aria-label="Kinds" className="glass overflow-x-auto p-2.5">
             <Filters initial={counts} chipClass="flex-1" />
           </section>
-          <OnTimeBar initial={onTime} />
+          <div className="glass px-4 empty:hidden">
+            <OnTimeBar initial={onTime} />
+          </div>
           <LineStatuses layout="list" initial={lines} />
         </div>
       </div>

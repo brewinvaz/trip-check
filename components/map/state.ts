@@ -60,7 +60,7 @@ const counts = shared<Counts | null | undefined>(undefined);
 export const useCounts = counts.use;
 export const setCounts = counts.set;
 
-export type Where = "off" | "asking" | "shown" | "refused";
+export type Where = "off" | "asking" | "shown" | "refused" | "away";
 /** Whether the map shows where the person is. The place itself stays in the map. */
 const where = shared<Where>("off");
 export const useWhere = where.use;
