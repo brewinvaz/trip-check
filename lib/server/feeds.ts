@@ -2,7 +2,6 @@ import type {
   Arrival,
   Dock,
   FeedStatus,
-  LineStatus,
   OnTime,
   RouteLive,
   Station,
@@ -11,8 +10,8 @@ import type {
   VehicleDetail,
 } from "@/lib/types";
 
+export { getAlerts, getLineStatuses } from "./feeds/alerts";
 export { getStationAnswer, getStopAnswer } from "./feeds/places";
-export { getAlerts } from "./feeds/alerts";
 export { getVehicles } from "./feeds/vehicles";
 
 const down: FeedStatus = { state: "down", updatedAt: null };
@@ -29,8 +28,6 @@ export const getArrivals = async (
 ): Promise<{ feed: FeedStatus; arrivals: Arrival[] }> => ({ feed: down, arrivals: [] });
 export const getTrainTimes = async (_station: Station): Promise<TrainTimes[]> => [];
 export const getTrains = async (): Promise<TrainsAnswer> => ({ feed: down, trains: [] });
-/** Always all five lines, in order. */
-export const getLineStatuses = async (): Promise<LineStatus[]> => [];
 export const getRouteLive = async (_routeId: string): Promise<RouteLive> => ({
   feed: down,
   vehicles: [],

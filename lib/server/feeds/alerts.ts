@@ -1,9 +1,10 @@
 import { byTime, joinAlerts } from "@/lib/feeds/alerts";
+import { lineStatuses } from "@/lib/feeds/line-status";
 import type { OfficialAlert } from "@/lib/feeds/official-alerts";
 import { ALERTS_FRESH, DOWN, statusAt, worst } from "@/lib/feeds/status";
 import { shared } from "@/lib/server/cache";
 import { getLines, getRoutes, getStations } from "@/lib/server/timetable";
-import type { AlertsAnswer, FeedStatus } from "@/lib/types";
+import type { AlertsAnswer, FeedStatus, LineStatus } from "@/lib/types";
 import { download, realtime, report } from "./source";
 import { getTripFeed } from "./trip-feed";
 
@@ -63,3 +64,6 @@ export async function getAlerts(): Promise<AlertsAnswer> {
     return { feed: DOWN, active: [], upcoming: [] };
   }
 }
+
+/** Always all five lines, in order. */
+export const getLineStatuses = async (): Promise<LineStatus[]> => lineStatuses(await getAlerts());

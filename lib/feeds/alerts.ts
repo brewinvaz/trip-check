@@ -24,8 +24,8 @@ export function withoutCopies(alerts: Alert[]): Alert[] {
 }
 
 /**
- * Joins the two feeds. Null means that a feed isn't live. The service alerts are the better source for
- * the subway and elevators, and the copies that buses show can stay up after it is over.
+ * Joins the two feeds. Null means that a feed isn't live. The service alerts know more about the subway
+ * and elevators, and the copies that buses show can stay up after it is over.
  * `running` holds the routes with trips on the road, or null when that isn't known.
  */
 export function joinAlerts(
@@ -37,7 +37,7 @@ export function joinAlerts(
   const first = (official ?? []).flatMap((source) => readOfficial(source, data) ?? []);
   const second = (onBuses ?? [])
     .flatMap((entity) => readBusAlert(entity, data) ?? [])
-    .filter((alert) => !official || (alert.mode !== "subway" && alert.kind !== "access"))
+    .filter((alert) => alert.kind !== "access" && (!official || alert.mode !== "subway"))
     .filter((alert) => !lastNights(alert, data, running));
   return withoutCopies([...first, ...second]);
 }
