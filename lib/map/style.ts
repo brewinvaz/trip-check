@@ -227,6 +227,28 @@ function closed(colours: Palette): LayerSpecification[] {
   ];
 }
 
+function roads(colours: Palette): LayerSpecification[] {
+  return [
+    {
+      id: "roads-under",
+      type: "line",
+      source: "roads",
+      layout: round,
+      paint: { "line-color": colours.ring, "line-width": grow([11, 3.4], [14, 8.5], [16, 14]) },
+    },
+    {
+      id: "roads",
+      type: "line",
+      source: "roads",
+      paint: {
+        "line-color": colours.roadwork,
+        "line-width": grow([11, 2], [14, 5], [16, 9]),
+        "line-dasharray": [1.1, 0.7],
+      },
+    },
+  ];
+}
+
 const isChange: ExpressionSpecification = ["get", "change"];
 
 function places(colours: Palette): LayerSpecification[] {
@@ -342,6 +364,7 @@ export function mapStyle(theme: MapTheme): StyleSpecification {
       ...transit(colours, theme),
       ...lit(colours),
       ...closed(colours),
+      ...roads(colours),
       ...places(colours),
     ],
   };
