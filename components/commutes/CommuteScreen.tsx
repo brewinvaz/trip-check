@@ -61,7 +61,7 @@ export function CommuteScreen({
       {behind.data?.alerts.map((alert) => (
         <AlertCard key={alert.id} alert={alert} now={now} />
       ))}
-      <NotificationsRow />
+      <NotificationsRow start={commute.start} end={commute.end} />
       <ButtonLink href={`/commutes/new?back=${commute.id}`} kind="quiet">
         Plan the way back
       </ButtonLink>
