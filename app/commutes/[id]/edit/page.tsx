@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CommuteForm } from "@/components/commutes/CommuteForm";
 import { draftOf } from "@/lib/client/builder";
-import { commuteAnswer } from "@/lib/server/commutes";
+import { findCommute } from "@/lib/server/commute-store";
 import { first } from "@/lib/server/first";
 import { savedRides } from "@/lib/server/saved-rides";
 import { pageUser } from "@/lib/server/session";
@@ -14,9 +14,8 @@ export default async function Page({ params }: PageProps<"/commutes/[id]/edit">)
   const address = `/commutes/${id}/edit`;
   const user = await pageUser();
   if (!user) redirect(`/signin?next=${encodeURIComponent(address)}`);
-  const answer = await commuteAnswer(user, id);
-  if (!answer) notFound();
-  const { commute } = answer;
+  const commute = await findCommute(user.id, id);
+  if (!commute) notFound();
   return (
     <CommuteForm
       id={id}
