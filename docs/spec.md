@@ -20,11 +20,11 @@ Only an active alert counts: one that has started and hasn't ended. It **hits** 
 
 1. **Disrupted:** a closure hits a ride, trains pass a station where one starts or ends, or a detour misses a stop where one does.
 2. **Can't tell:** the alerts, or the times for a ride, aren't live.
-3. **Not running:** nothing is coming for a ride in the next 30 minutes. The next scheduled time is shown.
+3. **Not running:** nothing is coming for a ride in the next 30 minutes, which is as far as live times look. The next scheduled time is shown.
 4. **Slower:** a detour or delay hits a ride, or the first departure is over 20 minutes away.
 5. **Okay.**
 
-Slow zones and elevators are notes and never change the verdict. Each reason starts with its route: "504: Detour via Queen St".
+When more than one rule fits, the reasons come in this order. Slow zones and elevators are notes and never change the verdict. Each reason starts with its route: "504: Detour via Queen St".
 
 **When you'd arrive** adds up the walks, the wait for each ride, its scheduled time on board, and 3 minutes for each change without a walk. Later rides use the live departures from when you'd get there, or half the usual gap when live times don't reach that far. There is no arrival time when the trip is disrupted or not running, or when a part can't be timed.
 
