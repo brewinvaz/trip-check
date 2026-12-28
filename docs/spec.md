@@ -12,7 +12,7 @@ A commute has a name (up to 60 characters), days, "I leave at", "I arrive by" an
 
 The builder asks one thing at a time: where you get on, what you take (only routes that leave from there), and where you get off (only later stops). The next ride starts where the last one ended, at the station when the stop is at one. An "arrive by" before the "leave at" is on the next day.
 
-**The way back** reverses the rides and walks. Each stop becomes the nearest one within 250 m that the route serves in the other direction. Morning times move 9 hours later.
+**The way back** reverses the rides and walks. Each stop becomes the nearest one within 250 m that the route serves in the other direction. A stop with no match is left to choose by hand. Morning times move 9 hours later, and a later trip comes back as soon as it ends.
 
 ## The verdict
 
