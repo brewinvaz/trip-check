@@ -388,6 +388,12 @@ export interface CommuteAnswer {
   verdict: Verdict;
 }
 
+/** The disruptions that hit a ride of one commute. */
+export interface CommuteAlerts {
+  feed: FeedStatus;
+  alerts: Alert[];
+}
+
 export interface User {
   id: string;
   email: string;
