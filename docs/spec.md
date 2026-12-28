@@ -14,6 +14,8 @@ The builder asks one thing at a time: where you get on, what you take (only rout
 
 **Home** gives one large answer, for the commute that is on or on soonest, and a line to each of the others. It asks again every 20 seconds.
 
+**A commute's screen** has "Edit" at the top, beside its name, and again at the end with "Delete".
+
 **The lines on Home** have a title and one sentence, such as "Line 5 Eglinton is disrupted". Slow zones alone still say "No disruptions right now", and it never says that when a line can't be checked.
 
 **The way back** reverses the rides and walks. Each stop becomes the nearest one within 250 m that the route serves in the other direction. A stop with no match is left to choose by hand. Morning times move 9 hours later, and a later trip comes back as soon as it ends.
