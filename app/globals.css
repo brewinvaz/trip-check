@@ -11,6 +11,7 @@
   --color-inner: var(--inner);
   --color-ground: var(--ground);
   --color-teal: var(--teal);
+  --color-quiet: var(--quiet);
   --color-on-teal: var(--on-teal);
   --color-bus: var(--bus);
   --color-car: var(--car);
@@ -53,6 +54,7 @@
   --warn: color-mix(in srgb, #ffb52e 24%, #ffffffe6);
   --warn-edge: #c98a1e66;
   --picked: color-mix(in srgb, var(--teal) 13%, #ffffffe0);
+  --quiet: color-mix(in srgb, var(--teal) 7%, #ffffffe8);
   --sky-1: #7fb0ee;
   --sky-2: #cfdff6;
   --sky-3: #ffdcc0;
@@ -105,6 +107,7 @@
   --warn: color-mix(in srgb, var(--slow) 13%, transparent);
   --warn-edge: color-mix(in srgb, var(--slow) 34%, transparent);
   --picked: color-mix(in srgb, var(--teal) 15%, transparent);
+  --quiet: color-mix(in srgb, var(--teal) 14%, #0e1728e6);
   --sky-1: #04081a;
   --sky-2: #101d47;
   --sky-3: #3a3878;
