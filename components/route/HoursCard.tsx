@@ -26,7 +26,7 @@ export function HoursCard({
       {parts.length > 0 && (
         <details className="mt-1 -mb-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm [&::-webkit-details-marker]:hidden">
-            <span className="font-semibold text-teal">How often through the day</span>
+            <span className="font-semibold text-teal">Through the day</span>
             {scheduled}
           </summary>
           <dl className="grid gap-1.5 pb-3 text-sm">
