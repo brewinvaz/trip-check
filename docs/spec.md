@@ -26,7 +26,7 @@ Only an active alert counts: one that has started and hasn't ended. It **hits** 
 4. **Slower:** a detour or delay hits a ride, or the first departure is over 20 minutes away.
 5. **Okay.**
 
-When more than one rule fits, the reasons come in this order. Slow zones and elevators are notes and never change the verdict. Each reason starts with its route: "504: Detour via Queen St".
+When more than one rule fits, the reasons come in this order. Slow zones and elevators are notes and never change the verdict. On a route with branches, only the vehicles that reach the stop where the ride ends count. Each reason starts with its route: "504: Detour via Queen St".
 
 **When you'd arrive** adds up the walks, the wait for each ride, its scheduled time on board, and 3 minutes for each change without a walk. Later rides use the live departures from when you'd get there, or half the usual gap when live times don't reach that far. There is no arrival time when the trip is disrupted or not running, or when a part can't be timed.
 
