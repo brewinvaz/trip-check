@@ -3,7 +3,10 @@ import type { FeedLookup, Prediction } from "./predictions";
 
 /** Further out than this, the trip was matched with the wrong day, or the prediction is wrong. */
 const BELIEVABLE = 90 * 60;
-/** In seconds. The TTC calls a vehicle on time from 1 minute early to 5 minutes late. */
+/**
+ * In seconds. The TTC's limits: 1 minute early to 5 minutes late. It checks them only as a vehicle
+ * leaves an end of its route. We check at the next stop, so our figure isn't the one it publishes.
+ */
 const EARLY = -60;
 const LATE = 5 * 60;
 const VERY_LATE = 10 * 60;
