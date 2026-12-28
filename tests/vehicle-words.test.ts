@@ -14,6 +14,6 @@ it("says how fast a vehicle goes, or that it stopped", () => {
 
 it("says nothing when the speed is missing or old", () => {
   expect(words(null)).toBeNull();
-  expect(words(24, 60)).toBe("24 km/h");
-  expect(words(24, 61)).toBeNull();
+  expect(words(24, 90)).toBe("24 km/h");
+  expect(words(24, 91)).toBeNull();
 });
