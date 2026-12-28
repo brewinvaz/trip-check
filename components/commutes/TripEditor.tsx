@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { Button, Card, TextButton } from "@/components/ui";
 import {
   type DraftErrors,
+  gapBefore,
   isDone,
   MAX_RIDES,
   newWalk,
@@ -110,6 +111,7 @@ export function TripEditor({
                     {error}
                   </p>
                 )}
+                {!editing && !error && <Gap before={steps[n - 1]} step={step} />}
                 {!editing && (
                   <StepRow
                     step={step}
@@ -197,6 +199,21 @@ export function TripEditor({
         )}
       </Card>
     </Answering>
+  );
+}
+
+/** Changing or removing a ride can leave the next one starting somewhere else. */
+function Gap({ before, step }: { before: StepDraft | undefined; step: StepDraft }) {
+  const last = before?.kind === "ride" ? before : null;
+  const ride = step.kind === "ride" ? step : null;
+  const { option: end } = useOption(last);
+  const { option: start } = useOption(ride);
+  const gap = last && ride && gapBefore([last, end], [ride, start]);
+  if (!gap) return null;
+  return (
+    <p role="alert" className="font-medium text-bad text-sm">
+      {gap}
+    </p>
   );
 }
 

@@ -67,6 +67,8 @@ export async function getNetwork(): Promise<Network> {
 const placeOf = ({ id, stationId }: Stop): Place =>
   stationId ? { kind: "station", id: stationId } : { kind: "stop", id };
 
+const spotOf = (one: { lat: number; lon: number }): [number, number] => [one.lat, one.lon];
+
 /** The buses and streetcars that leave a stop. */
 function fromStop(stop: Stop): RideOption[] {
   const { routes, paths, stops } = timetable();
@@ -86,9 +88,11 @@ function fromStop(stop: Stop): RideOption[] {
         .sort((a, b) => a - b)
         .flatMap((next) => {
           const stop = stops.get(path.stopIds[next] ?? "");
-          return stop ? [{ id: stop.id, name: stop.name, place: placeOf(stop) }] : [];
+          if (!stop) return [];
+          return [{ id: stop.id, name: stop.name, place: placeOf(stop), at: spotOf(stop) }];
         });
-      return [{ routeId, mode, directionId, towards, fromId: stop.id, fromName: stop.name, to }];
+      const from = { fromId: stop.id, fromName: stop.name, fromAt: spotOf(stop) };
+      return [{ routeId, mode, directionId, towards, ...from, to }];
     }),
   );
 }
@@ -112,11 +116,12 @@ function fromStation(station: Station): RideOption[] {
           towards: line.towards[directionId],
           fromId: station.id,
           fromName: station.name,
-          to: ids.map((id) => ({
-            id,
-            name: stations.get(id)?.name ?? id,
-            place: { kind: "station", id },
-          })),
+          fromAt: spotOf(station),
+          to: ids.map((id) => {
+            const one = stations.get(id);
+            const at = one && spotOf(one);
+            return { id, name: one?.name ?? id, place: { kind: "station", id }, at };
+          }),
         },
       ];
     });

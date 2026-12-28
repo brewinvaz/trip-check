@@ -1,4 +1,5 @@
 import { WEEKDAYS } from "@/lib/client/words";
+import { gapText, joins } from "@/lib/commutes/gap";
 import type { CommuteInput, Place, Ride, RideOption, Step } from "@/lib/types";
 
 export const MAX_RIDES = 4;
@@ -167,6 +168,20 @@ export function optionFor(options: RideOption[] | null, ride: RideDraft): RideOp
 /** Where the next ride starts: where the last one ended, or the station that stop is at. */
 export function placeAfter(option: RideOption | null, toId: string): RideDraft["place"] {
   return option?.to.find(({ id }) => id === toId)?.place ?? null;
+}
+
+/** What to say when a ride doesn't start where the one before it ended, or null. */
+export function gapBefore(
+  [before, end]: [RideDraft, RideOption | null],
+  [ride, start]: [RideDraft, RideOption | null],
+): string | null {
+  const to = end?.to.find(({ id }) => id === before.toId);
+  if (!to || !start || !isDone(ride)) return null;
+  const atStation = (place: Place | null) => (place?.kind === "station" ? place.id : null);
+  const from = { id: start.fromId, name: start.fromName, at: start.fromAt };
+  const next = { ...from, stationId: atStation(ride.place) };
+  const last = { ...to, stationId: atStation(to.place) };
+  return joins(last, next) ? null : gapText(last, next);
 }
 
 /** Night routes are numbered in the 300s. Most trips are by day, so they come last. */
