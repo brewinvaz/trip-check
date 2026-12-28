@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useLive } from "@/lib/client/useLive";
 import type { Dock, FeedStatus } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Card, Note, Row } from "../ui";
 import { bikeShare } from "./dock-ring";
 
@@ -59,15 +61,23 @@ export function Docks({ lat, lon, initial }: { lat: number; lon: number; initial
       <h2 className="sr-only">Bike Share</h2>
       <ul className="list-none divide-y divide-line p-0">
         {data.docks.map((dock) => (
-          <li key={dock.id} className="py-1.5">
-            <Row
-              start={<DockRing dock={dock} />}
-              title={dock.name.replace(" / ", " at ")}
-              detail={`Bike Share, ${count(dock.bikes, "bike")} and ${count(dock.docks, "free dock")}`}
-              end={
-                <span className="flex-none text-mute text-sm tabular-nums">{dock.metres} m</span>
-              }
-            />
+          <li key={dock.id}>
+            <Link
+              href={`/map?dock=${encodeURIComponent(dock.id)}`}
+              className="opens -mx-2 block rounded-xl px-2 py-1.5 text-ink no-underline"
+            >
+              <Row
+                start={<DockRing dock={dock} />}
+                title={dock.name.replace(" / ", " at ")}
+                detail={`Bike Share, ${count(dock.bikes, "bike")} and ${count(dock.docks, "free dock")}`}
+                end={
+                  <span className="flex flex-none items-center gap-2 text-mute text-sm tabular-nums">
+                    {dock.metres} m
+                    <Arrow />
+                  </span>
+                }
+              />
+            </Link>
           </li>
         ))}
       </ul>

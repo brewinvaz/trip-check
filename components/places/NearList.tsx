@@ -31,7 +31,10 @@ export function NearList({ places, of }: { places: Near[]; of: keyof typeof NOTH
       <ul className="list-none divide-y divide-line p-0">
         {places.map((place) => (
           <li key={place.href}>
-            <Link href={place.href} className="block text-ink no-underline">
+            <Link
+              href={place.href}
+              className="opens -mx-2 block rounded-xl px-2 text-ink no-underline"
+            >
               <ResultRow result={place} end={<Walk metres={place.metres} />} />
             </Link>
           </li>

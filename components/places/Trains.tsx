@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { lineOf } from "@/lib/lines";
 import type { Platform, TrainTimes } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Card, FeedNote, LineDot, Source } from "../ui";
 import { isOvernight } from "./arrivals";
 
@@ -29,11 +31,18 @@ function none(now: number): string {
 
 const section = "grid gap-2.5 border-line not-first-of-type:border-t not-first-of-type:pt-4";
 
+/** The whole card opens the line. */
 function LineTitle({ id }: { id: string }) {
   return (
     <h2 className="flex items-center gap-2.5 font-semibold text-[16px]">
       <LineDot id={id} />
-      {lineOf(id)?.name}
+      <Link
+        href={`/routes/${id}`}
+        className="opener flex flex-1 items-center justify-between gap-2 text-ink no-underline"
+      >
+        {lineOf(id)?.name}
+        <Arrow />
+      </Link>
     </h2>
   );
 }
@@ -41,7 +50,7 @@ function LineTitle({ id }: { id: string }) {
 /** As tall as the times that replace it, so nothing below it moves. */
 export function TrainsWaiting({ lineId, platforms }: { lineId: string; platforms: Platform[] }) {
   return (
-    <Card className="grid gap-4">
+    <Card className="opens grid gap-4">
       <LineTitle id={lineId} />
       {platforms.map(({ code, towards }) => (
         <section key={code} className={section}>
@@ -70,7 +79,7 @@ export function Trains({
   const allOut = trains.every(({ feed }) => feed.state !== "live");
   if (!oldest) return null;
   return (
-    <Card className="grid gap-4">
+    <Card className="opens grid gap-4">
       <LineTitle id={lineId} />
       {allOut ? (
         <FeedNote feed={oldest.feed} what="train times" />

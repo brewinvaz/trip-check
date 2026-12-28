@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { clock, minutesUntil } from "@/lib/time";
 import type { Arrival, FeedStatus, Route } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Icon } from "../Icon";
 import { Card, Crowding, Lateness, Minutes, RouteBadge, Source } from "../ui";
 import { groupArrivals } from "./arrivals";
@@ -22,10 +23,14 @@ function CancelledRow({ arrival: { routeId, mode, towards, at } }: { arrival: Ar
   );
 }
 
+/** It opens the vehicle, or its route when the feed doesn't say which vehicle it is. */
 function ArrivalRow({ arrival, now }: { arrival: Arrival; now: number }) {
   const { routeId, mode, towards, at, crowding, lateness, vehicleId } = arrival;
-  const row = (
-    <>
+  return (
+    <Link
+      href={vehicleId ? `/vehicles/${encodeURIComponent(vehicleId)}` : `/routes/${routeId}`}
+      className="opens -mx-2 flex min-h-16 items-center gap-3 rounded-xl px-2 py-2.5 text-ink no-underline"
+    >
       <RouteBadge id={routeId} mode={mode} className="min-w-[44px]" />
       <span className="min-w-0 flex-1">
         <span className="block font-medium">Towards {towards}</span>
@@ -37,15 +42,8 @@ function ArrivalRow({ arrival, now }: { arrival: Arrival; now: number }) {
         )}
       </span>
       <Minutes value={minutesUntil(at, now)} at={clock(at)} />
-    </>
-  );
-  const look = "flex min-h-16 items-center gap-3 py-2.5 text-ink no-underline";
-  return vehicleId ? (
-    <Link href={`/vehicles/${encodeURIComponent(vehicleId)}`} className={look}>
-      {row}
+      <Arrow className="-ml-1" />
     </Link>
-  ) : (
-    <div className={look}>{row}</div>
   );
 }
 

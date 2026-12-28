@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Arrow } from "../Arrow";
 import { LineDot, RouteBadge } from "../ui";
 import type { Result } from "./results";
 
@@ -23,6 +24,7 @@ export function ResultRow({ result, end }: { result: Result; end?: ReactNode }) 
         <span className="min-w-0 flex-1 font-medium">{name}</span>
         {detail && <span className="flex-none text-[13.5px] text-mute">{detail}</span>}
         {end}
+        <Arrow />
       </span>
     );
   return (
@@ -44,6 +46,7 @@ export function ResultRow({ result, end }: { result: Result; end?: ReactNode }) 
         </span>
       </span>
       {end}
+      <Arrow />
     </span>
   );
 }
