@@ -24,7 +24,8 @@ export function SpacingCard({
   now: number;
 }) {
   const many = vehicleWord(mode);
-  if (feed.state !== "live") return <FeedNote feed={feed} what={many} />;
+  if (feed.state !== "live")
+    return <FeedNote feed={feed} what={`${vehicleWord(mode, false)} positions`} />;
   if (!spacing?.vehicles.length)
     return (
       <Card>
