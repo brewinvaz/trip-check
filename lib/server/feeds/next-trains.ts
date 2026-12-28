@@ -3,8 +3,9 @@ import { DOWN, VEHICLES_FRESH } from "@/lib/feeds/status";
 import type { FeedStatus, Platform, Station, TrainTimes } from "@/lib/types";
 import { download, report } from "./source";
 
-/** An answer is used again for this long, and up to 90 seconds when there are no requests left. */
-const REUSE = 30_000;
+/** How long an answer is used again, and how old it may be when there are no requests left. */
+const REUSE = { people: 30_000, map: 60_000 };
+const OLDEST = { people: VEHICLES_FRESH, map: 120_000 };
 /** After a failure, a platform waits, so that it doesn't use up everyone's requests. */
 const RETRY = 10_000;
 
@@ -43,12 +44,14 @@ async function ask(code: string): Promise<void> {
   }
 }
 
-/** The next trains at one platform. It asks the service only when it may. */
-export async function trainsAt(platform: Platform, asker: Asker): Promise<TrainTimes> {
-  const { code } = platform;
+/** When a platform last answered, or 0. */
+export const answeredAt = (code: string): number => state.answers.get(code)?.at ?? 0;
+
+/** What the service said about a platform lately. It is asked again only when it may be. */
+export async function answerFor(code: string, asker: Asker): Promise<Answer | null> {
   const now = Date.now();
-  const age = now - (state.answers.get(code)?.at ?? 0);
-  if (age > REUSE && !state.asking.has(code) && now - (state.failed.get(code) ?? 0) > RETRY) {
+  const failed = state.failed.get(code) ?? 0;
+  if (now - answeredAt(code) > REUSE[asker] && !state.asking.has(code) && now - failed > RETRY) {
     const requests = spend(state.requests, asker, now);
     if (requests) {
       state.requests = requests;
@@ -57,20 +60,21 @@ export async function trainsAt(platform: Platform, asker: Asker): Promise<TrainT
   }
   await state.asking.get(code);
   const answer = state.answers.get(code);
-  const old = answer ? Date.now() - answer.at : 0;
-  if (!answer || old > VEHICLES_FRESH) return { platform, feed: DOWN, minutes: [] };
-  return { platform, feed: liveAt(answer.at), minutes: later(answer.minutes, old) };
+  return answer && Date.now() - answer.at <= OLDEST[asker] ? answer : null;
 }
 
-const liveAt = (at: number): FeedStatus => ({
+async function trainsAt(platform: Platform): Promise<TrainTimes> {
+  const answer = await answerFor(platform.code, "people");
+  if (!answer) return { platform, feed: DOWN, minutes: [] };
+  const minutes = later(answer.minutes, Date.now() - answer.at);
+  return { platform, feed: liveAt(answer.at), minutes };
+}
+
+export const liveAt = (at: number): FeedStatus => ({
   state: "live",
   updatedAt: new Date(at).toISOString(),
 });
 
 /** One entry for each platform that people can leave from. At the end of a line, trains only arrive. */
 export const getTrainTimes = (station: Station): Promise<TrainTimes[]> =>
-  Promise.all(
-    station.platforms
-      .filter(({ towards }) => towards !== station.name)
-      .map((platform) => trainsAt(platform, "people")),
-  );
+  Promise.all(station.platforms.filter(({ towards }) => towards !== station.name).map(trainsAt));
