@@ -65,7 +65,7 @@ describe("the first rule that fits decides", () => {
     expect(judge([toUnion], [delay], down)).toMatchObject({
       level: "unknown",
       reasons: [
-        "The alerts aren't up to date, so there may be a disruption we can't see.",
+        "The alerts aren't up to date, so there may be a disruption we can't see",
         "Line 1: Delays of up to 10 minutes",
       ],
     });
@@ -75,7 +75,7 @@ describe("the first rule that fits decides", () => {
     expect(judge([toUnion, nothing], [delay])).toMatchObject({
       level: "not_running",
       reasons: [
-        "504: Nothing is coming to King St at Parliament St right now.",
+        "504: Nothing is coming to King St at Parliament St right now",
         "Line 1: Delays of up to 10 minutes",
       ],
     });
@@ -95,7 +95,7 @@ describe("a long wait", () => {
     expect(judge([running(streetcar(), [20])]).level).toBe("ok");
     expect(judge([running(streetcar(), [21])])).toMatchObject({
       level: "slower",
-      reasons: ["504: The next one from King St at Parliament St is 21 min away."],
+      reasons: ["504: The next one from King St at Parliament St is 21 min away"],
       trouble: ["slower"],
     });
     expect(judge([toUnion, running(streetcar(), [30])]).level).toBe("ok");

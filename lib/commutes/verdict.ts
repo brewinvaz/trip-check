@@ -39,13 +39,13 @@ export function decide(
 
   const lost = rides
     .filter(({ feed }) => feed.state !== "live")
-    .map(({ plan }) => `${plan.label}: We can't get live times right now.`);
+    .map(({ plan }) => `${plan.label}: We can't get live times right now`);
   if (alertsFeed.state !== "live") {
-    lost.unshift("The alerts aren't up to date, so there may be a disruption we can't see.");
+    lost.unshift("The alerts aren't up to date, so there may be a disruption we can't see");
   }
   const empty = rides
     .filter(({ feed, coming }) => feed.state === "live" && coming.length === 0)
-    .map(({ plan }) => `${plan.label}: Nothing is coming to ${plan.fromName} right now.`);
+    .map(({ plan }) => `${plan.label}: Nothing is coming to ${plan.fromName} right now`);
 
   const inOrder: [VerdictLevel, string[]][] = [
     ["disrupted", alertReasons(alerts, plans, "disrupted")],
@@ -69,7 +69,7 @@ export function decide(
 function longWait(first: RideState | undefined): string | null {
   const wait = first?.feed.state === "live" ? first.coming[0] : undefined;
   if (!first || wait === undefined || wait <= LONG_WAIT) return null;
-  return `${first.plan.label}: The next one from ${first.plan.fromName} is ${wait} min away.`;
+  return `${first.plan.label}: The next one from ${first.plan.fromName} is ${wait} min away`;
 }
 
 /** The alerts whose worst effect on the trip is this one, each starting with the routes it hits. */
