@@ -27,7 +27,7 @@ interface Placed {
 /** Vehicles on the road in the order they are along the path, from the first stop to the last. */
 function place(path: Path, trips: SpacedTrip[], now: number): Placed[] {
   const order = new Map(path.stopIds.map((stopId, i) => [stopId, i]));
-  const total = path.minutes.at(-1) || 1;
+  const total = Math.max(1, ...path.minutes);
   return trips
     .flatMap(({ vehicleId, stops }): Placed[] => {
       const ahead = stops.filter(({ stopId, at }) => order.has(stopId) && at >= now - JUST_GONE);
