@@ -3,18 +3,21 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { FeedNote, Note } from "@/components/ui";
 import { useLive } from "@/lib/client/useLive";
+import { closedParts } from "@/lib/map/closed";
 import type { MapTheme } from "@/lib/map/colors";
 import { type Pick, Scene } from "@/lib/map/scene";
-import { routeShapes, stationShapes } from "@/lib/map/shapes";
+import { lineShape, routeShapes, stationShapes } from "@/lib/map/shapes";
 import { makeTrack } from "@/lib/map/track";
 import { paddingFor, startView } from "@/lib/map/view";
-import type { Network, TrainsAnswer, VehiclesAnswer } from "@/lib/types";
+import { MINUTE } from "@/lib/time";
+import type { AlertsAnswer, Network, TrainsAnswer, VehiclesAnswer } from "@/lib/types";
 import { useFocus } from "./focus";
+import { MapNotice } from "./MapNotice";
 import { setCounts, useMapOptions } from "./state";
 import { useCamera } from "./useCamera";
 import { useChosen } from "./useChosen";
+import { useWhereabouts } from "./useWhereabouts";
 
 /** A little less than the time between updates, so each glide ends before the next one starts. */
 const VEHICLES_EVERY = 15_000;
@@ -96,6 +99,16 @@ export default function LiveMap() {
     );
   }, [scene, trains]);
 
+  const { data: alerts } = useLive<AlertsAnswer>("/api/alerts", MINUTE);
+  useEffect(() => {
+    const active = alerts?.feed.state === "live" ? alerts.active : [];
+    const parts = network ? closedParts(network, active) : [];
+    scene?.setShapes(
+      "closed",
+      parts.map(({ lineId, shape }) => lineShape(shape, { id: lineId })),
+    );
+  }, [scene, network, alerts]);
+
   useEffect(() => {
     const buses = seen?.filter(({ mode }) => mode === "bus").length ?? 0;
     setCounts(seen && { buses, streetcars: seen.length - buses });
@@ -107,23 +120,14 @@ export default function LiveMap() {
 
   const chosen = useChosen({ focus, network, vehicles: seen, colourBy: options.colourBy, scene });
   useCamera({ scene, holder, focus, network, at: chosen });
+  useWhereabouts(scene, holder);
 
   const problem = vehicles.error ?? noNetwork;
   return (
     <div className="absolute inset-0 bg-ground">
       <section ref={holder} aria-label="Live map" className="size-full" />
       <div className="pointer-events-none absolute inset-x-4 top-[calc(max(20px,env(safe-area-inset-top))+118px)] mx-auto max-w-[440px] wide:top-[84px] wide:right-[84px] wide:left-[572px]">
-        <div className="glass-map rounded-[18px]! empty:hidden">
-          {broken ? (
-            <Note title="The map can't be drawn here">
-              This browser can't show it. Search for your route or stop instead.
-            </Note>
-          ) : problem ? (
-            <Note>{problem.message}</Note>
-          ) : (
-            vehicles.data && <FeedNote feed={vehicles.data.feed} what="vehicle positions" />
-          )}
-        </div>
+        <MapNotice broken={broken} problem={problem?.message} feed={vehicles.data?.feed} />
       </div>
     </div>
   );
