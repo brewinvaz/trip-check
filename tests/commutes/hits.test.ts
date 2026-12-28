@@ -64,6 +64,14 @@ describe("directions", () => {
     expect(on(["union", "st-andrew"], "Southbound from Vaughan")).toBeNull();
   });
 
+  it("go by the order of the stations when a closure is on both sides of Union", () => {
+    const oneWay = alert({ stationIds: ["st-andrew", "union", "king"], direction: "Northbound" });
+    expect(hitOf(oneWay, planned(train("1", "osgoode", "king")))).toBe("disrupted");
+    expect(hitOf(oneWay, planned(train("1", "king", "osgoode")))).toBeNull();
+    const bothWays = { ...oneWay, direction: null };
+    expect(hitOf(bothWays, planned(train("1", "king", "osgoode")))).toBe("disrupted");
+  });
+
   it("count both ways when the alert names both, or neither", () => {
     const westbound = planned(streetcar());
     const detoured = (direction: string | null) => hitOf(detour(["w2"], direction), westbound);

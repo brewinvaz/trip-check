@@ -34,7 +34,11 @@ export function touches(alert: Alert, { ride, placeIds, headings }: RidePlan): b
   if (alert.kind === "bypass") return [0, last].some((i) => isNamed(i) && goes(i));
   // A stretch of track counts when the ride uses part of it, not when they only meet at a station.
   if (ride.mode === "subway" && named.length > 1) {
-    return placeIds.some((_, i) => isNamed(i) && isNamed(i + 1) && goes(i));
+    // Both sides of Union are "northbound" away from it, so there the order of the stations decides.
+    const aroundUnion = alert.direction !== null && named.slice(1, -1).includes("union");
+    const order = (i: number) => named.indexOf(placeIds[i] ?? "");
+    const along = (i: number) => (aroundUnion ? order(i) < order(i + 1) : goes(i));
+    return placeIds.some((_, i) => isNamed(i) && isNamed(i + 1) && along(i));
   }
   return placeIds.some((_, i) => isNamed(i) && goes(i));
 }
