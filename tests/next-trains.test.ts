@@ -23,10 +23,10 @@ test("asks at most 20 times a minute", () => {
   expect(spend(full, "people", now + 60_000)).toHaveLength(1);
 });
 
-test("the map leaves 5 of them for people", () => {
+test("the map leaves 8 of them for people", () => {
   const byMap = spendMany(20, "map");
-  expect(byMap).toHaveLength(15);
-  expect(spendMany(10, "people", byMap)).toHaveLength(20);
+  expect(byMap).toHaveLength(12);
+  expect(spendMany(20, "people", byMap)).toHaveLength(20);
 });
 
 test("reads the minutes, soonest first and once each", () => {
