@@ -1,22 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { ErrorPage } from "@/components/errors/ErrorPage";
+import { Button, ButtonLink } from "@/components/ui";
 
 export default function ErrorScreen({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => console.error(error), [error]);
   return (
-    <>
-      <PageHeader title="Something went wrong" />
-      <Card className="grid gap-4 p-5">
-        <p>This screen didn't load, and it's our fault. Try again in a moment.</p>
-        <div className="grid gap-2.5">
-          <Button onClick={retry}>Try again</Button>
-          <ButtonLink href="/" kind="quiet">
-            Go to Home
-          </ButtonLink>
-        </div>
-      </Card>
-    </>
+    <ErrorPage
+      code={500}
+      title="Something went wrong"
+      text="That's our fault, so try again in a moment."
+    >
+      <Button onClick={retry}>Try again</Button>
+      <ButtonLink href="/" kind="quiet">
+        Go to Home
+      </ButtonLink>
+    </ErrorPage>
   );
 }
