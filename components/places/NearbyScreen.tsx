@@ -39,10 +39,16 @@ export function NearbyScreen({ modes }: { modes: Modes }) {
         )}
         <p className="text-[13.5px] text-mute">Your location is sent once and never kept.</p>
       </Card>
+      <p role="status" className="sr-only">
+        {places.length > 0 && `Found ${places.length} places close by`}
+      </p>
       {state.step === "finding" && <Loading rows={5} />}
       {state.step === "found" && places.length === 0 && (
         <Empty title="No TTC stops within a walk of you">
-          <p>The TTC runs in Toronto and a little past its edges.</p>
+          <p>
+            You may be outside Toronto, where the TTC doesn't run. Search for a stop to see its
+            times from anywhere.
+          </p>
           <ButtonLink href="/search" kind="quiet" className="mt-3">
             Search for a stop
           </ButtonLink>
