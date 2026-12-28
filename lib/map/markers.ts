@@ -1,8 +1,15 @@
-import type { LayerSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, LayerSpecification } from "maplibre-gl";
 import { type MapTheme, PALETTES } from "./colors";
 import { BOLD, grow } from "./style";
 
 /** Layers with pictures of our own, which go on the map after the pictures do. */
+/** Far out, faded markers pile up into a blot, so they fade more. */
+const dimmed = (far: number, near: number): ExpressionSpecification => {
+  const bright: ExpressionSpecification = ["get", "bright"];
+  const at = (faded: number): ExpressionSpecification => ["case", bright, 1, faded];
+  return ["interpolate", ["linear"], ["zoom"], 11, at(far), 13, at(near)];
+};
+
 export const vehicleLayer = (theme: MapTheme): LayerSpecification => ({
   id: "vehicles",
   type: "symbol",
@@ -29,8 +36,8 @@ export const vehicleLayer = (theme: MapTheme): LayerSpecification => ({
       ...Object.entries(PALETTES[theme].tones).flatMap(([tone, [, text]]) => [tone, text]),
       "#ffffff",
     ] as unknown as string,
-    "icon-opacity": ["case", ["get", "bright"], 1, 0.26],
-    "text-opacity": ["case", ["get", "bright"], 1, 0.2],
+    "icon-opacity": dimmed(0.12, 0.26),
+    "text-opacity": dimmed(0, 0.2),
   },
 });
 

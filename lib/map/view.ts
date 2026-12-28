@@ -15,10 +15,21 @@ export interface View {
 /** The app's wide layout starts here (64rem). */
 const WIDE = 1024;
 
-/** Room for what floats over the map: the rail and panel, or a phone's search and sheet. */
-export function paddingFor(width: number, height: number, sheet: boolean): Padding {
-  if (width >= WIDE) return { top: 84, right: 84, bottom: 40, left: 572 };
-  const bottom = Math.min(sheet ? 420 : 200, height * 0.48);
+/** Wide enough to look at something between the panel and the colour key. */
+const ROOMY = 1280;
+
+/**
+ * Room for what floats over the map: the rail and panel, or a phone's search and sheet. Something chosen
+ * is kept clear of the colour key too.
+ */
+export function paddingFor(width: number, height: number, chosen: boolean): Padding {
+  if (width >= WIDE) {
+    const around = { top: 84, right: 84, bottom: 40, left: 572 };
+    if (!chosen) return around;
+    if (width >= ROOMY) return { ...around, right: 366 };
+    return { ...around, bottom: Math.min(300, height * 0.4) };
+  }
+  const bottom = Math.min(chosen ? 420 : 200, height * 0.48);
   return { top: Math.min(170, height * 0.2), right: 24, bottom, left: 24 };
 }
 
