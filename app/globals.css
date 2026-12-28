@@ -1,11 +1,10 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant wide (@media (min-width: 64rem));
 
 @theme inline {
-  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-sans: var(--geist), system-ui, sans-serif;
   --color-ink: var(--ink);
   --color-mute: var(--mute);
   --color-line: var(--line);

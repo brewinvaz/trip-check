@@ -13,17 +13,15 @@ export interface Loaded<T> {
 /**
  * Loads an answer, and again every `every` milliseconds while the page can be seen. Pass null to load
  * nothing. A failed refresh clears the old answer, because it might no longer be true.
+ *
+ * `initial` is the answer the server drew the page with, so the first paint is already complete.
  */
-export function useLive<T>(path: string | null, every?: number): Loaded<T> {
+export function useLive<T>(path: string | null, every?: number, initial?: T | null): Loaded<T> {
   const [state, setState] = useState<{
     path: string | null;
     data: T | null;
     error: Refused | null;
-  }>({
-    path: null,
-    data: null,
-    error: null,
-  });
+  }>({ path: initial ? path : null, data: initial ?? null, error: null });
   const [turn, setTurn] = useState(0);
   const failures = useRef(0);
   const refresh = useCallback(() => setTurn((n) => n + 1), []);
