@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { checkCommute, disruptionsFor } from "@/lib/server/check";
 import * as feeds from "@/lib/server/feeds";
+import { otherWayFor } from "@/lib/server/other-way";
 import * as timetable from "@/lib/server/timetable";
-import type { Alert, Arrival, Commute, Platform, Station, Step } from "@/lib/types";
+import type { Alert, Arrival, Commute, Platform, Station, Step, Verdict } from "@/lib/types";
 import {
   alert,
   closure,
@@ -20,6 +21,7 @@ import {
 
 vi.mock("@/lib/server/feeds");
 vi.mock("@/lib/server/timetable");
+vi.mock("@/lib/server/other-way");
 
 const commuteOf = (steps: Step[]): Commute => ({
   id: "c1",
@@ -114,6 +116,25 @@ describe("checking a commute", () => {
       startsAt: now.toISOString(),
       checkedAt: now.toISOString(),
     });
+  });
+
+  it("looks for another way only around one ride that is hit, from when they'd be there", async () => {
+    const way = { routeId: "97" } as Verdict["otherWay"];
+    vi.mocked(otherWayFor).mockReset().mockResolvedValue(way);
+    expect((await checkCommute(commute, now)).otherWay).toBeNull();
+    expect(otherWayFor).not.toHaveBeenCalled();
+
+    const shut = alert({ stationIds: ["king", "union"], title: "No service" });
+    alerts([shut]);
+    expect((await checkCommute(commute, now)).otherWay).toEqual(way);
+    // Off the 504 at 8:16, and 3 minutes for the change.
+    const [state, , ready] = vi.mocked(otherWayFor).mock.lastCall ?? [];
+    expect([state?.plan.label, ready?.toISOString()]).toEqual(["Line 1", inMinutes(19)]);
+
+    vi.mocked(otherWayFor).mockClear();
+    alerts([shut, detour(["w1"])]);
+    expect((await checkCommute(commute, now)).otherWay).toBeNull();
+    expect(otherWayFor).not.toHaveBeenCalled();
   });
 
   it("asks only about the platform that the train leaves from", async () => {
