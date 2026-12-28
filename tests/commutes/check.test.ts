@@ -127,6 +127,18 @@ describe("checking a commute", () => {
     expect(timetable.nextScheduled).toHaveBeenCalledWith("w1", "504", 0, now, 1);
   });
 
+  it("looks past a weekend without service, and at trains too", async () => {
+    const monday = inMinutes(3 * 24 * 60);
+    vi.mocked(feeds.getTrainTimes).mockResolvedValue([trains(0, [])]);
+    vi.mocked(timetable.nextScheduled).mockImplementation(async (_stop, _route, _way, after) =>
+      after.getTime() - now.getTime() >= 2 * 24 * 60 * 60_000 ? [monday] : [],
+    );
+    expect(await checkCommute(commute, now)).toMatchObject({
+      level: "not_running",
+      nextScheduled: { routeId: "1", at: monday },
+    });
+  });
+
   it("can't tell when one ride's times aren't live, and shows none of them", async () => {
     vi.mocked(feeds.getTrainTimes).mockResolvedValue([trains(0, [2], down)]);
     const verdict = await checkCommute(commute, now);
