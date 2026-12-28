@@ -9,12 +9,12 @@ import type {
   TrainsAnswer,
   TrainTimes,
   VehicleDetail,
-  VehiclesAnswer,
 } from "@/lib/types";
+
+export { getVehicles } from "./feeds/vehicles";
 
 const down: FeedStatus = { state: "down", updatedAt: null };
 
-export const getVehicles = async (): Promise<VehiclesAnswer> => ({ feed: down, vehicles: [] });
 export const getVehicle = async (_id: string): Promise<VehicleDetail> => ({
   feed: down,
   vehicle: null,
