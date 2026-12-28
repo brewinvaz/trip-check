@@ -14,7 +14,12 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       { src: "/icons/streetcar-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/streetcar-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/icons/streetcar-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      {
+        src: "/icons/streetcar-maskable.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
   };
 }
