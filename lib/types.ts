@@ -178,6 +178,8 @@ export interface StopAnswer {
   routes: Route[];
   feed: FeedStatus;
   arrivals: Arrival[];
+  /** Due here in the next hour, but not coming. Kept apart, so that none is taken for an arrival. */
+  cancelled?: Arrival[];
   /** Only for routes with nothing live coming. */
   scheduled: Scheduled[];
 }

@@ -4,6 +4,8 @@ import { transit_realtime } from "gtfs-realtime-bindings";
 interface TripRef {
   tripId?: string;
   routeId?: string;
+  /** "20261228" */
+  startDate?: string;
   scheduleRelationship?: number;
 }
 
