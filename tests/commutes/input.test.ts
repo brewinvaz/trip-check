@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readCommute } from "@/lib/server/commute-input";
+import { fillGaps, findGap } from "@/lib/server/gaps";
 import * as timetable from "@/lib/server/timetable";
 import type { CommuteInput, Station, Step } from "@/lib/types";
 import { king, line1, stations, streetcar, train } from "./fixtures";
@@ -10,7 +11,12 @@ beforeEach(() => {
   vi.mocked(timetable.getRoute).mockImplementation(async (id) => (id === "504" ? king : null));
   vi.mocked(timetable.getLines).mockResolvedValue([line1]);
   vi.mocked(timetable.rideOptions).mockResolvedValue([]);
-  vi.mocked(timetable.getStations).mockResolvedValue(stations as Station[]);
+  // Every station is where the streetcar ends, but for Finch.
+  const end = king.stops[streetcar().toId];
+  const placed = stations.map((one) => ({ ...one, lat: one.id === "finch" ? 43.78 : end?.lat }));
+  vi.mocked(timetable.getStations).mockResolvedValue(
+    placed.map((one) => ({ ...one, lon: end?.lon })) as Station[],
+  );
 });
 
 const walk = (minutes: number, place: string | null = null): Step => ({
@@ -113,5 +119,36 @@ describe("the field that needs fixing", () => {
     ],
   ])("%s", async (code, change, message) => {
     expect(await problem(change)).toMatchObject({ status: 400, code, message });
+  });
+});
+
+describe("two rides that don't join", () => {
+  const gap = [streetcar(), train("1", "finch", "osgoode")];
+
+  it("are refused beside the second one, with both places", async () => {
+    expect(await problem({ steps: gap })).toMatchObject({
+      status: 400,
+      code: "steps.1",
+      message: expect.stringMatching(/^This ride starts at Finch, but the one before ends at King/),
+    });
+  });
+
+  it("are fine with a walk between them", async () => {
+    const steps = [streetcar(), walk(20), train("1", "finch", "osgoode")];
+    expect((await read({ steps })).steps).toEqual(steps);
+  });
+
+  it("don't stop a trip that was saved that way from changing its name", async () => {
+    const { steps: saved } = await read({ steps: [gap[0], walk(1), gap[1]] });
+    const old = saved.filter(({ kind }) => kind === "ride");
+    expect((await readCommute({ ...good, name: "New", steps: gap }, old)).name).toBe("New");
+    await expect(readCommute({ ...good, steps: gap }, good.steps)).rejects.toThrow("Finch");
+  });
+
+  it("get a walk on the way back", async () => {
+    const [ride, late] = gap as [Step, Step];
+    const steps = await fillGaps([ride, late]);
+    expect(steps).toMatchObject([ride, { kind: "walk", minutes: 60, place: null }, late]);
+    expect(await findGap(steps)).toBeNull();
   });
 });

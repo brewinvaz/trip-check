@@ -2,6 +2,7 @@ import { stepsBack, timesBack } from "@/lib/commutes/way-back";
 import type { CommuteAnswer, CommuteInput, User } from "@/lib/types";
 import { checkCommute } from "./check";
 import { findCommute, listCommutes } from "./commute-store";
+import { fillGaps } from "./gaps";
 import { getRoute } from "./timetable";
 
 /** Everything someone has saved, with its verdict. The trip that is on now, or on soonest, is first. */
@@ -28,5 +29,6 @@ export async function wayBack(user: User, id: string): Promise<CommuteInput | nu
   const routes = await Promise.all(
     routeIds.map(async (routeId) => [routeId, await getRoute(routeId)] as const),
   );
-  return { ...timesBack(commute), steps: stepsBack(commute.steps, new Map(routes)), remind: false };
+  const steps = await fillGaps(stepsBack(commute.steps, new Map(routes)));
+  return { ...timesBack(commute), steps, remind: false };
 }
