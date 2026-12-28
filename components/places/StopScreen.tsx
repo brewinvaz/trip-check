@@ -55,8 +55,8 @@ export function StopScreen({
           stationIds: stationId ? [stationId] : [],
         }}
       />
-      <Docks lat={stop.lat} lon={stop.lon} initial={docks} />
       <PlaceLinks kind="stop" id={id} name={name} stationId={stationId} />
+      <Docks lat={stop.lat} lon={stop.lon} initial={docks} />
     </>
   );
 }
