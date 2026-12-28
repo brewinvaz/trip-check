@@ -1,9 +1,10 @@
-import type { FeedStatus, OnTime, RouteLive, TrainsAnswer, VehicleDetail } from "@/lib/types";
+import type { FeedStatus, RouteLive, TrainsAnswer, VehicleDetail } from "@/lib/types";
 
 export { getAlerts, getLineStatuses } from "./feeds/alerts";
 export { getArrivals } from "./feeds/arrivals";
 export { getDocks } from "./feeds/docks";
 export { getTrainTimes } from "./feeds/next-trains";
+export { getOnTime } from "./feeds/on-time";
 export { getStationAnswer, getStopAnswer } from "./feeds/places";
 export { getVehicles } from "./feeds/vehicles";
 
@@ -20,12 +21,4 @@ export const getRouteLive = async (_routeId: string): Promise<RouteLive> => ({
   feed: down,
   vehicles: [],
   spacing: [],
-});
-export const getOnTime = async (): Promise<OnTime> => ({
-  feed: down,
-  measured: 0,
-  early: 0,
-  onTime: 0,
-  late: 0,
-  veryLate: 0,
 });
