@@ -30,8 +30,11 @@ export interface RideTimes {
 export interface Followed {
   /** One for each ride. Null after one that can't be timed. */
   rides: (RideTimes | null)[];
+  /** To the nearest minute, so that every place on a screen says the same. */
   arriveAt: Date | null;
 }
+
+const toMinute = (at: Date) => new Date(Math.round(at.getTime() / MINUTE) * MINUTE);
 
 /** Goes through the trip step by step, counting in minutes from now. */
 export async function followTrip(
@@ -62,7 +65,7 @@ export async function followTrip(
     rides.push({ next: next.map((one) => Math.floor(one - there)), every, minutes });
     at = step.open && boards !== null && minutes !== null ? boards + minutes : null;
   }
-  return { rides, arriveAt: at === null ? null : moment(at) };
+  return { rides, arriveAt: at === null ? null : toMinute(moment(at)) };
 }
 
 export interface Leaving {
@@ -86,11 +89,9 @@ export function leavingFor(
 /** "Leave at 8:00 and you'd arrive about 8:47, 13 min early" */
 export function arrivalText({ leaveAt, usual, arriveBy }: Leaving, arriveAt: Date): string {
   const leave = usual ? `Leave at ${shortClock(leaveAt)}` : "Leave now";
-  const about = `${leave} and you'd arrive about ${shortClock(toMinute(arriveAt))}`;
+  const about = `${leave} and you'd arrive about ${shortClock(arriveAt)}`;
   if (!arriveBy) return about;
-  const early = (arriveBy.getTime() - toMinute(arriveAt).getTime()) / MINUTE;
+  const early = (arriveBy.getTime() - arriveAt.getTime()) / MINUTE;
   if (early === 0) return `${about}, right on time`;
   return `${about}, ${Math.abs(early)} min ${early > 0 ? "early" : "late"}`;
 }
-
-const toMinute = (at: Date) => new Date(Math.round(at.getTime() / MINUTE) * MINUTE);
