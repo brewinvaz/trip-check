@@ -10,7 +10,9 @@ Every live answer says how fresh it is: `live`, `stale` (vehicles and arrivals o
 
 A commute has a name (up to 60 characters), days, "I leave at", "I arrive by" and 1 to 4 rides. Walks of 1 to 60 minutes can go before, between or after the rides, but never two in a row. A person can have 20.
 
-The builder asks one thing at a time: where you get on, what you take (only routes that leave from there), and where you get off (only later stops). The next ride starts where the last one ended, at the station when the stop is at one. An "arrive by" before the "leave at" is on the next day.
+The builder asks one thing at a time: where you get on, what you take (only routes that leave from there), and where you get off (only later stops). The next ride starts where the last one ended, at the station when the stop is at one. An "arrive by" before the "leave at" is on the next day. A trip that isn't saved yet is kept in the browser's tab, so a reload or signing in again doesn't lose it.
+
+**Home** gives one large answer, for the commute that is on or on soonest, and a line to each of the others. It asks again every 20 seconds.
 
 **The way back** reverses the rides and walks. Each stop becomes the nearest one within 250 m that the route serves in the other direction. A stop with no match is left to choose by hand. Morning times move 9 hours later, and a later trip comes back as soon as it ends.
 
