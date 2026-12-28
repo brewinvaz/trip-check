@@ -273,6 +273,28 @@
   }
 }
 
+/* A list that scrolls inside itself: no bar, and its last lines fade while there is more below. A browser
+   that can't do that keeps its own bar. */
+@property --fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-more {
+    scrollbar-width: none;
+    mask-image: linear-gradient(#000 calc(100% - var(--fade)), #0000);
+    animation: scroll-more linear;
+    animation-timeline: scroll(self);
+  }
+}
+@keyframes scroll-more {
+  0%,
+  85% {
+    --fade: 36px;
+  }
+}
+
 @media (min-width: 64rem) {
   .panel-body .glass {
     border-color: var(--line);

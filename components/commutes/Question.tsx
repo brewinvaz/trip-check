@@ -52,7 +52,7 @@ export function Choices({ label, children }: { label: string; children: ReactNod
   return (
     <fieldset
       aria-label={label}
-      className="m-0 grid max-h-[26rem] min-w-0 content-start gap-1.5 overflow-y-auto overscroll-contain border-0 p-0"
+      className="scroll-more m-0 grid max-h-[26rem] min-w-0 content-start gap-1.5 overflow-y-auto overscroll-contain border-0 p-0"
       onKeyDown={(event) => {
         const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
         if (!step) return;

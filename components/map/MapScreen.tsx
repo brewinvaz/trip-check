@@ -50,7 +50,7 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
       <h1 className="sr-only wide:not-sr-only wide:block wide:h-[86px] wide:px-1.5 wide:pt-1 wide:font-semibold wide:text-[27px] wide:tracking-[-.03em]">
         Live map
       </h1>
-      <div className="fixed inset-x-4 top-[max(20px,env(safe-area-inset-top))] grid gap-3 wide:static">
+      <div className="fixed inset-x-4 top-[max(20px,env(safe-area-inset-top))] grid grid-cols-[minmax(0,1fr)] gap-3 wide:static">
         <Link
           href="/search"
           className="glass-map pointer-events-auto flex min-h-[54px] items-center gap-3 rounded-[20px]! px-4 text-mute no-underline wide:hidden"
@@ -65,7 +65,7 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
           <Controls />
         </div>
       </div>
-      <div className="fixed inset-x-4 bottom-[calc(max(18px,env(safe-area-inset-bottom))+84px)] grid gap-2 wide:static wide:mt-0 wide:gap-3">
+      <div className="fixed inset-x-4 bottom-[calc(max(18px,env(safe-area-inset-bottom))+84px)] grid grid-cols-[minmax(0,1fr)] gap-2 wide:static wide:mt-0 wide:gap-3">
         <Credits className={`${CREDITS_PILL} pointer-events-auto wide:hidden`} />
         <div className="pointer-events-auto">
           {choice ? (
@@ -86,7 +86,10 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
           )}
         </div>
         <div className="hidden gap-3 wide:grid">
-          <section aria-label="Kinds" className="glass overflow-x-auto p-2.5">
+          <section
+            aria-label="Kinds"
+            className="glass overflow-x-auto p-2.5 [scrollbar-width:none]"
+          >
             <Filters initial={counts} chipClass="flex-1" />
           </section>
           <div className="glass px-4 empty:hidden">
