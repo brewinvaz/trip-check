@@ -13,7 +13,7 @@ const QUIET = 2 * MINUTE;
 
 function Fact({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="inner grid min-h-[58px] content-center gap-0.5 rounded-[15px]! px-3 py-2">
+    <div className="inner grid min-h-[58px] min-w-max flex-1 content-center gap-0.5 rounded-[15px]! px-3 py-2">
       <span className="text-[13px] text-mute">{name}</span>
       <span className="flex min-h-5 items-center font-semibold text-[14px]">{children}</span>
     </div>
@@ -57,7 +57,7 @@ export function VehicleCard({
   const quiet = clockNow - Date.parse(vehicle.reportedAt) > QUIET;
   const [soonest] = next;
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <div className="flex min-h-8 items-center gap-2.5 pr-11">
         <RouteBadge id={vehicle.routeId} mode={vehicle.mode} />
         <h2 className="min-w-0 truncate font-semibold text-[17px]">
@@ -81,7 +81,7 @@ export function VehicleCard({
           {`This ${noun} last said where it was ${ago(vehicle.reportedAt, clockNow)}, so it may have moved on.`}
         </Note>
       )}
-      <div className="grid grid-cols-[1.15fr_1fr_1fr] gap-2">
+      <div className="flex flex-wrap gap-2">
         <Fact name="On board">
           {vehicle.crowding ? <Crowding level={vehicle.crowding} /> : "Not known"}
         </Fact>
