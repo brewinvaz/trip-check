@@ -59,7 +59,7 @@ function Coming({
     return (
       <span className="max-w-[38%] flex-none text-right text-[13.5px] text-mute">
         {every
-          ? `about every ${Math.round(every)} min`
+          ? `about every ${Math.round(every)}\u00a0min`
           : level === "not_running"
             ? "Nothing coming"
             : "No live times"}

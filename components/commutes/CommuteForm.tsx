@@ -177,7 +177,7 @@ export function CommuteForm({
           </div>
           <DaysField days={draft.days} error={errors?.days} onChange={(days) => change({ days })} />
           <div data-error={errors?.times ? "" : undefined} className="grid gap-2">
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
               <Time
                 label="I leave at"
                 value={draft.start}
