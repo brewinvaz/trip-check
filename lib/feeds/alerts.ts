@@ -25,7 +25,8 @@ export function withoutCopies(alerts: Alert[]): Alert[] {
 
 /**
  * Joins the two feeds. Null means that a feed isn't live. The service alerts know more about the subway
- * and elevators, and the copies that buses show can stay up after it is over.
+ * and elevators, and the copies that buses show can stay up for hours after it is over. So while the
+ * service alerts are live, one that only buses show is a note.
  * `running` holds the routes with trips on the road, or null when that isn't known.
  */
 export function joinAlerts(
@@ -39,8 +40,19 @@ export function joinAlerts(
     .flatMap((entity) => readBusAlert(entity, data) ?? [])
     .filter((alert) => alert.kind !== "access" && (!official || alert.mode !== "subway"))
     .filter((alert) => !lastNights(alert, data, running));
-  return withoutCopies([...first, ...second]);
+  const joined = withoutCopies([...first, ...second]);
+  if (!official) return joined;
+  const confirmed = new Set(first.map(({ id }) => id));
+  return joined.map((alert) =>
+    alert.disruption && !confirmed.has(alert.id) ? mayBeOver(alert) : alert,
+  );
 }
+
+const mayBeOver = (alert: Alert): Alert => ({
+  ...alert,
+  disruption: false,
+  title: `May be over: ${alert.title.charAt(0).toLowerCase()}${alert.title.slice(1)}`,
+});
 
 /** Buses still show last night's alerts at noon, when no night route is running. */
 function lastNights(alert: Alert, { routes }: AlertData, running: ReadonlySet<string> | null) {

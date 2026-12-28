@@ -234,7 +234,7 @@ export interface Alert {
   /** Every name it has had in either feed, so nobody is told twice. */
   keys: string[];
   kind: AlertKind;
-  /** Slow zones, access and "other" are notes and never disrupt a trip. */
+  /** Slow zones, access, "other" and what may be over are notes, and never disrupt a trip. */
   disruption: boolean;
   mode: Mode | null;
   routeIds: string[];

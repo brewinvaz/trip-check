@@ -150,6 +150,18 @@ describe("joining the feeds", () => {
     expect(joined[0]?.keys).toContain(alone[0]?.id);
   });
 
+  test("a detour that only buses show may be over, so it is a note", () => {
+    expect(joinAlerts([], [copy], data, null)).toMatchObject([
+      {
+        disruption: false,
+        kind: "detour",
+        title: "May be over: detour via Church St due to a collision",
+      },
+    ]);
+    expect(joinAlerts([detour], [copy], data, null)).toMatchObject([{ disruption: true }]);
+    expect(joinAlerts(null, [copy], data, null)).toMatchObject([{ disruption: true }]);
+  });
+
   test("subway copies from the buses count only when the service alerts are missing", () => {
     expect(joinAlerts([], [line], data, null)).toEqual([]);
     expect(joinAlerts(null, [line], data, null)).toMatchObject([
