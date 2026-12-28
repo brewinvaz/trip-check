@@ -54,6 +54,7 @@ describe("a marker", () => {
       lat: 43.6,
       lon: -79.4,
       bearing: 10,
+      nextStation: "Finch",
     };
     expect(draw(train, { colourBy: "late" })).toMatchObject({
       icon: "line1 pointing ring",

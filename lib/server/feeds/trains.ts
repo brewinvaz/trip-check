@@ -132,9 +132,23 @@ const load = (): Promise<Estimate> =>
 
 type Plan = Awaited<ReturnType<typeof plan>>;
 
-function onMap({ rails }: Plan, { id, lineId, directionId, place }: Named): Train[] {
-  const line = rails.get(lineId);
-  return line ? [{ id, lineId, directionId, ...spotOnMap(line, directionId, place) }] : [];
+function ahead({ lines, byId }: Plan, { lineId, directionId, place }: Named) {
+  const line = lines.get(lineId);
+  if (!line) return [];
+  const { ids, places } = inOrder(line, directionId);
+  return stationsAhead(place, ids, places).map(({ id, wait }) => ({
+    stationId: id,
+    name: byId.get(id)?.name ?? "",
+    wait,
+  }));
+}
+
+function onMap(planned: Plan, train: Named): Train[] {
+  const { id, lineId, directionId, place } = train;
+  const rails = planned.rails.get(lineId);
+  if (!rails) return [];
+  const nextStation = ahead(planned, train)[0]?.name ?? null;
+  return [{ id, lineId, directionId, ...spotOnMap(rails, directionId, place), nextStation }];
 }
 
 export async function getTrains(): Promise<TrainsAnswer> {
@@ -150,15 +164,13 @@ export async function getTrain(id: string): Promise<TrainDetail> {
   const found = trains.find((train) => train.id === id);
   if (!found) return { feed, train: null, towards: null, next: [] };
   const planned = await plan();
-  const line = planned.lines.get(found.lineId);
   const [train = null] = onMap(planned, found);
-  const { ids, places } = line ? inOrder(line, found.directionId) : { ids: [], places: [] };
-  const next = stationsAhead(found.place, ids, places)
+  const towards = planned.lines.get(found.lineId)?.towards[found.directionId] ?? null;
+  const next = ahead(planned, found)
     .slice(0, NEXT_STATIONS)
-    .map(({ id: stationId, wait }) => ({
-      stationId,
-      name: planned.byId.get(stationId)?.name ?? "",
+    .map(({ wait, ...station }) => ({
+      ...station,
       at: new Date(at + wait * 60_000).toISOString(),
     }));
-  return { feed, train, towards: line?.towards[found.directionId] ?? null, next };
+  return { feed, train, towards, next };
 }
