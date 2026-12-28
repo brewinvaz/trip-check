@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { Icon, type IconName } from "../Icon";
 import { Row, Switch } from "../ui";
 import { Legend } from "./Legend";
@@ -39,12 +39,17 @@ function OptionRow({
 /** What the map shows and in which colours. It opens over the buttons beside the map. */
 export function OptionsPanel({ onClose }: { onClose: () => void }) {
   const close = useEffectEvent(onClose);
+  const first = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    first.current?.focus();
     const leave = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key !== "Escape") return;
+      // The sheet under it listens for Escape too.
+      event.stopPropagation();
+      close();
     };
-    document.addEventListener("keydown", leave);
-    return () => document.removeEventListener("keydown", leave);
+    document.addEventListener("keydown", leave, true);
+    return () => document.removeEventListener("keydown", leave, true);
   }, []);
   return (
     <section
@@ -56,6 +61,7 @@ export function OptionsPanel({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           aria-label="Close"
+          ref={first}
           onClick={onClose}
           className="-mr-2 grid size-11 place-items-center text-mute"
         >
