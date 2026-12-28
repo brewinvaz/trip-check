@@ -60,7 +60,9 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 - **Choosing on the map** lights the route, dims the rest, and puts the choice in the address so it can be shared. Following a vehicle keeps it in the middle until the map is moved.
 - **Closed parts** of a subway line are grey and dashed. **Bike Share docks and road closures** are off until switched on.
 - **Lines:** 1, 2, 4, 5 and 6 are each normal, slow zones, disrupted, or "can't tell" when the feed isn't live.
-- **Saved places** stay in the browser and need no account.
+- **Bike Share near a stop** or station is up to three docks within 300 m. Each is a ring that fills with the share of bikes.
+- **The departure board** fills the screen for a stop or station, is always dark, and keeps the screen on where the browser allows it.
+- **Saved places** stay in the browser and need no account. A person can have 20.
 - **Location** is asked for after a tap, sent once and not kept. A walk is the straight line and a quarter more, at 80 m a minute.
 
 ## Left out, and why
