@@ -52,6 +52,7 @@ A six-digit code by email. It lasts 10 minutes, works once and allows five tries
 
 - **Bunches and gaps:** two vehicles of a route within 2 minutes of each other are a bunch. A wait over twice the usual one, and at least 15 minutes, is a gap, and the app says how often one usually comes there at this time, when the timetable is even enough to say. A strip shows the vehicles as dots along the route.
 - **Early or late:** the predicted time at the next stop against the timetable, for the same trip and stop. On time is 1 minute early to 5 late. The TTC uses those limits only where a route starts, so its own figure is a different one. Our figure always says "on time at their next stop".
+- **Speed:** a chosen bus or streetcar shows its speed in km/h, or "Stopped" under 3 km/h. It is left out when the vehicle hasn't reported for a minute.
 - **How full:** seats, few seats or full, only when the feed says so.
 - **Step-free:** a station counts only when every platform has a step-free way in, the alerts are live and none of its elevators is out. When that can't be checked, it says "We don't know".
 - **The number on Alerts** in the toolbar is how many disruptions are on now. Slow zones and elevators are always there, so they are not counted, and there is no number when the alerts are not live.
