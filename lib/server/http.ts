@@ -23,6 +23,11 @@ export function json<T>(data: T, init?: ResponseInit): Response {
   });
 }
 
+/** For answers that only change with a new timetable, which comes with a new deploy. */
+export const WHILE_DEPLOYED: ResponseInit = {
+  headers: { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" },
+};
+
 type Handler<P> = (request: Request, context: { params: Promise<P> }) => Promise<Response>;
 
 /** Wraps a route handler: problems become plain-word errors, and nothing private reaches the reply. */
