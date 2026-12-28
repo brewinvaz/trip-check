@@ -11,8 +11,8 @@ import { Connections } from "./Connections";
 import { Docks, type DocksAnswer } from "./Docks";
 import { PlaceAlerts } from "./PlaceAlerts";
 import { PlaceLinks } from "./PlaceLinks";
-import { leaving, stationName } from "./stations";
-import { Trains } from "./Trains";
+import { isLeaving, leaving, stationName } from "./stations";
+import { Trains, TrainsWaiting } from "./Trains";
 
 export function StationScreen({
   station,
@@ -45,7 +45,17 @@ export function StationScreen({
         <SaveButton kind="station" id={id} name={name} />
       </PageHeader>
       {!data && error && <Failed error={error.message} onRetry={refresh} />}
-      {!data && !error && <Loading rows={6} />}
+      {!data &&
+        !error &&
+        lineIds.map((line) => (
+          <TrainsWaiting
+            key={line}
+            lineId={line}
+            platforms={station.platforms.filter(
+              (platform) => platform.lineId === line && isLeaving(platform, station),
+            )}
+          />
+        ))}
       {data &&
         lineIds.map((line) => (
           <Trains
@@ -68,8 +78,9 @@ export function StationScreen({
       />
       <StepFreeToday station={station} alerts={news.data} />
       {data && <Connections routes={data.routes} stops={data.stops} />}
-      <Docks lat={station.lat} lon={station.lon} initial={docks} />
+      {!data && !error && stopIds.length > 0 && <Loading />}
       <PlaceLinks kind="station" id={id} name={name} />
+      <Docks lat={station.lat} lon={station.lon} initial={docks} />
     </>
   );
 }

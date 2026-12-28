@@ -1,5 +1,5 @@
 import { lineOf } from "@/lib/lines";
-import type { TrainTimes } from "@/lib/types";
+import type { Platform, TrainTimes } from "@/lib/types";
 import { Card, FeedNote, LineDot, Source } from "../ui";
 import { isOvernight } from "./arrivals";
 
@@ -27,6 +27,35 @@ function none(now: number): string {
     : "No trains are due right now.";
 }
 
+const section = "grid gap-2.5 border-line not-first-of-type:border-t not-first-of-type:pt-4";
+
+function LineTitle({ id }: { id: string }) {
+  return (
+    <h2 className="flex items-center gap-2.5 font-semibold text-[16px]">
+      <LineDot id={id} />
+      {lineOf(id)?.name}
+    </h2>
+  );
+}
+
+/** As tall as the times that replace it, so nothing below it moves. */
+export function TrainsWaiting({ lineId, platforms }: { lineId: string; platforms: Platform[] }) {
+  return (
+    <Card className="grid gap-4">
+      <LineTitle id={lineId} />
+      {platforms.map(({ code, towards }) => (
+        <section key={code} className={section}>
+          <h3 className="font-semibold text-[15px]">Towards {towards}</h3>
+          <span className="shimmer h-11 w-40" />
+        </section>
+      ))}
+      <span role="status" className="h-5 text-[13px] text-mute">
+        Loading
+      </span>
+    </Card>
+  );
+}
+
 /** The next trains of one line at a station, by direction. */
 export function Trains({
   lineId,
@@ -42,18 +71,12 @@ export function Trains({
   if (!oldest) return null;
   return (
     <Card className="grid gap-4">
-      <h2 className="flex items-center gap-2.5 font-semibold text-[16px]">
-        <LineDot id={lineId} />
-        {lineOf(lineId)?.name}
-      </h2>
+      <LineTitle id={lineId} />
       {allOut ? (
         <FeedNote feed={oldest.feed} what="train times" />
       ) : (
         trains.map(({ platform, feed, minutes }) => (
-          <section
-            key={platform.code}
-            className="grid gap-2.5 border-line not-first-of-type:border-t not-first-of-type:pt-4"
-          >
+          <section key={platform.code} className={section}>
             <h3 className="font-semibold text-[15px]">Towards {platform.towards}</h3>
             {feed.state !== "live" && <FeedNote feed={feed} what="train times" />}
             {feed.state === "live" &&
