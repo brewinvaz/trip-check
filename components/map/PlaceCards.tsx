@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { type Loaded, useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import { lineOf } from "@/lib/lines";
 import { clock, minutesUntil } from "@/lib/time";
 import type { RouteAnswer, StationAnswer, StopAnswer } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import {
   ButtonLink,
   Crowding,
@@ -90,17 +92,31 @@ export function StopCard({ id, initial, now, every }: Props<StopAnswer>) {
       <ul className="list-none divide-y divide-line p-0 empty:hidden">
         {arrivals.slice(0, 6).map((arrival, n) => (
           <li key={arrival.tripId} className={`py-1.5 ${rest(!every && n > 1)}`}>
-            <Row
-              start={<RouteBadge id={arrival.routeId} mode={arrival.mode} />}
-              title={`Towards ${arrival.towards}`}
-              detail={
-                <>
-                  <Crowding level={arrival.crowding} />
-                  <Lateness seconds={arrival.lateness} />
-                </>
+            <Link
+              href={
+                arrival.vehicleId
+                  ? `/vehicles/${encodeURIComponent(arrival.vehicleId)}`
+                  : `/routes/${arrival.routeId}`
               }
-              end={<Minutes value={minutesUntil(arrival.at, clockNow)} at={clock(arrival.at)} />}
-            />
+              className="opens -mx-2 block rounded-xl px-2 text-ink no-underline"
+            >
+              <Row
+                start={<RouteBadge id={arrival.routeId} mode={arrival.mode} />}
+                title={`Towards ${arrival.towards}`}
+                detail={
+                  <>
+                    <Crowding level={arrival.crowding} />
+                    <Lateness seconds={arrival.lateness} />
+                  </>
+                }
+                end={
+                  <span className="flex flex-none items-center gap-2">
+                    <Minutes value={minutesUntil(arrival.at, clockNow)} at={clock(arrival.at)} />
+                    <Arrow />
+                  </span>
+                }
+              />
+            </Link>
           </li>
         ))}
       </ul>

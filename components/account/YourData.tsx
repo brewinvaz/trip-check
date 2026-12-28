@@ -28,7 +28,7 @@ export function YourData() {
 
   return (
     <Card className="grid gap-3">
-      <div className="flex items-center gap-3">
+      <div className="opens flex items-center gap-3 rounded-xl">
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">Your data</h2>
           <p className="text-mute text-sm">Everything we store about you</p>
@@ -36,7 +36,7 @@ export function YourData() {
         <a
           href="/api/me/export"
           download="trip-check.json"
-          className="inline-flex min-h-11 items-center font-semibold text-sm text-teal no-underline"
+          className="opener inline-flex min-h-11 items-center font-semibold text-sm text-teal underline decoration-teal/50 underline-offset-4"
         >
           Download
         </a>
@@ -75,7 +75,7 @@ export function YourData() {
           ref={opener}
           type="button"
           onClick={() => setAsking(true)}
-          className="-my-1.5 flex min-h-11 items-center font-semibold text-bad text-sm"
+          className="-my-1.5 flex min-h-11 items-center font-semibold text-bad text-sm underline decoration-bad/50 underline-offset-4"
         >
           Delete my account
         </button>

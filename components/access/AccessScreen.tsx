@@ -6,6 +6,7 @@ import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import { MINUTE } from "@/lib/time";
 import type { AlertsAnswer, Station } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { whenOf } from "../alerts/words";
 import { Icon } from "../Icon";
 import {
@@ -138,7 +139,7 @@ function Stations({
               <Link
                 href={`/stations/${station.id}`}
                 prefetch={false}
-                className="flex min-h-12 items-center gap-2.5 text-ink no-underline"
+                className="opens -mx-2 flex min-h-12 items-center gap-2.5 rounded-xl px-2 text-ink no-underline"
               >
                 <Lines ids={station.lineIds} />
                 <span className="min-w-0 flex-1">{station.name}</span>
@@ -153,6 +154,7 @@ function Stations({
                 ) : (
                   <Mark icon="lift">{word}</Mark>
                 )}
+                <Arrow />
               </Link>
             </li>
           );

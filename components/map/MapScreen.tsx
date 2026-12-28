@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFocusBack } from "@/lib/client/useFocusBack";
 import type { LineStatus, OnTime } from "@/lib/types";
+import { Arrow } from "../Arrow";
 import { Icon } from "../Icon";
 import { LineStatuses } from "../lines/LineStatuses";
 import { OnTimeBar } from "../lines/OnTimeBar";
@@ -64,10 +65,11 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
       <div className="fixed inset-x-4 top-[max(20px,env(safe-area-inset-top))] grid grid-cols-[minmax(0,1fr)] gap-3 wide:static">
         <Link
           href="/search"
-          className="glass-map pointer-events-auto flex min-h-[54px] items-center gap-3 rounded-[20px]! px-4 text-mute no-underline wide:hidden"
+          className="glass-map opens pointer-events-auto flex min-h-[54px] items-center gap-3 rounded-[20px]! px-4 text-mute no-underline wide:hidden"
         >
           <Icon name="search" className="text-ink" />
-          Search a route, stop or station
+          <span className="flex-1">Search a route, stop or station</span>
+          <Arrow />
         </Link>
         <div className="pointer-events-auto -m-1 overflow-x-auto p-1 [scrollbar-width:none] wide:hidden">
           <Filters initial={counts} chipClass="glass-map rounded-[15px]!" />

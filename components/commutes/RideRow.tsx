@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Arrow } from "@/components/Arrow";
 import { Mark, Status } from "@/components/ui";
 import { departures, shortTowards } from "@/lib/client/words";
 import type { RideReport, Verdict } from "@/lib/types";
@@ -11,14 +12,14 @@ export function RideRow({ ride, verdict }: { ride: RideReport; verdict: Verdict 
   const first = ride === verdict.rides[0];
   const times = departures(ride.next, verdict.checkedAt);
   return (
-    <div className="relative flex min-h-12 items-center gap-3">
+    <div className="opens -mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2">
       <span className="flex min-w-[34px] flex-none justify-center">
         <RideMark {...step} />
       </span>
       <div className="min-w-0 flex-1">
         <Link
           href={`/${subway ? "stations" : "stops"}/${step.fromId}`}
-          className="font-medium text-ink no-underline after:absolute after:inset-0"
+          className="opener font-medium text-ink no-underline"
         >
           {fromName}
           {subway && `, towards ${shortTowards(towards)}`}
@@ -40,6 +41,7 @@ export function RideRow({ ride, verdict }: { ride: RideReport; verdict: Verdict 
       ) : (
         <Coming ride={ride} verdict={verdict} first={first} />
       )}
+      <Arrow className="-ml-1" />
     </div>
   );
 }
