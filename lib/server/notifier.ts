@@ -1,7 +1,7 @@
 import { isWatched } from "@/lib/commutes/window";
 import { MINUTE } from "@/lib/time";
 import type { Alert, Commute } from "@/lib/types";
-import { disruptionsFor } from "./check";
+import { checkCommute, disruptionsFor } from "./check";
 import { query, transaction } from "./db";
 import { getAlerts } from "./feeds";
 import {
@@ -9,8 +9,13 @@ import {
   disruptionMessage,
   endings,
   type Hit,
+  hasTime,
+  isTimeToGo,
   newHits,
+  reminderMessage,
   type Told,
+  tripDay,
+  wantsReminder,
 } from "./notifier-rules";
 import { sendTo } from "./push";
 
@@ -19,7 +24,8 @@ type Owned = Commute & { userId: string };
 /** Commutes of people who have a device to tell. */
 const watchedCommutes = () =>
   query<Owned>(
-    `select id, user_id as "userId", name, days, starts as start, ends as end, steps from commutes
+    `select id, user_id as "userId", name, days, starts as start, ends as end, steps, remind
+     from commutes
      where user_id in (select user_id from devices) order by created_at`,
   );
 
@@ -90,6 +96,51 @@ async function sendDisruptions(told: Told[], alerts: Alert[], commutes: Owned[],
   return sent;
 }
 
+/** Someone who just heard about a disruption has enough to read, so the reminder comes after it. */
+const QUIET = 5 * MINUTE;
+
+const justTold = async (now: Date) =>
+  (
+    await query<{ userId: string }>(
+      `select user_id as "userId" from told group by user_id, alert_id having min(told_at) > $1`,
+      [new Date(now.getTime() - QUIET)],
+    )
+  ).map(({ userId }) => userId);
+
+/** When each commute last had time left. A restart forgets it, and then nobody is told to leave now. */
+const hadTime = new Map<string, number>();
+const LATELY = 15 * MINUTE;
+
+/** "Leave by 7:42", once for each trip. Written down before it is sent, like the others. */
+export async function sendReminders(commutes: Owned[], now: Date, check = checkCommute) {
+  const asked = commutes.filter((one) => wantsReminder(one, [], now));
+  if (asked.length === 0) return 0;
+  const [done, busy] = await Promise.all([
+    query<{ id: string; day: string }>(
+      "select commute_id as id, day from reminded where commute_id = any($1::uuid[])",
+      [asked.map(({ id }) => id)],
+    ),
+    justTold(now),
+  ]);
+  let sent = 0;
+  for (const commute of asked) {
+    const days = done.filter(({ id }) => id === commute.id).map(({ day }) => day);
+    if (!wantsReminder(commute, days, now) || busy.includes(commute.userId)) continue;
+    const verdict = await check(commute, now);
+    const lately = now.getTime() - (hadTime.get(commute.id) ?? 0) <= LATELY;
+    if (hasTime(verdict, now)) hadTime.set(commute.id, now.getTime());
+    if (!isTimeToGo(verdict, now, lately)) continue;
+    hadTime.delete(commute.id);
+    const added = await query(
+      `insert into reminded (commute_id, day) values ($1, $2)
+       on conflict do nothing returning day`,
+      [commute.id, tripDay(commute, now)],
+    );
+    if (added.length) sent += await sendTo(commute.userId, reminderMessage(commute, verdict, now));
+  }
+  return sent;
+}
+
 /** One round. Old or missing alerts say nothing about what is on or over, so they change nothing. */
 export async function checkOnce(now = new Date(), load = getAlerts): Promise<number> {
   const { feed, active, upcoming } = await load();
@@ -98,7 +149,8 @@ export async function checkOnce(now = new Date(), load = getAlerts): Promise<num
   const open = told.filter(({ over }) => !over);
   await learnNames(open, active);
   const cleared = await sendClears(open, [...active, ...upcoming], commutes, now);
-  return cleared + (await sendDisruptions(told, active, commutes, now));
+  const disrupted = await sendDisruptions(told, active, commutes, now);
+  return cleared + disrupted + (await sendReminders(commutes, now));
 }
 
 /** The lock lets one copy of the app do the round while the others skip it. */
@@ -111,6 +163,7 @@ async function round(): Promise<void> {
     // A device goes with its session, so nobody is told after 90 days without signing in again.
     await client.query("delete from sessions where expires_at < now()");
     await client.query("delete from told where cleared_at < now() - interval '30 days'");
+    await client.query("delete from reminded where sent_at < now() - interval '30 days'");
     const sent = await checkOnce();
     if (sent) console.log(`notifications sent: ${sent}`);
   });
