@@ -1,6 +1,116 @@
 "use client";
 
+import "maplibre-gl/dist/maplibre-gl.css";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { FeedNote, Note } from "@/components/ui";
+import { useLive } from "@/lib/client/useLive";
+import type { MapTheme } from "@/lib/map/colors";
+import { type Pick, Scene } from "@/lib/map/scene";
+import { routeShapes, stationShapes } from "@/lib/map/shapes";
+import { makeTrack } from "@/lib/map/track";
+import { paddingFor, startView } from "@/lib/map/view";
+import type { Network, VehiclesAnswer } from "@/lib/types";
+import { useFocus } from "./focus";
+import { setCounts, useMapOptions } from "./state";
+import { useCamera } from "./useCamera";
+import { useChosen } from "./useChosen";
+
+/** A little less than the time between updates, so each glide ends before the next one starts. */
+const VEHICLES_EVERY = 15_000;
+
+const themeNow = (): MapTheme =>
+  document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+
 /** The live map. It fills its parent. */
 export default function LiveMap() {
-  return <div className="absolute inset-0 bg-ground" />;
+  const holder = useRef<HTMLDivElement>(null);
+  const [scene, setScene] = useState<Scene | null>(null);
+  const [broken, setBroken] = useState(false);
+  const router = useRouter();
+  const path = usePathname();
+  const focus = useFocus();
+  const options = useMapOptions();
+  const { data: network, error: noNetwork } = useLive<Network>("/api/network");
+  const vehicles = useLive<VehiclesAnswer>("/api/vehicles", VEHICLES_EVERY);
+
+  const pick = useEffectEvent((found: Pick | null) => {
+    if (path === "/map") {
+      // Only the address changes, so the sheet opens without waiting for the server.
+      window.history.pushState(null, "", found ? `/map?${found.kind}=${found.id}` : "/map");
+    } else if (found) router.push(`/map?${found.kind}=${found.id}`);
+  });
+
+  useEffect(() => {
+    const element = holder.current;
+    if (!element) return;
+    const { clientWidth, clientHeight } = element;
+    let made: Scene;
+    try {
+      const padding = paddingFor(clientWidth, clientHeight, false);
+      made = new Scene(element, themeNow(), startView(clientWidth), padding, (found) =>
+        pick(found),
+      );
+    } catch (error) {
+      console.error("map", error);
+      setBroken(true);
+      return;
+    }
+    setScene(made);
+    const repaint = () => made.setTheme(themeNow());
+    window.addEventListener("trip-theme", repaint);
+    return () => {
+      window.removeEventListener("trip-theme", repaint);
+      setScene(null);
+      made.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!scene || !network) return;
+    scene.setTracks(new Map(network.lines.map(({ id, shape }) => [id, makeTrack(shape)])));
+    scene.setShapes("routes", routeShapes(network));
+    scene.setShapes("stations", stationShapes(network));
+  }, [scene, network]);
+
+  const seen = vehicles.data?.feed.state === "live" ? vehicles.data.vehicles : null;
+  const runners = useMemo(
+    () => (seen ?? []).filter(({ mode }) => (mode === "bus" ? options.buses : options.streetcars)),
+    [seen, options.buses, options.streetcars],
+  );
+  useEffect(() => {
+    scene?.setRunners(runners, VEHICLES_EVERY - 1_000);
+  }, [scene, runners]);
+
+  useEffect(() => {
+    const buses = seen?.filter(({ mode }) => mode === "bus").length ?? 0;
+    setCounts(seen && { buses, streetcars: seen.length - buses });
+  }, [seen]);
+
+  useEffect(() => {
+    scene?.setShown({ bus: options.buses, car: options.streetcars, line: options.subway });
+  }, [scene, options.buses, options.streetcars, options.subway]);
+
+  const chosen = useChosen({ focus, network, vehicles: seen, colourBy: options.colourBy, scene });
+  useCamera({ scene, holder, focus, network, at: chosen });
+
+  const problem = vehicles.error ?? noNetwork;
+  return (
+    <div className="absolute inset-0 bg-ground">
+      <section ref={holder} aria-label="Live map" className="absolute inset-0" />
+      <div className="pointer-events-none absolute inset-x-4 top-[calc(max(20px,env(safe-area-inset-top))+118px)] mx-auto max-w-[440px] wide:top-[84px] wide:right-[84px] wide:left-[572px]">
+        <div className="glass-map rounded-[18px]! empty:hidden">
+          {broken ? (
+            <Note title="The map can't be drawn here">
+              This browser can't show it. Search for your route or stop instead.
+            </Note>
+          ) : problem ? (
+            <Note>{problem.message}</Note>
+          ) : (
+            vehicles.data && <FeedNote feed={vehicles.data.feed} what="vehicle positions" />
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
