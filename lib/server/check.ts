@@ -6,9 +6,10 @@ import { withRoutes } from "@/lib/commutes/reason";
 import { decide, labelsOf, type RideState } from "@/lib/commutes/verdict";
 import { windowOf } from "@/lib/commutes/window";
 import { exactMinutesUntil, MINUTE } from "@/lib/time";
-import type { Alert, Commute, Ride, RideReport, Verdict } from "@/lib/types";
+import type { Alert, AlertsAnswer, Commute, Ride, RideReport, Verdict } from "@/lib/types";
 import { getAlerts } from "./feeds";
 import { liveRide } from "./live-rides";
+import { otherWayFor } from "./other-way";
 import { outOfDate } from "./out-of-date";
 import { planRide } from "./plans";
 import { departuresFor, nextScheduled, rideMinutes, usualGap } from "./timetable";
@@ -39,7 +40,34 @@ export async function checkCommute(commute: Commute, now = new Date()): Promise<
     arrival: goes ? times.arrival : null,
     leaveBy: goes ? times.leaveBy : null,
     nextScheduled: level === "not_running" ? await nextDue(known, now) : null,
+    otherWay:
+      level === "disrupted" || level === "not_running"
+        ? await around(known, trouble, times.there, alerts, now)
+        : null,
   };
+}
+
+/** Another way around the ride that is hit. When two are, one other bus or streetcar isn't enough. */
+async function around(
+  states: RideState[],
+  trouble: (Hit | null)[],
+  there: (number | null)[],
+  alerts: AlertsAnswer,
+  now: Date,
+): Promise<Verdict["otherWay"]> {
+  const hit = states.flatMap(({ coming }, i) =>
+    trouble[i] === "disrupted" || coming.length === 0 ? [i] : [],
+  );
+  const [i = -1] = hit;
+  const [state, minutes] = [states[i], there[i] ?? null];
+  if (hit.length !== 1 || !state || minutes === null) return null;
+  return otherWayFor(state, alerts, new Date(now.getTime() + minutes * MINUTE));
+}
+
+interface Times extends Pick<Verdict, "rides" | "arrival" | "leaveBy"> {
+  cancelled: string[];
+  /** Minutes until they'd be where each ride starts. Null when nobody can say. */
+  there: (number | null)[];
 }
 
 /** What each ride's row shows, and when the whole trip would end. */
@@ -48,7 +76,7 @@ async function timesOf(
   states: RideState[],
   trouble: (Hit | null)[],
   now: Date,
-): Promise<Pick<Verdict, "rides" | "arrival" | "leaveBy"> & { cancelled: string[] }> {
+): Promise<Times> {
   const timed = states.map(
     ({ plan: { ride }, feed, coming }, i): TimedRide => ({
       kind: "ride",
@@ -84,6 +112,7 @@ async function timesOf(
   const latest =
     arriveBy && (await leaveBy(steps, await dueUntil(states, now, arriveBy), arriveBy, now));
   return {
+    there: followed.rides.map((times) => times?.there ?? null),
     rides: await Promise.all(rides),
     leaveBy: latest && {
       at: latest.at.toISOString(),

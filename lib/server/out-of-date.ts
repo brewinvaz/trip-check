@@ -25,6 +25,7 @@ export async function outOfDate(rides: Ride[], states: (RideState | null)[]): Pr
     arrival: null,
     leaveBy: null,
     nextScheduled: null,
+    otherWay: null,
   };
 }
 
