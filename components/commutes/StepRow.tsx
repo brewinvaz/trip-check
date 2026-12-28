@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { TextButton } from "@/components/ui";
 import { isDone, type StepDraft } from "@/lib/client/builder";
 import { routeWord, walkText } from "@/lib/client/words";
-import { RideMark } from "./RideEditor";
+import { RideMark } from "./RideMark";
 import { useOption } from "./useRides";
 
 /** A step that is filled in: where from, and where to under it. */
