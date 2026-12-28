@@ -5,7 +5,7 @@ import type { Mode } from "@/lib/types";
 
 /** What the screen is about. The map lights it up and dims everything else. */
 export interface Focus {
-  routes?: { id: string; mode: Mode }[];
+  routes?: { id: string; mode?: Mode }[];
   stopId?: string;
   stationId?: string;
   vehicleId?: string;
