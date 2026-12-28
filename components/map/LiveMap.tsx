@@ -92,14 +92,14 @@ export default function LiveMap() {
     options.subway ? "/api/trains" : null,
     TRAINS_EVERY,
   );
+  const running = trains?.feed.state === "live" ? trains.trains : null;
   useEffect(() => {
-    const live = trains?.feed.state === "live" ? trains.trains : [];
     scene?.setRunners(
       "trains",
-      live.map((train) => ({ ...train, mode: "subway" })),
+      (running ?? []).map((train) => ({ ...train, mode: "subway" })),
       TRAINS_EVERY - 1_000,
     );
-  }, [scene, trains]);
+  }, [scene, running]);
 
   const { data: alerts } = useLive<AlertsAnswer>("/api/alerts", MINUTE);
   useEffect(() => {
@@ -130,6 +130,7 @@ export default function LiveMap() {
     focus,
     network,
     vehicles: seen,
+    trains: running,
     colourBy: options.colourBy,
     scene,
     spot: dock ?? road,

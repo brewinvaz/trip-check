@@ -11,6 +11,7 @@ export interface Focus {
   dockId?: string;
   roadId?: string;
   vehicleId?: string;
+  trainId?: string;
   /** Keep the vehicle in the middle as it moves. */
   follow?: boolean;
   /** Longitude, latitude. The map moves here when nothing else says where to look. */

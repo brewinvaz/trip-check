@@ -5,7 +5,7 @@ import { useLive } from "@/lib/client/useLive";
 import type { ColourBy } from "@/lib/map/colors";
 import type { Scene } from "@/lib/map/scene";
 import { pointShape } from "@/lib/map/shapes";
-import type { LonLat, Network, RouteAnswer, StopAnswer, Vehicle } from "@/lib/types";
+import type { LonLat, Network, RouteAnswer, StopAnswer, Train, Vehicle } from "@/lib/types";
 import type { Focus } from "./focus";
 
 /** Lights what the screen is about, and says where it is. */
@@ -13,6 +13,7 @@ export function useChosen({
   focus,
   network,
   vehicles,
+  trains,
   colourBy,
   scene,
   spot,
@@ -20,15 +21,19 @@ export function useChosen({
   focus: Focus;
   network: Network | null;
   vehicles: Vehicle[] | null;
+  trains: Train[] | null;
   colourBy: ColourBy;
   scene: Scene | null;
   /** Where a chosen dock or closure is. */
   spot: LonLat | null;
 }): LonLat | null {
-  const { stopId, stationId, vehicleId } = focus;
+  const { stopId, stationId, vehicleId, trainId } = focus;
   const vehicle = vehicles?.find(({ id }) => id === vehicleId);
+  const train = trains?.find(({ id }) => id === trainId);
   const routeIds = focus.routes?.map(({ id }) => id) ?? [];
   if (vehicle) routeIds.push(vehicle.routeId);
+  if (train) routeIds.push(train.lineId);
+  const chosenId = vehicleId ?? trainId ?? null;
   const lit = [...new Set(routeIds)].sort().join();
 
   const only = lit && !lit.includes(",") ? lit : null;
@@ -45,10 +50,10 @@ export function useChosen({
 
   useEffect(() => {
     scene?.setLook(
-      { colourBy, lit: lit ? new Set(lit.split(",")) : null, chosenId: vehicleId ?? null },
+      { colourBy, lit: lit ? new Set(lit.split(",")) : null, chosenId },
       spot ?? place,
     );
-  }, [scene, colourBy, lit, vehicleId, place, spot]);
+  }, [scene, colourBy, lit, chosenId, place, spot]);
 
   useEffect(() => {
     const stops = Object.values(route?.stops ?? {});
@@ -59,5 +64,6 @@ export function useChosen({
     );
   }, [scene, route, stop]);
 
-  return vehicle ? [vehicle.lon, vehicle.lat] : (spot ?? place);
+  const runner = vehicle ?? train;
+  return runner ? [runner.lon, runner.lat] : (spot ?? place);
 }
