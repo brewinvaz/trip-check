@@ -20,5 +20,13 @@ export function paint(): void {
   const dark =
     saved === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : saved === "dark";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  paintBar();
   window.dispatchEvent(new Event("trip-theme"));
+}
+
+/** The phone's own bar follows the device, so it has to be told about a choice made here. */
+export function paintBar(): void {
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--ground").trim();
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
+    meta.setAttribute("content", color);
 }

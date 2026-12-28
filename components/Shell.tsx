@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { paint } from "@/lib/client/theme";
+import { paint, paintBar } from "@/lib/client/theme";
 import { Icon, type IconName } from "./Icon";
 import { MapFloats } from "./map/MapFloats";
 import { Sky } from "./Sky";
@@ -67,6 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const onMap = path === "/map" || path.startsWith("/vehicles/");
 
   useEffect(() => {
+    paintBar();
     const query = matchMedia("(prefers-color-scheme: dark)");
     query.addEventListener("change", paint);
     return () => query.removeEventListener("change", paint);
