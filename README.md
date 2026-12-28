@@ -29,7 +29,7 @@ It's for anyone whose day falls apart when one bus doesn't come. They don't need
 - **Offline mode and a 3D ride-along** aren't built. They're on the project board for later.
 - **Trains on the map are estimates.** The TTC doesn't publish where trains are, so they come from next-train times, and some jump when new times arrive.
 - **Many subway trips at once.** The TTC's next-train service takes about 20 requests a minute. Past that, some trips say "We can't tell right now" for a moment.
-- **Tested only with made-up data:** a disrupted trip, a live feed that goes down, and an alert that hasn't started. None happened during testing.
+- **Tested only with made-up data:** a live feed that goes down, and an alert that hasn't started. Neither happened during testing.
 - **Not tested:** notifications on an iPhone.
 
 ## Run it
