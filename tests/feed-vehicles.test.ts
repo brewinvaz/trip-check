@@ -20,7 +20,7 @@ function vehicle(change: Partial<NonNullable<Entity["vehicle"]>> = {}): Entity {
     vehicle: {
       trip: { tripId: "t1", routeId: "504" },
       vehicle: { id: "4507" },
-      position: { latitude: 43.659511, longitude: -79.324943, bearing: 257 },
+      position: { latitude: 43.659511, longitude: -79.324943, bearing: 257, speed: 7.2 },
       timestamp: now / 1000 - 20,
       occupancyStatus: 2,
       ...change,
@@ -41,6 +41,7 @@ test("reads where a vehicle on a trip is", () => {
       directionId: 1,
       crowding: "few",
       lateness: 90,
+      speed: 26,
       reportedAt: "2026-12-28T20:59:40.000Z",
     },
   ]);
@@ -92,4 +93,10 @@ test("says how full it is only when the feed does", () => {
 test("a trip that isn't in the timetable has no direction and no lateness", () => {
   const [extra] = readVehicles([vehicle({ trip: { tripId: "x", routeId: "504" } })], data, now);
   expect(extra).toMatchObject({ directionId: null, lateness: null });
+});
+
+test("tells standing still apart from not saying a speed", () => {
+  const at = { latitude: 43.65, longitude: -79.32 };
+  const speeds = [{ ...at, speed: 0 }, at].map((position) => vehicle({ position }));
+  expect(readVehicles(speeds, data, now).map(({ speed }) => speed)).toEqual([0, null]);
 });

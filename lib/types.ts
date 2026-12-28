@@ -102,6 +102,8 @@ export interface Vehicle {
   crowding: Crowding | null;
   /** Seconds behind the timetable. Negative is early. */
   lateness: number | null;
+  /** In km/h, when it last reported. */
+  speed: number | null;
   reportedAt: string;
 }
 
