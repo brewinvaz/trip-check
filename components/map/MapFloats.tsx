@@ -33,8 +33,8 @@ export function MapFloats() {
             <OnTimeBar />
           </div>
         )}
+        <Credits className="border-line border-t pt-2.5" />
       </section>
-      <Credits className="fixed! bottom-[18px] left-[568px] z-10" />
     </div>
   );
 }

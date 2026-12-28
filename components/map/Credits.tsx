@@ -1,14 +1,14 @@
 const link = "text-inherit underline-offset-2 hover:underline";
 
+/** The pill it sits in on a phone, where it has no card of its own. */
+export const CREDITS_PILL = "glass-map w-fit rounded-xl! px-2.5 py-0.5 shadow-none!";
+
 /** What is an estimate, and whose map and data this is. It has to stay in sight. */
 export function Credits({ className = "" }: { className?: string }) {
   return (
-    <p
-      className={`glass-map w-fit rounded-xl! px-2.5 py-0.5 text-[11px] text-mute shadow-none! ${className}`}
-    >
+    <p className={`text-[11px] text-mute ${className}`}>
       Where trains are is an estimate
-      <br className="wide:hidden" />
-      <span className="hidden wide:inline"> · </span>
+      <br />
       <a className={link} href="https://www.openstreetmap.org/copyright">
         © OpenStreetMap
       </a>
