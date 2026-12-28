@@ -9,6 +9,7 @@ vi.mock("@/lib/server/timetable");
 beforeEach(() => {
   vi.mocked(timetable.getRoute).mockImplementation(async (id) => (id === "504" ? king : null));
   vi.mocked(timetable.getLines).mockResolvedValue([line1]);
+  vi.mocked(timetable.rideOptions).mockResolvedValue([]);
   vi.mocked(timetable.getStations).mockResolvedValue(stations as Station[]);
 });
 
