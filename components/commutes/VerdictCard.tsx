@@ -77,17 +77,24 @@ function Ends({ verdict: { arrival, active }, start }: { verdict: Verdict; start
   );
 }
 
+/** Home has room for two. The rest are on the commute's own screen. */
+const SHORT = 2;
+
 /** Slow zones and elevators. They sit under the answer because they don't change it. */
 function Notes({ notes, short }: { notes: string[]; short: boolean }) {
   if (notes.length === 0) return null;
+  const shown = short ? notes.slice(0, SHORT) : notes;
   return (
     <ul className="mt-4 grid list-none gap-2 border-line border-t p-0 pt-3.5 text-[13.5px]">
-      {notes.map((note) => (
+      {shown.map((note) => (
         <li key={note} className="flex gap-2 text-mute">
           <Icon name="warning" size={15} className="mt-0.5 text-slow" />
           <span className={`min-w-0 text-pretty ${short ? "line-clamp-2" : ""}`}>{note}</span>
         </li>
       ))}
+      {shown.length < notes.length && (
+        <li className="pl-[23px] font-medium text-mute">{notes.length - shown.length} more</li>
+      )}
     </ul>
   );
 }
