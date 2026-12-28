@@ -1,8 +1,12 @@
 import { lineOf } from "@/lib/lines";
+import { addDays } from "@/lib/time";
 import type { Direction } from "@/lib/types";
 import type { TripsFile } from "@/scripts/timetable/pack";
 import { dayStart, daysAround, servicesOn, stepOf } from "./days";
 import { bestRun, type Run } from "./runs";
+
+const NOON = 12 * 3600;
+const DAY = 24 * 3600;
 
 /** A trip leaving a stop. */
 export interface Departure {
@@ -231,19 +235,30 @@ export class TripTable {
     return found.sort((a, b) => a.at - b.at);
   }
 
-  /** When the first and last trips of a service day set out. */
-  hours(routeId: string, directionId: Direction, date: string): { first: Date; last: Date } | null {
+  /** When the first and last trips of a service day set out, or of the night that follows it. */
+  hours(
+    routeId: string,
+    directionId: Direction,
+    date: string,
+    night = false,
+  ): { first: Date; last: Date } | null {
     const group = this.#groups.get(`${routeId} ${directionId}`);
     if (!group) return null;
-    const services = this.#runsOn(date);
-    let first: number | null = null;
-    let last = 0;
-    for (let i = group.from; i < group.to; i++) {
-      if (!services.has(this.#service[i] ?? -1)) continue;
-      last = this.#start[i] ?? 0;
-      first ??= last;
+    // A night's trips are split between two service days, so it's read from noon to noon.
+    const [from, to] = night ? [NOON, NOON + DAY] : [0, Number.POSITIVE_INFINITY];
+    let first = Number.POSITIVE_INFINITY;
+    let last = -1;
+    for (const day of night ? [date, addDays(date, 1)] : [date]) {
+      const services = this.#runsOn(day);
+      const later = (dayStart(day) - dayStart(date)) / 1000;
+      for (let i = group.from; i < group.to; i++) {
+        const at = later + (this.#start[i] ?? 0);
+        if (!services.has(this.#service[i] ?? -1) || at < from || at >= to) continue;
+        first = Math.min(first, at);
+        last = Math.max(last, at);
+      }
     }
-    if (first === null) return null;
+    if (last < 0) return null;
     const start = dayStart(date);
     return { first: new Date(start + first * 1000), last: new Date(start + last * 1000) };
   }
