@@ -1,6 +1,8 @@
+import { stepsBack, timesBack } from "@/lib/commutes/way-back";
 import type { CommuteAnswer, CommuteInput, User } from "@/lib/types";
 import { checkCommute } from "./check";
 import { findCommute, listCommutes } from "./commute-store";
+import { getRoute } from "./timetable";
 
 /** Everything someone has saved, with its verdict. The trip that is on now, or on soonest, is first. */
 export async function commuteAnswers(user: User): Promise<CommuteAnswer[]> {
@@ -18,4 +20,13 @@ export async function commuteAnswer(user: User, id: string): Promise<CommuteAnsw
   return commute && { commute, verdict: await checkCommute(commute) };
 }
 
-export const wayBack = async (_user: User, _id: string): Promise<CommuteInput | null> => null;
+/** A draft of the way back, to look over and save. Null when there is no such commute. */
+export async function wayBack(user: User, id: string): Promise<CommuteInput | null> {
+  const commute = await findCommute(user.id, id);
+  if (!commute) return null;
+  const routeIds = commute.steps.flatMap((step) => (step.kind === "ride" ? step.routeId : []));
+  const routes = await Promise.all(
+    routeIds.map(async (routeId) => [routeId, await getRoute(routeId)] as const),
+  );
+  return { ...timesBack(commute), steps: stepsBack(commute.steps, new Map(routes)) };
+}
