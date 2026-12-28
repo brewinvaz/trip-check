@@ -1,3 +1,4 @@
+import { dueSoon, withoutCancelled } from "@/lib/feeds/cancelled";
 import { getLines, getRoutes, getStation, getStop, scheduledAt } from "@/lib/server/timetable";
 import type { StationAnswer, StopAnswer } from "@/lib/types";
 import { getArrivals } from "./arrivals";
@@ -7,14 +8,15 @@ import { getTrainTimes } from "./next-trains";
 export async function getStopAnswer(id: string): Promise<StopAnswer | null> {
   const stop = await getStop(id);
   if (!stop) return null;
-  const [routes, { feed, arrivals }] = await Promise.all([getRoutes(), getArrivals(id)]);
+  const [routes, { feed, arrivals, cancelled }] = await Promise.all([getRoutes(), getArrivals(id)]);
   const coming = [...new Set(arrivals.map(({ routeId }) => routeId))];
   return {
     stop,
     routes: routes.filter((route) => stop.routeIds.includes(route.id)),
     feed,
     arrivals,
-    scheduled: await scheduledAt(id, coming, new Date()),
+    cancelled: dueSoon(cancelled, Date.now()),
+    scheduled: withoutCancelled(await scheduledAt(id, coming, new Date()), cancelled),
   };
 }
 
