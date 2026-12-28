@@ -12,6 +12,11 @@ export interface FeedLookup {
   /** The number on the pole, by the id in the live feeds. */
   stop(feedStopId: string): string | null;
   trip(tripId: string): TripSummary | null;
+  /**
+   * For a trip that the timetable doesn't have, from its route and the stops it still has to make.
+   * `first` is the number of the first of them in the trip, counted from 1.
+   */
+  guess(routeId: string, stopIds: string[], first?: number): TripSummary | null;
   /** When a trip is due at a stop, on the service day closest to `near`. */
   due(tripId: string, stopId: string, near: Date): Date | null;
 }
@@ -22,6 +27,7 @@ export async function feedLookup(): Promise<FeedLookup> {
   return {
     stop: (feedStopId) => poles.get(feedStopId) ?? null,
     trip: (tripId) => table.trip(tripId),
+    guess: (routeId, stopIds, first) => table.guess(routeId, stopIds, first),
     due: (tripId, stopId, near) => table.due(tripId, stopId, near),
   };
 }

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as timetable from "@/lib/server/timetable";
+import { loadFolder, replaceTimetable } from "@/lib/server/timetable/files";
 import { atToronto, clock } from "@/lib/time";
 import type { Ride } from "@/lib/types";
 import { packTrips } from "@/scripts/timetable/pack";
@@ -218,5 +219,37 @@ describe("finding places", () => {
     expect(found.stations.map(({ station: { id } }) => id)).toEqual(["king"]);
     expect(found.stops.map(({ stop: { id } }) => id)).toEqual(["100"]);
     expect((await timetable.nearby(45.5, -73.6)).stops).toEqual([]);
+  });
+});
+
+describe("a trip with an id that the timetable doesn't have", () => {
+  it("is placed by its route and the stops still to come", async () => {
+    const { guess } = await timetable.feedLookup();
+    expect(guess("7", ["200", "300"])).toEqual({
+      routeId: "7",
+      directionId: 0,
+      towards: "Steeles",
+      lastStopId: "300",
+    });
+    expect(guess("7", ["100", "200"])?.towards).toBe("Dundas");
+    expect(guess("7", ["elsewhere", "far", "200"])).toBeNull();
+    expect(guess("99", ["200"])).toBeNull();
+  });
+});
+
+describe("changing to a new timetable", () => {
+  it("answers from the new one at once", async () => {
+    const folder = process.env.DATA_DIR ?? "";
+    await expect(loadFolder(folder)).rejects.toThrow("incomplete");
+    const dates = { from: MONDAY, to: TUESDAY };
+    const about = { changed: { surface: "1", subway: "1" }, surface: dates, subway: dates };
+    await writeFile(join(folder, "about.json"), JSON.stringify(about));
+    const renamed = [{ id: "7", name: "Bathurst North", mode: "bus", tags: [] }];
+    await writeFile(join(folder, "routes.json"), JSON.stringify(renamed));
+
+    const next = await loadFolder(folder);
+    expect((await timetable.getRoute("7"))?.route.name).toBe("Bathurst");
+    replaceTimetable(next);
+    expect((await timetable.getRoute("7"))?.route.name).toBe("Bathurst North");
   });
 });
