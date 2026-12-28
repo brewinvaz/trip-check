@@ -9,10 +9,13 @@ const SHOWN = 3;
 export function PlaceAlerts({
   answer,
   here,
+  page,
   now,
 }: {
   answer: AlertsAnswer | null;
   here: Here;
+  /** The page they are on, so an alert about this place doesn't open it again. */
+  page?: string;
   now: number;
 }) {
   if (!answer) return null;
@@ -22,7 +25,7 @@ export function PlaceAlerts({
   return (
     <section aria-label="Alerts" className="grid gap-3">
       {alerts.slice(0, SHOWN).map((alert) => (
-        <AlertCard key={alert.id} alert={alert} now={now} />
+        <AlertCard key={alert.id} alert={alert} now={now} here={page} />
       ))}
       {alerts.length > SHOWN && (
         <ButtonLink href="/alerts" kind="quiet">

@@ -26,24 +26,30 @@ export function useRouteAlerts(routeId: string, initial: AlertsAnswer | undefine
 }
 export type OurAlerts = ReturnType<typeof useRouteAlerts>;
 
-type Props = { alerts: OurAlerts; now: number; names?: Record<string, string> };
+type Props = {
+  alerts: OurAlerts;
+  now: number;
+  names?: Record<string, string>;
+  /** This route's own page, so its alerts don't open it again. */
+  here: string;
+};
 
-export function Disruptions({ alerts, now, names }: Props) {
+export function Disruptions({ alerts, now, names, here }: Props) {
   if (!alerts) return null;
   if (alerts.feed.state !== "live") return <FeedNote feed={alerts.feed} what="alerts" />;
   return alerts.disruptions.map((alert) => (
-    <AlertCard key={alert.id} alert={alert} now={now} names={names} />
+    <AlertCard key={alert.id} alert={alert} now={now} names={names} here={here} />
   ));
 }
 
-export function OtherAlerts({ alerts, now, names }: Props) {
+export function OtherAlerts({ alerts, now, names, here }: Props) {
   if (!alerts) return null;
   const { slowZones, notices, upcoming } = alerts;
   return (
     <>
-      <SlowZones alerts={slowZones} now={now} names={names} />
+      <SlowZones alerts={slowZones} now={now} names={names} here={here} />
       {[...notices, ...upcoming].map((alert) => (
-        <AlertCard key={alert.id} alert={alert} now={now} names={names} />
+        <AlertCard key={alert.id} alert={alert} now={now} names={names} here={here} />
       ))}
     </>
   );

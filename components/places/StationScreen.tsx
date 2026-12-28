@@ -72,6 +72,7 @@ export function StationScreen({
       {!alerts && stepFree}
       <PlaceAlerts
         answer={news.data}
+        page={`/stations/${id}`}
         now={now}
         here={{
           routeIds: [...lineIds, ...(data?.routes.map((route) => route.id) ?? [])],

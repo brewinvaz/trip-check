@@ -49,7 +49,7 @@ export function LineScreen({
   const names = Object.fromEntries(stations.map((station) => [station.id, station.name]));
   const status = statusOf(line.id, data);
   const { word, tone } = LINE_STATES[status.state];
-  const shared = { alerts, now: time, names };
+  const shared = { alerts, now: time, names, here: `/routes/${line.id}` };
   return (
     <>
       <PageHeader title={title} back="/routes">
