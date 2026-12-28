@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StationScreen } from "@/components/places/StationScreen";
+import { stationName } from "@/components/places/stations";
 import { docksNear } from "@/lib/docks";
 import { getAlerts, getDocks, getStationAnswer } from "@/lib/server/feeds";
 import { first } from "@/lib/server/first";
@@ -11,8 +12,8 @@ export async function generateMetadata({ params }: PageProps<"/stations/[id]">):
   const station = await getStation(id);
   return station
     ? {
-        title: station.name,
-        description: `The next trains, buses and streetcars at ${station.name}.`,
+        title: stationName(station.name),
+        description: `The next trains, buses and streetcars at ${stationName(station.name)}.`,
       }
     : { title: "Station not found" };
 }

@@ -1,5 +1,6 @@
 import type { NearbyAnswer } from "@/lib/types";
 import { type Modes, type Result, withModes } from "../search/results";
+import { stationName } from "./stations";
 
 /** Streets bend, so a walk is about a quarter longer than the straight line, at 80 m a minute. */
 export const walkMinutes = (metres: number) => Math.max(1, Math.round((metres * 1.25) / 80));
@@ -14,8 +15,8 @@ export function nearResults(answer: NearbyAnswer, modes: Modes): Near[] {
       kind: "station",
       id: station.id,
       href: `/stations/${encodeURIComponent(station.id)}`,
-      name: station.name,
-      detail: "Station",
+      name: stationName(station.name),
+      detail: null,
       routes: station.lineIds.map((id) => ({ id, mode: "subway" })),
       metres,
     }),
