@@ -30,6 +30,7 @@ export function SearchScreen({
   const [text, setText] = useState(first);
   const [at, setAt] = useState(-1);
   const field = useRef<HTMLInputElement>(null);
+  const [eager, setEager] = useState(false);
   const { answer, error, busy } = useSearch(text, { text: first, answer: initial });
   const results = answer ? resultsOf(answer, modes) : [];
   const chosen = results[at];
@@ -42,6 +43,19 @@ export function SearchScreen({
   }, [text]);
 
   const remember = () => writeRecent(addRecent(readRecent(), text));
+
+  function open(result: Result) {
+    remember();
+    router.push(result.href);
+  }
+
+  // Enter can come before the results do. It then opens the first one when they arrive.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only new results or Enter should open one
+  useEffect(() => {
+    if (!eager || busy) return;
+    setEager(false);
+    if (results[0]) open(results[0]);
+  }, [eager, busy]);
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -63,10 +77,8 @@ export function SearchScreen({
         className="relative"
         onSubmit={(event) => {
           event.preventDefault();
-          const target = chosen ?? (busy ? undefined : results[0]);
-          if (!target) return;
-          remember();
-          router.push(target.href);
+          if (chosen) open(chosen);
+          else setEager(true);
         }}
       >
         <Icon name="search" className="absolute top-3.5 left-4 z-10 text-mute" />
@@ -89,6 +101,7 @@ export function SearchScreen({
           onChange={(event) => {
             setText(event.target.value);
             setAt(-1);
+            setEager(false);
           }}
           onKeyDown={onKeyDown}
           className="glass min-h-[52px] pr-4 pl-12"
