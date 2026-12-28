@@ -1,5 +1,5 @@
 import { readCommute } from "@/lib/server/commute-input";
-import { deleteCommute, setRemind, updateCommute } from "@/lib/server/commute-store";
+import { deleteCommute, findCommute, setRemind, updateCommute } from "@/lib/server/commute-store";
 import { commuteAnswer } from "@/lib/server/commutes";
 import { api, json, notFound, Problem, readJson } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/session";
@@ -16,8 +16,11 @@ export const GET = api<Params>(async (request, { params }) => {
 
 export const PUT = api<Params>(async (request, { params }) => {
   const user = await requireUser(request);
-  const input = await readCommute(await readJson(request));
-  return json<Commute>(await updateCommute(user.id, (await params).id, input));
+  const { id } = await params;
+  const saved = await findCommute(user.id, id);
+  if (!saved) throw notFound("commute");
+  const input = await readCommute(await readJson(request), saved.steps);
+  return json<Commute>(await updateCommute(user.id, id, input));
 });
 
 /** Turns the reminder on or off, and changes nothing else. */

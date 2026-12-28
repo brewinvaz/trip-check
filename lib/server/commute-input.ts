@@ -1,4 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
 import type { CommuteInput, Ride, Step, Walk } from "@/lib/types";
+import { findGap } from "./gaps";
 import { Problem } from "./http";
 import { planRide } from "./plans";
 import { canStore } from "./text";
@@ -9,8 +11,14 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 /** The code names the field to fix, so that the message can go beside it. */
 const wrong = (field: string, message: string) => new Problem(400, field, message);
 
-/** Checks what someone sent and tidies it, or says what to fix. */
-export async function readCommute(sent: Record<string, unknown>): Promise<CommuteInput> {
+/**
+ * Checks what someone sent and tidies it, or says what to fix. A trip saved earlier with a gap can still
+ * change its name or times, so a gap only counts when the trip isn't the one in `saved`.
+ */
+export async function readCommute(
+  sent: Record<string, unknown>,
+  saved?: Step[],
+): Promise<CommuteInput> {
   const name = readText(sent.name);
   if (!name) throw wrong("name", "Give this commute a name.");
   if (name.length > 60) throw wrong("name", "Use a shorter name, up to 60 characters.");
@@ -22,7 +30,10 @@ export async function readCommute(sent: Record<string, unknown>): Promise<Commut
   if (!end) throw wrong("end", "Choose when you want to arrive.");
   if (start === end) throw wrong("end", "Choose a time that is after you leave.");
   const remind = sent.remind === true;
-  return { name, days, start, end, steps: await readSteps(sent.steps), remind };
+  const steps = await readSteps(sent.steps);
+  const gap = isDeepStrictEqual(steps, saved) ? null : await findGap(steps);
+  if (gap) throw wrong(`steps.${gap.index}`, gap.message);
+  return { name, days, start, end, steps, remind };
 }
 
 const readText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
