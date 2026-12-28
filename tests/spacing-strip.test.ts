@@ -20,7 +20,9 @@ it("splits a stop's name into its two streets", () => {
     street: "King St W",
     cross: "Bathurst St",
   });
-  expect(streetsOf("Broadview Station")).toEqual({ street: null, cross: "Broadview Station" });
+  const station = { street: null, cross: "Broadview Station" };
+  expect(streetsOf("Broadview Station")).toEqual(station);
+  expect(streetsOf("Broadview Station at Bay 7")).toEqual(station);
 });
 
 describe("the spacing strip", () => {

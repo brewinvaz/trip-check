@@ -1,8 +1,9 @@
 import type { Mode, Spacing, Stop } from "@/lib/types";
 
-/** "King St W at Bathurst St" is split into its street and the one that crosses it. */
+/** "King St W at Bathurst St" is split into its street and the one that crosses it. A station stays whole. */
 export function streetsOf(name: string): { street: string | null; cross: string } {
   const at = name.indexOf(" at ");
+  if (name.slice(0, at).endsWith(" Station")) return { street: null, cross: name.slice(0, at) };
   return at < 0
     ? { street: null, cross: name }
     : { street: name.slice(0, at), cross: name.slice(at + 4) };
