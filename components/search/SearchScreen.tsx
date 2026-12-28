@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type KeyboardEvent, useEffect, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { addRecent, readRecent, writeRecent } from "@/lib/client/recent";
 import type { SearchAnswer } from "@/lib/types";
 import { Icon } from "../Icon";
@@ -29,6 +29,7 @@ export function SearchScreen({
   const router = useRouter();
   const [text, setText] = useState(first);
   const [at, setAt] = useState(-1);
+  const field = useRef<HTMLInputElement>(null);
   const { answer, error, busy } = useSearch(text, { text: first, answer: initial });
   const results = answer ? resultsOf(answer, modes) : [];
   const chosen = results[at];
@@ -70,6 +71,7 @@ export function SearchScreen({
       >
         <Icon name="search" className="absolute top-3.5 left-4 z-10 text-mute" />
         <Input
+          ref={field}
           name="q"
           type="search"
           role="combobox"
@@ -100,7 +102,14 @@ export function SearchScreen({
         </Empty>
       )}
       {results.length > 0 && <Results results={results} at={at} onOpen={remember} />}
-      {!text.trim() && <Recent onPick={setText} />}
+      {!text.trim() && (
+        <Recent
+          onPick={(words) => {
+            setText(words);
+            field.current?.focus();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -159,6 +168,7 @@ function Recent({ onPick }: { onPick: (text: string) => void }) {
               onClick={() => {
                 writeRecent([]);
                 setSearches([]);
+                onPick("");
               }}
             >
               Clear
