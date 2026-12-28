@@ -26,6 +26,8 @@ export interface Message {
   path: string;
   /** A newer message with the same tag takes the place of the older one. */
   tag: string;
+  /** Minutes that it stays true, for a phone that is off. Two hours unless it says so. */
+  minutes?: number;
 }
 
 /** Made once. New keys would cut off every device that already said yes. */
@@ -89,11 +91,12 @@ export const devicesOf = (userId: string): Promise<Device[]> =>
 /** True when the push service took it. A device that is gone is forgotten. */
 export async function send(device: Device, message: Message): Promise<boolean> {
   const { endpoint, p256dh, auth } = device;
+  const { minutes = 120, ...shown } = message;
   try {
-    await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(message), {
+    await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(shown), {
       vapidDetails: { subject: SENDER, ...(await keys()) },
-      // Two hours later the news is old, so a phone that was off doesn't get it.
-      TTL: 7200,
+      // After that the news is old, so a phone that was off doesn't get it.
+      TTL: minutes * 60,
       urgency: "high",
       timeout: 10_000,
     });
