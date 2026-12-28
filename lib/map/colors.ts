@@ -12,6 +12,11 @@ const LINES = {
   line6: ["#8b949c", "#10151b"],
 } as const;
 
+/** Subway line number to colour. */
+export const LINE_COLOURS = Object.fromEntries(
+  Object.entries(LINES).map(([tone, [colour]]) => [tone.replace("line", ""), colour]),
+);
+
 /** What a marker is painted as. */
 export type Tone =
   "bus" | "car" | "early" | "good" | "late" | "bad" | "unsure" | keyof typeof LINES;
