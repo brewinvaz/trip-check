@@ -110,7 +110,7 @@ export function SignIn({ next }: { next: string }) {
             Enter your code
           </h1>
           <p>
-            We sent a six-digit code to <b className="break-words font-semibold">{sentTo}</b>. It
+            We sent a six-digit code to <b className="wrap-anywhere font-semibold">{sentTo}</b>. It
             works for 10 minutes.
           </p>
           <CodeBoxes
