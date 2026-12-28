@@ -27,7 +27,7 @@ export function AlertCard({
   const when = whenOf(alert, now);
   const { card, routeIds } = opensOf(alert, here);
   return (
-    <article className={`glass grid gap-1.5 px-4 pt-2 pb-4 ${card ? "opens" : ""}`}>
+    <article className={`glass grid grid-cols-1 gap-1.5 px-4 pt-2 pb-4 ${card ? "opens" : ""}`}>
       <div className="flex min-h-11 items-center justify-between gap-3">
         <About alert={alert} />
         <span className="flex flex-none items-center gap-2">
