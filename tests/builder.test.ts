@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkDraft,
+  dayFirst,
   draftOf,
   emptyDraft,
   errorFrom,
@@ -121,5 +122,10 @@ describe("the next ride", () => {
     const short = option({ towards: "Overlea", to: [] });
     expect(optionFor([short, option({})], ride)?.towards).toBe("Pape Station");
     expect(optionFor([option({ directionId: 1 })], ride)).toBeNull();
+  });
+
+  it("lists night routes last, and leaves the rest as they were", () => {
+    const ids = ["1", "304", "503", "32"].map((routeId) => option({ routeId }));
+    expect(dayFirst(ids).map(({ routeId }) => routeId)).toEqual(["1", "503", "32", "304"]);
   });
 });
