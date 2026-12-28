@@ -66,6 +66,8 @@ export function StopScreen({
 function Times({ answer, now }: { answer: StopAnswer; now: number }) {
   const { feed, routes, scheduled } = answer;
   const arrivals = stillComing(answer.arrivals, now);
+  const cancelled = (answer.cancelled ?? []).filter(({ at }) => Date.parse(at) > now);
+  const list = { arrivals, cancelled, routes, feed, now };
   if (routes.length === 0)
     return <Empty title="Nothing stops here now">Search for another stop close by.</Empty>;
   return (
@@ -73,9 +75,12 @@ function Times({ answer, now }: { answer: StopAnswer; now: number }) {
       <FeedNote feed={feed} what="next arrivals" />
       {feed.state === "live" &&
         (arrivals.length > 0 ? (
-          <Arrivals arrivals={arrivals} routes={routes} feed={feed} now={now} />
+          <Arrivals {...list} />
         ) : (
-          <QuietStop scheduled={scheduled} feed={feed} now={now} />
+          <>
+            <QuietStop scheduled={scheduled} feed={feed} now={now} />
+            {cancelled.length > 0 && <Arrivals {...list} />}
+          </>
         ))}
       <ScheduledTimes scheduled={scheduled} routes={routes} now={now} />
     </>
