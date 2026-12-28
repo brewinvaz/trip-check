@@ -1,4 +1,4 @@
-import { LineDot, RouteBadge } from "../ui";
+import { LineDot, Next, RouteBadge } from "../ui";
 import type { BoardRow } from "./rows";
 
 function Times({ row }: { row: BoardRow }) {
@@ -21,7 +21,9 @@ function Times({ row }: { row: BoardRow }) {
           then {later.join(", ")}
         </span>
       )}
-      <b className="font-semibold">{first < 1 ? "Due" : first}</b>
+      <b className="font-semibold">
+        <Next value={first} />
+      </b>
       {first >= 1 && <span className="text-[.36em] text-mute tracking-normal">min</span>}
     </span>
   );

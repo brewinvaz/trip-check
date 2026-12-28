@@ -3,6 +3,7 @@ import { Arrow } from "@/components/Arrow";
 import { Mark, Status } from "@/components/ui";
 import { departures, shortTowards } from "@/lib/client/words";
 import type { RideReport, Verdict } from "@/lib/types";
+import { Next } from "../ui";
 import { RideMark } from "./RideMark";
 
 /** One ride of a trip: where from, where to, and what is coming, or what is wrong with it. */
@@ -69,7 +70,9 @@ function Coming({
     );
   return (
     <span className="flex-none text-right tabular-nums">
-      <b className="font-semibold text-[23px] leading-none tracking-[-.04em]">{times.first}</b>
+      <b className="font-semibold text-[23px] leading-none tracking-[-.04em]">
+        <Next value={times.first} />
+      </b>
       {times.unit && <span className="text-[13.5px] text-mute"> {times.unit}</span>}
       {times.later && <span className="block text-[13.5px] text-mute">{times.later}</span>}
       {!first && <span className="block text-[13px] text-mute">when you get there</span>}

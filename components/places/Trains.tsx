@@ -2,15 +2,17 @@ import Link from "next/link";
 import { lineOf } from "@/lib/lines";
 import type { Platform, TrainTimes } from "@/lib/types";
 import { Arrow } from "../Arrow";
-import { Card, FeedNote, LineDot, Source } from "../ui";
+import { Card, FeedNote, LineDot, Next, Source } from "../ui";
 import { isOvernight } from "./arrivals";
 
 /** "2 6 11 min", the first one big. */
-function Next({ minutes }: { minutes: number[] }) {
+function Times({ minutes }: { minutes: number[] }) {
   const [first = 0, ...later] = [...new Set(minutes)].slice(0, 4);
   return (
     <p className="flex items-baseline gap-4 tabular-nums tracking-[-.04em]">
-      <b className="font-semibold text-[44px] leading-none">{first < 1 ? "Due" : first}</b>
+      <b className="font-semibold text-[44px] leading-none">
+        <Next value={first} />
+      </b>
       {later.map((value) => (
         <span key={value} className="font-medium text-[27px] text-mute leading-none">
           {value}
@@ -90,7 +92,7 @@ export function Trains({
             {feed.state !== "live" && <FeedNote feed={feed} what="train times" />}
             {feed.state === "live" &&
               (minutes.length > 0 ? (
-                <Next minutes={minutes} />
+                <Times minutes={minutes} />
               ) : (
                 <p className="text-mute">{none(now)}</p>
               ))}
