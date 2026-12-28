@@ -13,6 +13,7 @@ import { CREDITS_PILL, Credits } from "./Credits";
 import { type Choice, choiceIn, type FirstAnswer, focusOn } from "./choice";
 import { DockCard } from "./DockCard";
 import { Filters } from "./Filters";
+import { FindStops } from "./FindStops";
 import { useMapFocus } from "./focus";
 import { RouteCard, StationCard, StopCard } from "./PlaceCards";
 import { RoadCard } from "./RoadCard";
@@ -83,17 +84,7 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
               {(open) => <Chosen choice={choice} first={first} now={now} every={open} />}
             </Sheet>
           ) : (
-            <Link
-              ref={near}
-              href="/nearby"
-              className="glass glass-map flex min-h-[68px] items-center justify-between gap-3 px-[18px] py-3.5 text-ink no-underline wide:hidden"
-            >
-              <span>
-                <b className="block font-semibold">Stops near you</b>
-                <span className="text-[13.5px] text-mute">Tap to use your location</span>
-              </span>
-              <span className="font-semibold text-sm text-teal">Find stops</span>
-            </Link>
+            <FindStops ref={near} className="glass-map wide:hidden" />
           )}
         </div>
         <div className="hidden gap-3 wide:grid">
@@ -107,6 +98,7 @@ export function MapScreen({ first, counts, lines, onTime, now }: MapScreenProps)
             <OnTimeBar initial={onTime} />
           </div>
           <LineStatuses layout="list" initial={lines} />
+          <FindStops />
         </div>
       </div>
     </>
