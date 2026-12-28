@@ -18,7 +18,7 @@ export function LineTrains({ line }: { line: Line }) {
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-sm text-teal">
           Trains on this line now
         </summary>
-        <p className="text-mute text-sm">
+        <p className="mt-2 text-mute text-sm">
           Where trains are is an estimate, from the times at each station.
         </p>
         {!data && !error && (
