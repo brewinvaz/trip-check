@@ -3,6 +3,7 @@
 import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import type { AlertsAnswer, Station, StationAnswer } from "@/lib/types";
+import { StepFreeToday } from "../access/StepFreeToday";
 import { useMapFocus } from "../map/focus";
 import { SaveButton } from "../saved/SaveButton";
 import { Failed, Loading, PageHeader } from "../ui";
@@ -65,6 +66,7 @@ export function StationScreen({
           stationIds: [id],
         }}
       />
+      <StepFreeToday station={station} alerts={news.data} />
       {data && <Connections routes={data.routes} stops={data.stops} />}
       <Docks lat={station.lat} lon={station.lon} initial={docks} />
       <PlaceLinks kind="station" id={id} name={name} />
