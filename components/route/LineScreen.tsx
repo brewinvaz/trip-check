@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useLive } from "@/lib/client/useLive";
 import { useNow } from "@/lib/client/useNow";
 import { lineOf } from "@/lib/lines";
@@ -9,12 +8,14 @@ import type { AlertsAnswer, Direction, Line, LineStatus, RouteHours, Station } f
 import { LINE_STATES, statusOf } from "../lines/states";
 import { useMapFocus } from "../map/focus";
 import { SaveButton } from "../saved/SaveButton";
-import { ButtonLink, Card, LineDot, PageHeader, Status } from "../ui";
+import { Card, LineDot, PageHeader, Status } from "../ui";
 import { DirectionSwitch } from "./DirectionSwitch";
 import { HoursCard } from "./HoursCard";
 import type { DayPart } from "./hours";
 import { Disruptions, OtherAlerts, useRouteAlerts } from "./RouteAlerts";
+import { RouteLinks } from "./RouteLinks";
 import { StationList } from "./StationList";
+import { useDirection } from "./useDirection";
 
 export type LineStation = Pick<Station, "id" | "name" | "lineIds">;
 
@@ -38,21 +39,21 @@ export function LineScreen({
   direction: Direction;
   now: number;
 }) {
-  const [direction, setDirection] = useState<Direction>(firstDirection);
+  const [direction, setDirection] = useDirection(firstDirection);
   const { data } = useLive<LineStatus[]>("/api/lines", MINUTE, statuses);
   const alerts = useRouteAlerts(line.id, firstAlerts);
   const time = useNow(30_000, now);
   useMapFocus({ routes: [{ id: line.id, mode: "subway" }] });
 
-  const name = lineOf(line.id)?.name ?? line.name;
+  const title = `Line ${line.id} ${lineOf(line.id)?.name ?? line.name}`;
   const names = Object.fromEntries(stations.map((station) => [station.id, station.name]));
   const status = statusOf(line.id, data);
   const { word, tone } = LINE_STATES[status.state];
   const shared = { alerts, now: time, names };
   return (
     <>
-      <PageHeader title={`Line ${line.id} ${name}`} back="/routes">
-        <SaveButton kind="route" id={line.id} name={`Line ${line.id} ${name}`} />
+      <PageHeader title={title} back="/routes">
+        <SaveButton kind="route" id={line.id} name={title} />
       </PageHeader>
       {/* The cards below say what is wrong, so this one would only repeat them. */}
       {!alerts?.disruptions.length && (
@@ -78,9 +79,7 @@ export function LineScreen({
         onChange={setDirection}
       />
       <HoursCard hours={hours} day={day} direction={direction} />
-      <ButtonLink kind="quiet" href={`/map?route=${line.id}`} className="wide:hidden">
-        See it on the map
-      </ButtonLink>
+      <RouteLinks id={line.id} name={title} />
       <StationList
         line={line}
         towards={line.towards[direction]}

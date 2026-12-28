@@ -56,7 +56,7 @@ async function SurfaceRoute({ id, direction, now }: Shared) {
     hoursOf(id, now),
   ]);
   if (!answer) notFound();
-  return <RouteScreen {...{ answer, live, alerts, direction, now }} {...hours} />;
+  return <RouteScreen key={id} {...{ answer, live, alerts, direction, now }} {...hours} />;
 }
 
 async function SubwayLine({ id, direction, now }: Shared) {
@@ -73,5 +73,7 @@ async function SubwayLine({ id, direction, now }: Shared) {
     const station = all.find((one) => one.id === stationId);
     return station ? [{ id: station.id, name: station.name, lineIds: station.lineIds }] : [];
   });
-  return <LineScreen {...{ line, stations, statuses, alerts, direction, now }} {...hours} />;
+  return (
+    <LineScreen key={id} {...{ line, stations, statuses, alerts, direction, now }} {...hours} />
+  );
 }
