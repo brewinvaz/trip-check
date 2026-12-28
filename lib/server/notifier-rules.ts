@@ -53,9 +53,14 @@ export function endings(
   });
 }
 
+/** A locked phone shows about three lines. */
+const LONGEST = 150;
+const brief = (text: string) =>
+  text.length <= LONGEST ? text : `${text.slice(0, LONGEST).replace(/[\s,.]+\S*$/, "")}…`;
+
 export const disruptionMessage = ({ commute, alert }: Hit): Message => ({
   title: `${commute.name}: ${alert.effect === "disrupted" ? "disrupted" : "may be slower"}`,
-  body: alert.reason,
+  body: brief(alert.reason),
   path: `/commutes/${commute.id}`,
   tag: alert.id,
 });
