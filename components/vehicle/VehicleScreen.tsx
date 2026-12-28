@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { VehicleDetail } from "@/lib/types";
 import { Icon } from "../Icon";
 import { CREDITS_PILL, Credits } from "../map/Credits";
 import { useMapFocus } from "../map/focus";
+import { Sheet } from "../map/Sheet";
 import { PageHeader } from "../ui";
 import { VehicleCard } from "./VehicleCard";
 
@@ -18,6 +20,7 @@ export function VehicleScreen({
   initial?: VehicleDetail;
   now: number;
 }) {
+  const router = useRouter();
   useMapFocus({ vehicleId: id, follow: true });
   const back = `/map?vehicle=${encodeURIComponent(id)}`;
   return (
@@ -33,14 +36,13 @@ export function VehicleScreen({
       >
         <Icon name="back" />
       </Link>
-      <div className="pointer-events-auto fixed inset-x-4 bottom-[calc(max(18px,env(safe-area-inset-bottom))+84px)] grid gap-2 wide:static wide:mt-3">
+      <div className="pointer-events-auto fixed inset-x-4 bottom-[calc(max(18px,env(safe-area-inset-bottom))+84px)] grid grid-cols-[minmax(0,1fr)] gap-2 wide:static wide:mt-3">
         <Credits className={`${CREDITS_PILL} wide:hidden`} />
-        <section
-          aria-label="Vehicle"
-          className="glass glass-map max-h-[38dvh] overflow-y-auto overscroll-contain p-[18px] wide:max-h-none wide:[backdrop-filter:none]"
-        >
-          <VehicleCard id={id} initial={initial} now={now} every follow={false} />
-        </section>
+        <Sheet label="Vehicle" onClose={() => router.push(back)}>
+          {(open) => (
+            <VehicleCard id={id} initial={initial} now={now} every={open} follow={false} />
+          )}
+        </Sheet>
       </div>
     </>
   );
